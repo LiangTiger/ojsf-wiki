@@ -1,0 +1,98 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>缩点与DAG应用 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K071">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 81 / 144 节 · K071</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-81">返回目录</a><a rel="prev" href="K070.html">← 上一节</a><a rel="next" href="K072.html">下一节 →</a></nav><main><article id="K071" aria-labelledby="K071-heading">
+<h2 id="K071-heading">81 · K071 缩点与 DAG 应用</h2><section class="v2" id="K071-v2" aria-labelledby="K071-v2-head">
+<p class="v2-badge">新版 · 一步一步学</p><h3 id="K071-v2-head">缩点与DAG应用</h3><p class="v2-scene">单向校园里的几个小圈内部互通。要看跨区能拿多少奖励，可以先把每个圈画成一个大点。</p>
+<p class="v2-pre">卡在前面的做法，可回看：<a href="K059.html">K059 DAG上的动态规划</a>、<a href="K070.html">K070 Tarjan强连通分量</a>。</p>
+<section id="K071-think"><h4>1. 先用纸笔试</h4><p>如果缩完后又出现两个大区互相绕一圈，有什么矛盾？</p><details><summary>写完再核对</summary><p>它们本来能互相到达，应该缩成同一个区。</p></details></section>
+<section id="K071-reason"><h4>2. 沿着同一个问题再想一步</h4><p>A、B 同区，跨到 C，若每处奖励只能领一次，怎么记录这个区？</p><details><summary>试过再看理由</summary><p>先按题意算该区可收集的总奖励，然后在区之间做 DP。</p></details></section>
+<section id="K071-transfer"><h4>3. 不看解答，再做一个</h4><p>两个区权为 4、7，前者可到后者，起点在前者且允许最后停在后者，最多多少？</p><details><summary>做完看结果与回补</summary><p>11，走两个区。不能重复累计前一区。</p><p>卡在名词或做法：先对照第 1 步的核对；卡在计算或顺序：重新手推第 2 步，不先看代码。 <a href="#K071-think">回到第 1 步</a> · <a href="#K071-reason">回到第 2 步</a></p></details></section>
+</section><p class="v3-quick"><a href="#K071-models">跳到课末建模与选做题 ↓</a></p><h3 class="v2-next">继续：程序、练习和课末题</h3>
+<p class="jumps" aria-label="本课跳转"><a href="#K071-offline-v5">独立过关</a> · <a href="#K071-s6">核对与回补</a> · <a href="#K071-s7">课末题</a></p>
+<p class="goal">100 分钟。把 SCC 压成节点，再问压缩时保留什么：只问可达，还是数路径，还是收点权？不能对三种目标用同一个合并规则。</p>
+<h3 id="K071-s1">1. 先修自查</h3>
+<p>2→3 和 3→2 互达，但 3→4 单向通行。缩点把 2、3 当成一个 C，4 是另一个 D，只加 C→D，不反加 D→C。回第 80 节复核分量划分。</p>
+<section class="v5main" id="K071-reason-v5"><h3>先做一道小题，再看公式</h3><p>强连通块互相走得通，可以把一整个块缩成站点。块之间若仍能绕回，那些站本来就该是一个块。 <a href="K070.html#K070-s2">卡住时回看前置知识</a></p><p>1↔2、2→3、3↔4。先圈块，再画块间箭头。相反方向能不能也画？</p><details><summary>写完再核对</summary><p>A={1,2}、B={3,4}，只有 A→B。单向的边没有提供返程。</p></details></section><h3 id="K071-s2">2. 缩完为什么一定没有环</h3>
+<p>块内任意入口都可以走向任意出口。如果缩点后 C1→…→C1 成环，沿块内连接能让这些块彼此可达，它们本来就该合成一个 SCC，矛盾。缩点后顺序只由 DAG 决定；</p><p>代码显式拓扑，不依赖 SCC 编号刚好是怎样分配的。块内边丢弃；跨块边根据目标处理：</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">目标</th><th scope="col">是否必须去重</th></tr></thead>
+<tbody>
+<tr><td>判有没有入边 / 最大路径权</td><td>可以去重；也可全留，但入度增减要一致</td></tr>
+<tr><td>数不同的分量序列</td><td>必须按 (起块,终块) 去重</td></tr>
+<tr><td>数原边序列</td><td>不等价于数分量序列；块内走法也会改变答案</td></tr>
+</tbody></table></div>
+<h3 id="K071-s3">3. 跟做：先缩点，再算 DAG</h3>
+<p>边 1→2、2→1、1→3、2→3、3→4、5→4；点权依次 2,5,3,4,9。缩点权为 {1,2}:7、{3}:3、{4}:4、{5}:9。</p><p>到 4 可走 7+3+4=14 或 9+4=13，答案 14。用第 7 区首行 5 6、第二行 2 5 3 4 9，后读六边。</p><p>两条进入 3 的边来自同一块，数块路径时只算一次。</p>
+<h3 id="K071-s4">4. 改一条规则：少量起点覆盖全图</h3>
+<p>每个入度为 0 的块外部都进不来，至少选一个点；每个 DAG 顶点逆着前驱最终会到某个源，因此每个源块选一个就足够。第 3 区图可选 1、5。</p><p>若把每个原图入度为 0 的点当答案，1 和 2 相互指向，容易漏整个源块。</p>
+<section class="v5main" id="K071-offline-v5"><h3>独立过关：不用打开洛谷</h3><p>四个站点分数 2、3、5、7，边 1↔2、2→3、1→4。从 1 出发，每点最多计一次分、可以重复走，求最多分和块级路线。</p><details><summary>做完再看结果与错因</summary><p>块 {1,2} 值 5，去 {4} 得 12，高于去 {3} 的 10。两条分支不能相加。 若得到 17，解释离开一条支路后怎样回来；没有回边就不能两边都计。</p></details><p><a href="#K071-reason-v5">卡住时回看本节推导</a> · <a rel="next" href="K072.html">过关后继续下一节</a></p></section><h3 id="K071-s5">5. 洛谷上机实践（先完成离线过关）</h3><p>先读原题，自己写出输入、输出和一道边界样例。用 Dev-C++ 按 C++14 编写，跑过样例再提交。</p><ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P3387">P3387《【模板】缩点》</a><p class="v4-meta">洛谷模板题 </p><details><summary>卡住再看：从哪一步入手</summary><p>先合并能互相到达的点，再对合出来的 DAG 做最长路式 DP，留意缩出的重复边。</p></details></li></ol><h3 id="K071-s6">6. 核对与回补</h3><p>先用手算对照一个最小例和一个边界例。若样例过了但评测未通过，回看本课最小例，找出程序出现不同结果的第一步，再提交。</p><p>暂时不能联网，可先完成课末三个不看答案的建模小例，联网后再补交。手算通过不等于通过原题评测。</p><p>这道题可能在原课末解析中再出现。请先独立提交，再看下面的解析。</p><h3 id="K071-s7">7. 经典题解析：<a href="https://www.luogu.com.cn/problem/P3387" rel="noopener noreferrer">洛谷 P3387 缩点</a></h3>
+<p>原题允许重复经过，点只计一次且点权非负，n≤10^4、m≤10^5。进一个块后可以绕遍所有顶点再选所需出口，不会损失点权，因此新点权为块内点权和。</p><p>若点权为负或只许简单路径，这一步不能照搬。DAG 任选起点，令 best[u] 初始为自身权；拓扑序对每条边 u→v 更新 best[v]，答案取所有终点最大。</p><p>增减入度按同一份邻接表，保留重边不影响取 max。跟算第 3 区的 14，再测所有点权为 0。复杂度 O(n+m)、空间 O(n+m)。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;queue&gt;
+using namespace std;
+vector&lt;int&gt; tarjan(const vector&lt;vector&lt;int&gt;&gt;&amp; g,int &amp;cnt) {
+    int n=static_cast&lt;int&gt;(g.size())-1,clock=0;
+    vector&lt;int&gt; dfn(n+1),low(n+1),id(n+1),call,pending;
+    vector&lt;size_t&gt; next(n+1);
+    cnt=0;
+    auto enter=[&amp;](int u) {
+        dfn[u]=low[u]=++clock;
+        call.push_back(u);pending.push_back(u);
+    };
+    for (int s=1;s&lt;=n;++s) if (!dfn[s]) {
+        enter(s);
+        while (!call.empty()) {
+            int u=call.back();
+            if (next[u]&lt;g[u].size()) {
+                int v=g[u][next[u]++];
+                if (!dfn[v]) enter(v); // 子调用结束后才合并 low
+                else if (!id[v]) low[u]=min(low[u],dfn[v]); // 已访问、仍待归属
+            } else {
+                if (dfn[u]==low[u]) {
+                    ++cnt;
+                    int v;
+                    do {
+                        v=pending.back();pending.pop_back();id[v]=cnt;
+                    } while (v!=u); // 刚好封闭一个强连通分量
+                }
+                call.pop_back();
+                if (!call.empty()) {
+                    int p=call.back();
+                    low[p]=min(low[p],low[u]); // 回到父帧，合并树边的结果
+                }
+            }
+        }
+    }
+    return id;
+}
+int main() {
+    ios::sync_with_stdio(false);cin.tie(nullptr);
+    int n,m;cin&gt;&gt;n&gt;&gt;m;
+    vector&lt;long long&gt; a(n+1);
+    for (int i=1;i&lt;=n;++i) cin&gt;&gt;a[i];
+    vector&lt;vector&lt;int&gt;&gt; g(n+1);
+    while (m--) {int u,v;cin&gt;&gt;u&gt;&gt;v;g[u].push_back(v);}
+    int c;auto id=tarjan(g,c);
+    vector&lt;long long&gt; w(c+1);
+    vector&lt;vector&lt;int&gt;&gt; dag(c+1);
+    vector&lt;int&gt; deg(c+1);
+    for (int u=1;u&lt;=n;++u) {
+        w[id[u]]+=a[u];
+        for (int v:g[u]) if (id[u]!=id[v]) {
+            dag[id[u]].push_back(id[v]);++deg[id[v]]; // 存了几条就减几次
+        }
+    }
+    vector&lt;long long&gt; best=w;
+    queue&lt;int&gt; q;
+    for (int i=1;i&lt;=c;++i) if (!deg[i]) q.push(i);
+    long long ans=0;
+    while (!q.empty()) {
+        int u=q.front();q.pop();ans=max(ans,best[u]);
+        for (int v:dag[u]) {
+            best[v]=max(best[v],best[u]+w[v]);
+            if (--deg[v]==0) q.push(v);
+        }
+    }
+    cout&lt;&lt;ans&lt;&lt;&#x27;\n&#x27;;
+}</code></pre></div>
+<section class="v3-practice" id="K071-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：循环传达里数起点</b></p><p>A↔B，B→C，D→C。至少从几个原始点发消息，才能让所有点收到？</p><details><summary>做过再看：建模提示与核对</summary><p>把互达组缩成一个点，只需要给每个入度 0 的组找一个起点。选 A 和 D，共 2 个。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：每点奖励只领一次</b></p><p>A、B 可互达，奖励 3、2；从 B 可到奖励 4 的 C 或奖励 8 的 D，去后不能返回。由 A 出发最大收益？</p><details><summary>做过再看：建模提示与核对</summary><p>互达区域能收完再出发，组权先相加，缩点后做 DAG 最大和。选 D，得 13。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：添边使所有区域互达</b></p><p>缩点图只有三点 X→Y、X→Z。最少添几条有向边才能使全体互达？</p><details><summary>做过再看：建模提示与核对</summary><p>有 X 一个源、Y/Z 两个汇，下界是两者数目的最大值 2；添 Y→X、Z→X 即可。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc245/tasks/abc245_f?lang=en">《Endless Walk》</a> <span class="v3-source">AtCoder ABC 245 F</span><p>找出能够一直行走的起点</p><details><summary>卡住时看一条提示</summary><p>有限图上的无穷行走终会重复进入有向环；先缩强连通分量或逆着删无出边点，再标出能到环的点。</p></details></li></ol></section><p class="jumps lesson-next"><a href="K070.html#K070">上一节：Tarjan强连通分量</a> · <a href="#course-nav">回到课程目录</a> · <a href="K072.html#K072">下一节：割点与桥的判定</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-81">返回目录</a><a rel="prev" href="K070.html">← 上一节</a><a rel="next" href="K072.html">下一节 →</a></nav></div><script src="../assets/js-177c484bb610.js" defer></script></body></html>

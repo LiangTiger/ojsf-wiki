@@ -1,0 +1,84 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>01-Trie与最大异或 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K106">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 122 / 144 节 · K106</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-122">返回目录</a><a rel="prev" href="K105.html">← 上一节</a><a rel="next" href="K107.html">下一节 →</a></nav><main><article id="K106" aria-labelledby="K106-heading">
+<h2 id="K106-heading">第 122 节｜K106 01-Trie 与最大异或</h2><section class="v2" id="K106-v2" aria-labelledby="K106-v2-head">
+<p class="v2-badge">新版 · 一步一步学</p><h3 id="K106-v2-head">01-Trie与最大异或</h3><p class="v2-scene">游戏卡片的开关开关相反时得分。高位相反比很多低位相反更值钱。</p>
+<p class="v2-pre">卡在前面的做法，可回看：<a href="K033.html">K033 位运算与集合编码</a>、<a href="K105.html">K105 Trie与前缀统计</a>、<a href="K028.html">K028 贪心与交换论证</a>。</p>
+<section id="K106-think"><h4>1. 先用纸笔试</h4><p>查 010，若候选最高位有 0 和 1，优先走哪边？</p><details><summary>写完再核对</summary><p>走 1，让异或最高位变成 1。</p></details></section>
+<section id="K106-reason"><h4>2. 沿着同一个问题再想一步</h4><p>若没有想走的反位，还能从原来的前缀随便跳到别处吗？</p><details><summary>试过再看理由</summary><p>不能；走当前分支的同位，继续看下一位。</p></details></section>
+<figure class="v3-diagram"><figcaption>先把异或的高位置为 1</figcaption><ol><li><span>已存三位数</span><strong>001 与 110；询问 010</strong></li><li><span>操作</span><strong>最高位查询是 0，优先走 1 分支，保留候选 110</strong></li><li><span>结果</span><strong>010 异或 110 = 100，即 4</strong></li><li><span>比较</span><strong>010 异或 001 = 011，即 3</strong></li></ol><p>高位的 4 比后两位加起来的 3 还大，所以先把高位变成 1 是安全的。</p></figure><section id="K106-transfer"><h4>3. 不看解答，再做一个</h4><p>候选 001、100，查 010，哪个异或值更大？</p><details><summary>做完看结果与回补</summary><p>100，异或是 110（6），比 011（3）大。</p><p>卡在名词或做法：先对照第 1 步的核对；卡在计算或顺序：重新手推第 2 步，不先看代码。 <a href="#K106-think">回到第 1 步</a> · <a href="#K106-reason">回到第 2 步</a></p></details></section>
+</section><p class="v3-quick"><a href="#K106-models">跳到课末建模与选做题 ↓</a></p><h3 class="v2-next">继续：程序、练习和课末题</h3>
+<p class="jumps" aria-label="本课跳转"><a href="#K106-offline-v5">独立过关</a> · <a href="#K106-s6">核对与回补</a> · <a href="#K106-s7">课末题</a></p>
+<p class="goal">目标：解释异或为什么先看高位，并能分清任意一对、带窗口的配对、树上的路径。建议 80 分钟。</p>
+<h3 id="K106-s1">1. 起点检查（8 分钟）</h3>
+<p>对 5 (101)，候选 2 (010) 与 7 (111)，异或分别为 7 与 2。不能按差值大小或候选数值大小挑对手。</p>
+<section class="v5main" id="K106-reason-v5"><h3>先做一道小题，再看公式</h3><p>普通 Trie 按字母分叉。这里从最高二进制位开始，因为一位高位的分值比所有低位加起来还大。 <a href="K033.html#K033-s2">卡住时回看前置知识</a></p><p>查询数 010，候选 101 和 011。只看最高位先留谁？能否因为低位多两个 1 推翻它？</p><details><summary>写完再核对</summary><p>先留 101；最高位已有异或 1，任意低位合计最多 3，抵不上最高位的 4。</p></details></section><h3 id="K106-s2">2. 从枚举对到高位贪心（17 分钟）</h3>
+<p>按固定宽度把整数从最高位到最低位插入二叉 Trie。给定 x，如果另一支有可用候选，就让当前位异或为 1；否则走同位。</p><p>理由：高一位的 2^k 严格大于所有更低位之和，之前高位固定后，优先让这一位为 1 不会后悔。这不是逐位独立选数字：每走一条边，就把候选限制到该子树。</p>
+<p>树上路径的异或：任选根，pref[u] 是从根到 u 的边权异或；u、v 的两条根路径公共部分异或两次抵消。</p><p>故路径异或等于 pref[u] XOR pref[v]，不要求 LCA，也不把路径异或错当路径边权的和。</p>
+<h3 id="K106-s3">3. 手推（10 分钟）</h3>
+<p>三点链，边权 5、2，根路径异或为 0、5、7。查 0 时选 7；查 5 对 7 得 2；所有点对的最大值是 7，对应 1 到 3。若所有边为 0，最大异或仍为 0。</p>
+<h3 id="K106-s4">4. 改一点再做（8 分钟）</h3>
+<p>如果只能找最近 W 个下标中的数，曾经插入的 Trie 节点还在，却不代表它当前可用。每个节点要记录活跃份数，删除一个重复值只减 1，查询优先分支的份数必须 &gt;0。</p>
+<section class="v5main" id="K106-offline-v5"><h3>独立过关：不用打开洛谷</h3><p>袋子有 0、3、5、6。与 2 的最大异或值和取得它的数是什么？删除 5 再问。</p><details><summary>做完再看结果与错因</summary><p>原来 2 异或 5 得 7；删后 2 异或 6 得 4。 若返回原数 5 当最大值，先纸算 XOR；删除后要排除计数已归零的分支。</p></details><p><a href="#K106-reason-v5">卡住时回看本节推导</a> · <a rel="next" href="K107.html">过关后继续下一节</a></p></section><h3 id="K106-s5">5. 洛谷上机实践（先完成离线过关）</h3><p>先读原题，自己写出输入、输出和一道边界样例。用 Dev-C++ 按 C++14 编写，跑过样例再提交。</p><ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P4551">P4551《最长异或路径》</a><p class="v4-meta">洛谷 01-Trie 题 </p><details><summary>卡住再看：从哪一步入手</summary><p>把路径异或转为两点到根的前缀异或。Trie 中先尝试与当前位相反的分支。</p></details></li></ol><h3 id="K106-s6">6. 核对与回补</h3><p>先用手算对照一个最小例和一个边界例。若样例过了但评测未通过，回看本课最小例，找出程序出现不同结果的第一步，再提交。</p><p>暂时不能联网，可先完成课末三个不看答案的建模小例，联网后再补交。手算通过不等于通过原题评测。</p><p>这道题可能在原课末解析中再出现。请先独立提交，再看下面的解析。</p><h3 id="K106-s7">7. 真题解析｜P4551 最长异或路径</h3>
+<p><a href="https://www.luogu.com.cn/problem/P4551" rel="noopener noreferrer">题面</a>。n≤10^5，边权 0≤w&lt;2^31。读入带非负权的树，输出任意两点简单路径的最大异或。用邻接表存稀疏树，迭代从根求前缀值，再逐个查过去出现的值，避免同点配对。</p><p>使用无符号数执行高位移位；本题只需要 31 位。复杂度 O(31n)，Trie 空间 O(31n)，图 O(n)。</p><p>样例输入 3 / 1 2 5 / 2 3 2，答案 7。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;algorithm&gt;
+#include &lt;array&gt;
+#include &lt;cstdint&gt;
+#include &lt;iostream&gt;
+#include &lt;utility&gt;
+#include &lt;vector&gt;
+using namespace std;
+struct BinaryTrie{
+    vector&lt;array&lt;int,2&gt;&gt; tr{array&lt;int,2&gt;{0,0}};
+    void insert(uint32_t x){
+        int u=0;
+        for(int b=30;b&gt;=0;--b){
+            int z=(x&gt;&gt;b)&amp;1U;
+            if(!tr[u][z]){
+                tr[u][z]=static_cast&lt;int&gt;(tr.size());
+                tr.push_back({0,0});
+            }
+            u=tr[u][z];
+        }
+    }
+    uint32_t best(uint32_t x) const{
+        uint32_t ans=0;
+        for(int b=30,u=0;b&gt;=0;--b){
+            int z=(x&gt;&gt;b)&amp;1U;
+            if(tr[u][z^1]){
+                ans|=uint32_t{1}&lt;&lt;b; // 有相反位，就优先填这个高位。
+                u=tr[u][z^1];
+            }else u=tr[u][z];
+        }
+        return ans;
+    }
+};
+int main(){
+    ios::sync_with_stdio(false);cin.tie(nullptr);
+    int n;
+    if(!(cin&gt;&gt;n)) return 0;
+    vector&lt;vector&lt;pair&lt;int,uint32_t&gt;&gt;&gt; g(n+1);
+    for(int i=1,u,v;i&lt;n;++i){
+        uint32_t w;cin&gt;&gt;u&gt;&gt;v&gt;&gt;w;
+        g[u].emplace_back(v,w);g[v].emplace_back(u,w);
+    }
+    vector&lt;int&gt; p(n+1),order{1};
+    vector&lt;uint32_t&gt; pref(n+1);
+    for(size_t i=0;i&lt;order.size();++i){
+        int u=order[i];
+        for(auto e:g[u]) if(e.first!=p[u]){
+            p[e.first]=u;
+            pref[e.first]=pref[u]^e.second; // 公共祖先前的边会抵消。
+            order.push_back(e.first);
+        }
+    }
+    BinaryTrie t;
+    t.tr.reserve(static_cast&lt;size_t&gt;(n)*31+1);
+    t.insert(pref[1]);
+    uint32_t ans=0;
+    for(int u=2;u&lt;=n;++u){
+        ans=max(ans,t.best(pref[u]));
+        t.insert(pref[u]);
+    }
+    cout&lt;&lt;ans&lt;&lt;&#x27;\n&#x27;;
+}</code></pre></div>
+<section class="v3-practice" id="K106-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：从候选里找异或最大者</b></p><p>设备编号候选 1、2、6，查询编号 3。与哪个异或最大？</p><details><summary>做过再看：建模提示与核对</summary><p>从最高位开始优先选择相反的位；3 异或 6 为 5，最大。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：两个位置成对时避免用到自己</b></p><p>列表 [1,4,6]，挑两个不同位置的数，最大异或？</p><details><summary>做过再看：建模提示与核对</summary><p>每读一个数先查已插入的伙伴再插入；1 异或 6 为 7。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：把一段的异或改写成两个前缀</b></p><p>数据 [2,4,3]，连续非空一段的最大异或多少？</p><details><summary>做过再看：建模提示与核对</summary><p>前缀为 0、2、6、5；两个前缀异或对应一段。2 异或 5 为 7，对应 [4,3]。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc308/tasks/abc308_g?lang=en">《Minimum Xor Pair Query》</a> <span class="v3-source">AtCoder ABC 308 G</span><p>动态维护最小异或对</p><details><summary>卡住时看一条提示</summary><p>静态排序时最小异或可在相邻值中找；动态只维护增删位置附近的异或值。作为与 01-Trie 方案对照，不声称题目必须用 Trie。</p></details></li></ol></section><p class="jumps lesson-next"><a href="K105.html#K105">上一节：Trie与前缀统计</a> · <a href="#course-nav">回到课程目录</a> · <a href="K107.html#K107">下一节：Manacher与回文半径</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-122">返回目录</a><a rel="prev" href="K105.html">← 上一节</a><a rel="next" href="K107.html">下一节 →</a></nav></div><script src="../assets/js-a5c4e2a89a7c.js" defer></script></body></html>

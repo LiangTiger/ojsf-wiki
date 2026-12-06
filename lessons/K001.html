@@ -1,0 +1,57 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>编译环境与第一个程序 · V5 自学版</title><link rel="stylesheet" href="../assets/css-efd5b33c86ee.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K001">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 1 / 144 节 · K001</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-1">返回目录</a><a rel="next" href="K002.html">下一节 →</a></nav><main><article id="K001" aria-labelledby="K001-heading">
+<h2 id="K001-heading">K001 编译环境与第一个程序</h2><div class="v5main">
+<section id="K001-v2" aria-labelledby="K001-v2-head"><h3 id="K001-v2-head" class="v5label">V5 · 自学正文</h3><p class="v5lead">运动会的电子屏要先显示 READY，下一行再显示 GO。把这两句话存进文件，屏幕会自己亮出文字吗？</p><p><strong>先修自查：</strong>这节不用会编程。有 Windows 和 Dev-C++ 就可以跟做；手边没有电脑，也能先把输出写在纸上。 </p></section>
+<section id="K001-think"><h3 id="K001-s1">1. 保存、编译和运行有什么区别？</h3>
+<p>源代码像一张写给电脑的操作单。<strong>编译</strong>把操作单翻译成电脑能运行的程序；<strong>运行</strong>才是让电脑照做。</p><figure><pre>保存 main.cpp → 编译 → 得到程序 → 运行 → 屏幕显示文字</pre><figcaption>编译成功，不等于程序已经运行。</figcaption></figure>
+<p><strong>先想一想：</strong>刚把文件保存为 main.cpp，屏幕会自己显示 READY 吗？</p><details><summary>答完再看</summary><p>不会。保存只把操作单写进文件。要看到新结果，还要编译并运行。</p></details>
+</section>
+<section id="K001-reason"><h3 id="K001-s2">2. 用 Dev-C++ 运行第一个程序</h3>
+<p>打开 Dev-C++，新建源代码，保存为 <code>main.cpp</code>。如果本机默认标准不明，在编译器的附加参数中启用 <code>-std=c++14</code>；不同版本的菜单名可能不同。</p><p>输入下面的代码，选择菜单里的“编译运行”。先猜两句会在一行还是两行，再看结果。</p><pre><code class="language-cpp">#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    // 两次输出之间要换行，第二句才会出现在下一行。
+    cout &lt;&lt; &quot;READY&quot; &lt;&lt; &#x27;\n&#x27;;
+    cout &lt;&lt; &quot;GO&quot; &lt;&lt; &#x27;\n&#x27;;
+    return 0;
+}
+</code></pre><p><code>main</code> 是程序开始做事的地方。<code>cout</code> 负责把右边的内容写到屏幕。第一行引入输入输出工具，第二行让下面能直接写 cout。<code>&lt;&lt;</code> 后面跟要显示的内容；带双引号的 READY 是文字，<code>'\n'</code> 是换行。先认出这些位置，不必背整个模板。</p>
+<p><strong>先想一想：</strong>如果去掉第一句的 <code>'\n'</code>，其他都不改，会看到什么？</p><details><summary>答完再看</summary><p><code>READYGO</code> 在同一行。<code>cout</code> 不会自动换行；<code>'\n'</code> 才会让下一段文字另起一行。</p></details>
+</section>
+<section id="K001-transfer"><h3 id="K001-s3">3. 故意漏一个分号，看看会怎样</h3>
+<p>先把第一句末尾的分号删掉，再编译一次。出现编译错误时，先看第一条报错及它的上一行。把分号补回去，再编译运行。</p><p>如果编译通过，屏幕上的字却不对，就去查引号里的内容和换行。不要把上一次生成的程序跑出来的结果当成这次的。</p>
+<p><strong>先想一想：</strong>屏幕已经显示 READYGO，应该先查分号还是换行？</p><details><summary>答完再看</summary><p>先查 READY 后的换行。当前程序已经运行，错的是它显示出来的内容。</p></details>
+</section>
+<aside class="quiz"><form data-correct="1" data-good="没错。程序已经运行，优先检查第一条输出后有没有换行。" data-bad="先区分阶段：程序已经运行并打印内容，问题出在输出格式。再检查哪条语句负责换行。"><fieldset><legend>点一下自测：代码成功编译并运行，但 READY 和 GO 打在同一行。第一步该查什么？</legend><label><input required type="radio" name="answer" value="0"> 重装编译器</label><label><input required type="radio" name="answer" value="1"> 第一条输出是否换行</label><label><input required type="radio" name="answer" value="2"> main 是否存在</label></fieldset><button type="submit">检查答案</button><p class="feedback" id="K001-feedback" role="status"></p></form></aside>
+<section id="K001-s4"><h3>4. 独立过关：两块展牌</h3>
+<p>写一个新程序。不读入任何内容。第一行输出 <code>ROOM 7</code>，第二行输出 <code>OPEN</code>；不加引导语，不多加空行。交卷前，能说清楚只编译为什么还没显示。</p><p><strong>样例输入</strong></p><pre>无输入</pre><p><strong>样例输出</strong></p><pre>ROOM 7
+OPEN</pre>
+<details><summary>想了两分钟仍卡住：看一条提示</summary><p>标记第一条输出结束的位置，再想第二条从屏幕的哪个位置开始。</p></details></section>
+<section id="K001-s5"><h3>5. 运行后自查</h3><p>先在 Dev-C++ 用 C++14 编译运行，再试下面的输入。做过才展开，别把示例代码当自己的答案。</p><p><strong>加测：</strong>一次只有一行字也要能独立编译运行。这个任务不用输入。</p>
+<details><summary>运行后看预期结果</summary><p>两行必须分别是 ROOM 7 和 OPEN，没有额外文字。</p></details></section>
+<section id="K001-s6"><h3>6. 卡住时查哪一步？</h3><dl id="K001-repair">
+<dt><strong>编译报错</strong></dt><dd>回看第 3 步，查第一条报错前后的分号、引号和大括号。 <a href="#K001-s3">回第 3 步</a></dd>
+<dt><strong>文字粘在一行</strong></dt><dd>回第 2 步，只加回第一条的换行再运行。 <a href="#K001-s2">回第 2 步</a></dd>
+</dl><p><strong>下一节：</strong>这一节的输出已经写在代码里。下一节加入输入，让同一份程序根据不同的数字给出不同结果。 <a rel="next" href="K002.html">接着学</a></p></section>
+</div><section class="v5supp" aria-label="正式作业与经典解析"><h3>选做 · 到洛谷提交正式题</h3><p>先做完第 4–5 步的离线过关。下面是外站作业；若同页有详解，它只算跟练，不算独立过关题。</p>
+<ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/B2002">B2002《Hello,World!》</a><p class="v4-meta">洛谷入门题 · 洛谷评级：入门 </p><details><summary>卡住再看：从哪一步入手</summary><p>不需要读输入。先把代码编译通过，检查大小写、逗号和感叹号；不要输出额外提示。</p></details></li></ol>
+<details class="v5classic"><summary>看课末经典题解析（先独立试做）</summary>
+<h3 id="K001-s7">7. 经典训练题解析：<a href="https://www.luogu.com.cn/problem/B2002" rel="noopener noreferrer">洛谷 B2002 Hello,World!</a></h3>
+<p><strong>题意与考点：</strong> 没有输入，要求输出固定英文文本。关键是精确输出：逗号后无空格，H 和 W 大写，用英文标点。无需循环，也无需任何变量。</p>
+<p><strong>建模和验证：</strong> 把题目给的文本直接当成输出字符串；一条输出语句完成。预想：把标点换成中文、在逗号后加空格，肉眼意思没变，字符却变了。不能拿屏幕上看着差不多当作正确。</p>
+<details>
+<summary>核对标准 C++14 参考解</summary>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;iostream&gt;
+using namespace std; // 直接使用标准库里的 cin、cout 等名字。
+
+int main() {
+    // 固定字符串按原题拼写输出：逗号后不加空格。
+    cout &lt;&lt; &quot;Hello,World!&quot; &lt;&lt; &#x27;\n&#x27;;
+    return 0;
+}</code></pre></div>
+<p>固定长度输出，时间和额外空间均为 O(1)。</p>
+</details>
+
+</details></section>
+<section class="v3-practice" id="K001-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：固定输出</b></p><p>午间广播第一行写「失物招领」，第二行写「钥匙 2」。写一个程序，屏幕应出现哪两行？</p><details><summary>做过再看：建模提示与核对</summary><p>用两次输出并换行；检查标题与数量不挤在一行。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：输出协议</b></p><p>电子牌只接受一行 7，不接受「人数：7」。把打印提示词的程序改对。</p><details><summary>做过再看：建模提示与核对</summary><p>把提示词视为多余字符；最终仅输出 7 和换行。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：最小可运行程序</b></p><p>小明想让电子牌先显示 2 再显示 5。他误删第二条 cout 后的分号。如何区分没编译过和输出不对？</p><details><summary>做过再看：建模提示与核对</summary><p>先补分号，确认编译成功，再跑程序核对两行 2、5；不能拿旧程序的运行结果当这次结果。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>先做 · 从熟悉的规则入手</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc086/tasks/abc086_a">《Product》</a> <span class="v3-source">AtCoder ABC 086 A</span><p>乘积奇偶</p><details><summary>卡住时看一条提示</summary><p>依次读入两个数，根据乘积奇偶打印一个固定单词。写完先分别跑 3 4 和 3 5；只复制数字、不打印提示语。</p></details></li></ol></section><p class="jumps lesson-next"><a href="#course-nav">回到课程目录</a> · <a href="K002.html#K002">下一节：输入输出与顺序结构</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-1">返回目录</a><a rel="next" href="K002.html">下一节 →</a></nav></div><script src="../assets/js-08e89142476a.js" defer></script></body></html>

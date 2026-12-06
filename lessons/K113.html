@@ -1,0 +1,46 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>容斥原理与集合计数 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K113">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 130 / 144 节 · K113</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-130">返回目录</a><a rel="prev" href="K112.html">← 上一节</a><a rel="next" href="K114.html">下一节 →</a></nav><main><article id="K113" aria-labelledby="K113-heading">
+<h2 id="K113-heading">第 130 节｜K113 容斥原理与集合计数</h2><section class="v2" id="K113-v2" aria-labelledby="K113-v2-head">
+<p class="v2-badge">新版 · 一步一步学</p><h3 id="K113-v2-head">容斥原理与集合计数</h3><p class="v2-scene">社团统计参加篮球或足球的学生。有些学生两项都报，不能算成两个人。</p>
+<p class="v2-pre">卡在前面的做法，可回看：<a href="K108.html">K108 加乘原理与组合数</a>、<a href="K093.html">K093 状态压缩DP基础</a>。</p>
+<section id="K113-think"><h4>1. 先用纸笔试</h4><p>篮球 10 人、足球 8 人、都报 3 人，至少报一项的人数？</p><details><summary>写完再核对</summary><p>15，先加两边再扣一次重复。</p></details></section>
+<section id="K113-reason"><h4>2. 沿着同一个问题再想一步</h4><p>三项都报的人在加三项、减三组交集后共算几次？</p><details><summary>试过再看理由</summary><p>0 次；原来加 3 次又减 3 次，最后还要加回 1。</p></details></section>
+<figure class="v3-diagram"><figcaption>先并两张名单，再扣掉双重计名</figcaption><ol><li><span>题设</span><strong>足球 12 人，绘画 9 人，同时参加 4 人</strong></li><li><span>直接加</span><strong>12+9=21 次出现</strong></li><li><span>把重复的 4 次扣掉</span><strong>21−4=17 人</strong></li></ol><p>如果再加第三个活动，三个活动都参加的人在两两扣重时还会被多减一次，要再加回来。</p></figure><section id="K113-transfer"><h4>3. 不看解答，再做一个</h4><p>A、B 分别 6、5 人，重合 2 人，共少于 10 人吗？</p><details><summary>做完看结果与回补</summary><p>共 9 人，是。</p><p>卡在名词或做法：先对照第 1 步的核对；卡在计算或顺序：重新手推第 2 步，不先看代码。 <a href="#K113-think">回到第 1 步</a> · <a href="#K113-reason">回到第 2 步</a></p></details></section>
+</section><p class="v3-quick"><a href="#K113-models">跳到课末建模与选做题 ↓</a></p><h3 class="v2-next">继续：程序、练习和课末题</h3>
+<p class="jumps" aria-label="本课跳转"><a href="#K113-offline-v5">独立过关</a> · <a href="#K113-s6">核对与回补</a> · <a href="#K113-s7">课末题</a></p>
+<p class="goal">目标：用交集修正重复统计，辨别“至少一个”和“一个也不是”。建议 75 分钟。</p>
+<h3 id="K113-s1">1. 起点检查（8 分钟）</h3>
+<p>在 1…12 中，能被 2 整除有 6 个、能被 3 整除有 4 个。6、12 被数了两遍，答案不是 10，而是 8。</p>
+<section class="v5main" id="K113-reason-v5"><h3>先做一道小题，再看公式</h3><p>类别有重叠先相加会多算。一件对象若同时属于两个集合，第一次被数两次，需要扣掉一次；有三类时再补三重交集。 <a href="K108.html#K108-s1">卡住时回看前置知识</a></p><p>1 至 12，数 2 的倍数或 3 的倍数。两个列表共同哪些？</p><details><summary>写完再核对</summary><p>共同 6、12。答案 6+4−2=8。</p></details></section><h3 id="K113-s2">2. 容斥为什么交替加减（16 分钟）</h3>
+<p>求并集：所有单集合相加，两两交集相减，三者交集再加……某数字在 t 个集合中，则贡献 C(t,1)−C(t,2)+…=1（从 (1−1)^t 展开）。不在任何集合里则没有贡献。</p>
+<p>对倍数集合，交集是最小公倍数的倍数，不是任意相乘。实现还可以递归把容斥项配对：covered(i,L) 表示在 1…n 中、已限制为 L 的倍数，再满足第 i 条及之后至少一条规则的数量。</p><p>先统计后续规则，再加第 i 条所覆盖的个数减去它和后续的重叠。每次只加非负的新增数，不把大量同号项先累加；任意中间的覆盖数量都不超过 n。</p><p>先把递归在纸上拆成“已有 + 新增”，再按 L 与 lcm(L,a[i]) 分两叉；与直接列全集容斥逐项相同。</p>
+<h3 id="K113-s3">3. 手推（12 分钟）</h3>
+<p>1…20，规则 4、6、10：单项 5+3+2；两两最小公倍数 12、20、30，分别有 1、1、0；三者最小公倍数 60，贡献 0。并集 8，无一命中为 12。</p><p>若直接用 4×6=24，不会扣掉实际重复的 12。</p>
+<h3 id="K113-s4">4. 改一点再做（8 分钟）</h3>
+<p>将规则替换成 2、4、4，数能整除者：4 的倍数全都在 2 的集合里，重复条件不会改变并集。上限 n=0 时集合为空。</p><p>若算 lcm 时乘积可能过大，先用 L&gt;n/q 判断，q 是 a/gcd(a,L)。</p>
+<section class="v5main" id="K113-offline-v5"><h3>独立过关：不用打开洛谷</h3><p>1 至 30 内数能被 2、3、5 至少一个整除的数。写单类和、两两交集和及三重交集。</p><details><summary>做完再看结果与错因</summary><p>单类和 31；两两交集之和 5+3+2=10；三重交集 1；结果 22。 若交集按乘数相加，先用最小公倍数找共同特征；三重交集别漏补。</p></details><p><a href="#K113-reason-v5">卡住时回看本节推导</a> · <a rel="next" href="K114.html">过关后继续下一节</a></p></section><h3 id="K113-s5">5. 洛谷上机实践（先完成离线过关）</h3><p>先读原题，自己写出输入、输出和一道边界样例。用 Dev-C++ 按 C++14 编写，跑过样例再提交。</p><ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/AT_abc131_c">AT_abc131_c《Anti-Division》</a><p class="v4-meta">AtCoder ABC131 C，洛谷收录 </p><details><summary>卡住再看：从哪一步入手</summary><p>把被两种数整除的集合做减法，同时被两者整除的只扣一次；处理开头的区间边界。</p></details></li></ol><h3 id="K113-s6">6. 核对与回补</h3><p>先用手算对照一个最小例和一个边界例。若样例过了但评测未通过，回看本课最小例，找出程序出现不同结果的第一步，再提交。</p><p>暂时不能联网，可先完成课末三个不看答案的建模小例，联网后再补交。手算通过不等于通过原题评测。</p><h3 id="K113-s7">7. 经典题解析｜CSES Prime Multiples</h3>
+<p><a href="https://cses.fi/problemset/task/2185" rel="noopener noreferrer">原题</a>。输入 n≤10^18、k≤20，再给 k 个不同质数，求 1…n 的并集大小。质数不同，交集的 lcm 可直接用乘积。程序仍用通用版本，便于迁移。</p><p>递归最多 O(2^k) 个状态，每状态求一次 gcd，时间 O(2^k log n)，栈 O(k)；质数版把 q 改为 a[i] 即去掉 gcd。</p><p>样例 n=12、质数 2、3，输出 8。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+using namespace std;
+long long gcdValue(long long a,long long b){
+    while(b){long long r=a%b;a=b;b=r;}
+    return a;
+}
+long long covered(const vector&lt;long long&gt;&amp; a,int i,long long lcm,long long n){
+    if(i==static_cast&lt;int&gt;(a.size())) return 0;
+    long long old=covered(a,i+1,lcm,n);
+    long long q=a[i]/gcdValue(a[i],lcm);
+    if(lcm&gt;n/q) return old; // 新交集为空，不必计算可能溢出的乘积。
+    long long next=lcm*q;
+    // 只加入这条规则新增的倍数，先扣与后续规则的重叠。
+    return old+(n/next-covered(a,i+1,next,n));
+}
+int main(){
+    long long n;int k;
+    if(!(cin&gt;&gt;n&gt;&gt;k)) return 0;
+    vector&lt;long long&gt; a(k);
+    for(auto&amp; x:a) cin&gt;&gt;x;
+    cout&lt;&lt;covered(a,0,1,n)&lt;&lt;&#x27;\n&#x27;;
+}</code></pre></div>
+<section class="v3-practice" id="K113-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：把重复登记减回去</b></p><p>有 6 人选足球、5 人选篮球，2 人两项都选。至少选一项几人？</p><details><summary>做过再看：建模提示与核对</summary><p>先加两组，再从重复部分减一次；9 人。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：三个条件不漏掉三重交集</b></p><p>三个小组各 4 人，任意两组交 2 人，三组都在的有 1 人，至少在一组几人？</p><details><summary>做过再看：建模提示与核对</summary><p>12−6+1=7；三组共有的人被两两交集多减了一遍。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：改数反面条件</b></p><p>门牌 1 至 30，不是 2 的倍数也不是 3 的倍数，有多少？</p><details><summary>做过再看：建模提示与核对</summary><p>先算至少满足一禁项者，15+10−5=20，从总数扣去，剩 10。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>先做 · 从熟悉的规则入手</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc131/tasks/abc131_c">《Anti-Division》</a> <span class="v3-source">AtCoder ABC 131 C</span><p>区间里既不能被 C 整除也不能被 D 整除</p><details><summary>卡住时看一条提示</summary><p>先数 1 到 x 中各自的倍数；同时被两者整除等价于被其最小公倍数整除。区间用前缀相减。</p></details></li></ol></section><p class="jumps lesson-next"><a href="#course-nav">回到课程目录</a> · <a href="K114.html#K114">下一节：Catalan与错排等递推</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-130">返回目录</a><a rel="prev" href="K112.html">← 上一节</a><a rel="next" href="K114.html">下一节 →</a></nav></div><script src="../assets/js-49bbc1534465.js" defer></script></body></html>

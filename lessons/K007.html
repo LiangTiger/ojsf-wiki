@@ -1,0 +1,75 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>while循环与数位处理 · V5 自学版</title><link rel="stylesheet" href="../assets/css-efd5b33c86ee.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K007">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 7 / 144 节 · K007</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-7">返回目录</a><a rel="prev" href="K006.html">← 上一节</a><a rel="next" href="K008.html">下一节 →</a></nav><main><article id="K007" aria-labelledby="K007-heading">
+<h2 id="K007-heading">K007 · while 循环与数位处理</h2><div class="v5main">
+<section id="K007-v2" aria-labelledby="K007-v2-head"><h3 id="K007-v2-head" class="v5label">V5 · 自学正文</h3><p class="v5lead">活动编号 4072 要从最右边逐个检查。别的编号可能更长或更短：不知道要拆几次时，怎样判断何时停？</p><p><strong>先修自查：</strong>会用 K002 的整数除法和取余，能用 K006 的纸笔表记录每轮变化。 <a href="K006.html#K006-s4">回上一节做自查</a></p></section>
+<section id="K007-think"><h3 id="K007-s1">1. 先拆最右边一位</h3>
+<p>4072 除以 10，余下的 2 就是个位。商 407 留给下一轮。</p><figure><pre>这轮开始：4072  407   40   4
+取出的位：   2    7    0   4
+这轮结束： 407   40    4   0</pre><figcaption>中间的 0 是取出来的数字，不是停止信号。</figcaption></figure>
+<p><strong>先想一想：</strong>从 40 取出 0 后，该停吗？</p><details><summary>答完再看</summary><p>不停。剩下的数是 4，还能再取一位。</p></details>
+</section>
+<section id="K007-reason"><h3 id="K007-s2">2. 用 while 判断还能不能拆</h3>
+<p><code>while (n &gt; 0)</code> 每轮开头都问：还有数要拆吗？先用 <code>n % 10</code> 取个位，再用 <code>n /= 10</code> 丢掉刚取出的那一位。它是 <code>n = n / 10</code> 的简写，会把商放回 n。</p><pre><code class="language-cpp">#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    int n;
+    cin &gt;&gt; n;
+    int sum = 0;
+    while (n &gt; 0) {
+        // 先取最后一位，再丢掉它；下一轮才能处理前一位。
+        sum += n % 10;
+        n /= 10;
+    }
+    cout &lt;&lt; sum &lt;&lt; &#x27;\n&#x27;;
+    return 0;
+}
+</code></pre>
+<p><strong>先想一想：</strong>如果漏掉 n /= 10，会发生什么？</p><details><summary>答完再看</summary><p>正数 n 一直不变，条件永远成立。看到程序不停，先查这一轮有没有让 n 变小。</p></details>
+</section>
+<section id="K007-transfer"><h3 id="K007-s3">3. 原始编号就是 0，怎么办？</h3>
+<p>若题意要数 0 有几位，答案是 1。但上面的 while 对 0 一次都不进。</p><p>先想题目在问什么。求各位之和时，0 不进循环也能得到 0；求位数或零的个数，就需要单独处理。</p>
+<p><strong>先想一想：</strong>用这段代码求 0 的数位和，结果对吗？</p><details><summary>答完再看</summary><p>对。sum 初值就是 0；这不意味着所有关于 0 的问题都能用同一个处理。</p></details>
+</section>
+<aside class="quiz"><form data-correct="1" data-good="正确。第一轮已经读出 7，并用整除把它删掉。" data-bad="第一轮取出个位 7，再做整除 10；第二轮读到的是还未处理的部分。"><fieldset><legend>点一下自测：拆分 507 时，第二轮刚进入循环的 rest 是多少？</legend><label><input required type="radio" name="answer" value="0"> 7</label><label><input required type="radio" name="answer" value="1"> 50</label><label><input required type="radio" name="answer" value="2"> 5</label></fieldset><button type="submit">检查答案</button><p class="feedback" id="K007-feedback" role="status"></p></form></aside>
+<section id="K007-s4"><h3>4. 独立过关：检查编号里的零</h3>
+<p>输入一个非负整数 n（0 至 10 亿）。按平常的十进制写法（没有前导零），输出其中 0 的个数。编号 0 本身算一个 0。</p><p><strong>样例输入</strong></p><pre>10020</pre><p><strong>样例输出</strong></p><pre>3</pre>
+<details><summary>想了两分钟仍卡住：看一条提示</summary><p>纸笔拆 0、7、101，分别检查第一次是否该进循环。</p></details></section>
+<section id="K007-s5"><h3>5. 运行后自查</h3><p>先在 Dev-C++ 用 C++14 编译运行，再试下面的输入。做过才展开，别把示例代码当自己的答案。</p><p><strong>加测：</strong>0；7；101</p>
+<details><summary>运行后看预期结果</summary><p>分三次运行，依次输出 1、0、1。</p></details></section>
+<section id="K007-s6"><h3>6. 卡住时查哪一步？</h3><dl id="K007-repair">
+<dt><strong>见到一个 0 就停了</strong></dt><dd>回第 1 步，区分取出的个位与还没取完的编号。 <a href="#K007-s1">回第 1 步</a></dd>
+<dt><strong>编号 0 输出 0</strong></dt><dd>回第 3 步，比较位数问题与求和问题。 <a href="#K007-s3">回第 3 步</a></dd>
+</dl><p><strong>下一节：</strong>这节每轮取一个数字。下一节要逐排摆座位，但每次摆一排，里面还要逐个摆座位。 <a rel="next" href="K008.html">接着学</a></p></section>
+</div><section class="v5supp" aria-label="正式作业与经典解析"><h3>选做 · 到洛谷提交正式题</h3><p>先做完第 4–5 步的离线过关。下面是外站作业；若同页有详解，它只算跟练，不算独立过关题。</p>
+<ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/B4036">B4036《数位之和》</a><p class="v4-meta">GESP 2024.09 二级 <a href="https://gesp.ccf.org.cn/101/1010/index.html">赛事档案</a></p><details><summary>卡住再看：从哪一步入手</summary><p>每轮只取末位，再去掉末位。先手推一个中间有 0 的正整数。</p></details></li></ol>
+<details class="v5classic"><summary>看课末经典题解析（先独立试做）</summary>
+<h3 id="K007-s7">7. 真题解析 · NOIP 2013 普及组：计数问题</h3>
+<p>原题入口：<a href="https://www.luogu.com.cn/problem/P1980" rel="noopener noreferrer">洛谷 P1980 · NOIP 2013 普及组 T1</a>。</p>
+<p><strong>离线练习题意：</strong> 输入 n（1–10⁶）与 x（0–9），输出从 1 到 n 的所有整数的普通十进制写法中 x 出现的总次数。用 n=11、x=1 检验，输出 4。</p>
+<details>
+<summary>先尝试，再展开课末题解</summary>
+<p>输入 n（1–10^6）与数字 x（0–9），数整数 1 到 n 的全部数位中 x 出现的次数。不要数“含有 x 的整数个数”：11 对 x=1 贡献 2 次。</p>
+<p>朴素想法把整个区间写出来逐位找。实际不必拼大串：外层枚举每个整数 i，内层从 i 的右端剥位。</p><p>n=11、x=1 时：1 贡献 1，10 贡献 1，11 贡献 2，其余贡献 0，总共 4。</p><p>每个整数只在外层出现一次，每一位在内层只被取一次，所以恰好数完所有目标位置；不把循环结束的 0 计入。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;iostream&gt;
+using namespace std;
+int main() {
+    int n, x;
+    cin &gt;&gt; n &gt;&gt; x;
+    int ans = 0;
+    for (int i = 1; i &lt;= n; ++i) {
+        // 用副本拆位，不破坏外层枚举变量。
+        int rest = i;
+        while (rest &gt; 0) {
+            if (rest % 10 == x) ++ans;
+            rest /= 10;  // 去掉已经数过的个位。
+        }
+    }
+    cout &lt;&lt; ans &lt;&lt; &#x27;\n&#x27;;
+    return 0;
+}</code></pre></div>
+<p>时间 O(n × 位数(n))，额外空间 O(1)；每个数至多 7 位，总检查次数不超过 700 万，int 计数足够。测试 <code>1 0</code>→0、<code>10 0</code>→1；</p><p>若 n=11、x=1 得 3，多半把“出现几次”写成“是否出现”。</p>
+</details>
+
+</details></section>
+<section class="v3-practice" id="K007-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：不知道何时结束</b></p><p>机器每次至少弹一张票，连续收到 2、4、1、0、6 张，遇 0 表示结束。问这一轮收到几张？</p><details><summary>做过再看：建模提示与核对</summary><p>只在非 0 时累加，0 后数据不属于本轮；答案 7。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：拆整数数位</b></p><p>柜门编号 407：各位数字和是多少？</p><details><summary>做过再看：建模提示与核对</summary><p>循环取末位、删末位，依次得到 7、0、4；答案 11。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：循环缩小问题</b></p><p>把 21 颗糖每轮留下整半，其余送出，留下 0 就停。一共送几轮？</p><details><summary>做过再看：建模提示与核对</summary><p>反复将剩余整除 2，依次 10、5、2、1、0；共 5 轮。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>先做 · 从熟悉的规则入手</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc101/tasks/abc101_b">《Digit Sums》</a> <span class="v3-source">AtCoder ABC 101 B</span><p>sum of digits 当除数</p><details><summary>卡住时看一条提示</summary><p>先保留 n，再在副本上循环取个位、去个位；除法的被除数不能是已经除到零的副本。</p></details></li></ol><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc090/tasks/abc090_b">《Palindromic Numbers》</a> <span class="v3-source">AtCoder ABC 090 B</span><p>区间内回文整数</p><details><summary>卡住时看一条提示</summary><p>固定区间中按顺序尝试每个整数；把首尾两位配对，或先反转再比较。</p></details></li></ol><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li><a href="https://www.luogu.com.cn/problem/P7960">《报数》</a> <span class="v3-source">2021 NOIP 第 1 题</span><p>含特定数字的倍数标记；批量查询下一合法值</p><details><summary>卡住时看一条提示</summary><p>先证明跳过已标的基数为何不漏，再做后继数组。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P9752">《密码锁》</a> <span class="v3-source">2023 CSP-S 第二轮 第 1 题</span><p>小状态枚举加判定，或从记录反推候选</p><details><summary>卡住时看一条提示</summary><p>正向枚举与反向生成用随机小数据互验。</p></details></li></ol></section><p class="jumps lesson-next"><a href="K006.html#K006">上一节：for循环与计数累加</a> · <a href="#course-nav">回到课程目录</a> · <a href="K008.html#K008">下一节：嵌套循环与图形模拟</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-7">返回目录</a><a rel="prev" href="K006.html">← 上一节</a><a rel="next" href="K008.html">下一节 →</a></nav></div><script src="../assets/js-08e89142476a.js" defer></script></body></html>

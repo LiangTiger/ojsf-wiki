@@ -1,0 +1,62 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>单调队列与窗口最值 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K051">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 57 / 144 节 · K051</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-57">返回目录</a><a rel="prev" href="K050.html">← 上一节</a><a rel="next" href="K052.html">下一节 →</a></nav><main><article id="K051" aria-labelledby="K051-heading">
+<h2 id="K051-heading">57 · K051 单调队列与窗口最值</h2><section class="v2" id="K051-v2" aria-labelledby="K051-v2-head">
+<p class="v2-badge">新版 · 一步一步学</p><h3 id="K051-v2-head">单调队列与窗口最值</h3><p class="v2-scene">天气板只显示最近三天最高温。每过去一天，要删旧温度，加入新温度。</p>
+<p class="v2-pre">卡在前面的做法，可回看：<a href="K017.html">K017 栈与队列基础应用</a>、<a href="K032.html">K032 双指针与滑动窗口</a>、<a href="K050.html">K050 单调栈与最近关系</a>。</p>
+<section id="K051-think"><h4>1. 先用纸笔试</h4><p>温度 2、5、3，窗口最高多少？</p><details><summary>写完再核对</summary><p>5。可以直接扫一遍作对照。</p></details></section>
+<section id="K051-reason"><h4>2. 沿着同一个问题再想一步</h4><p>较新的温度 6 到来，比它低又比它早的温度还可能当后来的窗口最大值吗？</p><details><summary>试过再看理由</summary><p>不会；6 更大且离开得更晚，可以从队尾删掉那些值。</p></details></section>
+<figure class="v3-diagram"><figcaption>未来更强且更晚过期的候选可以赶走旧候选</figcaption><ol><li><span>温度</span><strong>[2] [5] [3] [4]，窗口宽 2</strong></li><li><span>看到第二个 5</span><strong>把候选 2 去掉，首窗最大 5</strong></li><li><span>下一窗 [5,3]</span><strong>最大仍 5</strong></li><li><span>下一窗 [3,4]</span><strong>5 索引已过期，4 又淘汰 3，最大 4</strong></li></ol><p>双端队列存的是位置与对应数值，不能只看数值判断什么时候离开窗口。</p></figure><section id="K051-transfer"><h4>3. 不看解答，再做一个</h4><p>温度 5、1、2、4，窗口宽 3，两次最高各多少？</p><details><summary>做完看结果与回补</summary><p>5、4；第二次先让第 1 天过期。</p><p>卡在名词或做法：先对照第 1 步的核对；卡在计算或顺序：重新手推第 2 步，不先看代码。 <a href="#K051-think">回到第 1 步</a> · <a href="#K051-reason">回到第 2 步</a></p></details></section>
+</section><p class="v3-quick"><a href="#K051-models">跳到课末建模与选做题 ↓</a></p><h3 class="v2-next">继续：程序、练习和课末题</h3>
+<p class="jumps" aria-label="本课跳转"><a href="#K051-offline-v5">独立过关</a> · <a href="#K051-s6">核对与回补</a> · <a href="#K051-s7">课末题</a></p>
+<p class="goal">90 分钟。能区分“队首过期”和“队尾被更好的候选替代”，能说清遇到相等时留下谁取决于输出要求。</p>
+<h3 id="K051-s1">1. 先修自查</h3>
+<p>窗口长 k，当前在 1 下标 i，左端为 i−k+1。i=5、k=3 时保留 [3,5]，下标 2 必须删，下标 3 仍合法。若这一步错，先画窗口，不先背出队表达式。</p>
+<section class="v5main" id="K051-reason-v5"><h3>先做一道小题，再看公式</h3><p>双指针会删掉过期的左端；现在窗口固定长度。新元素若比某个旧候选大，旧候选也无需等到过期才丢。 <a href="K032.html#K032-s1">卡住时回看前置知识</a></p><p>窗口长 3，依次读 6、2、5。此时 2 和 6 哪个可从队尾丢掉？再读 4，6 是被比下去还是过期？</p><details><summary>写完再核对</summary><p>2 可丢，因为 5 更大且更晚离开；读 4 时 6 过期，不是被 4 比下去。</p></details></section><h3 id="K051-s2">2. 为什么必须两头操作</h3>
+<p>求最大值时，候选队列下标从旧到新、值从大到小。先从队首删除下标 &lt; 左端的元素；再从队尾删除被新值支配的元素。</p><p>若只求最大值，新值 ≥ 队尾时可以丢旧值：新值不差，还会更晚过期。若要求最早的最大值下标，则相等时不能删旧值，因为旧值仍在窗内就有优先权。</p>
+<p>删尾后把 i 放进去；只有 i≥k 时才输出队首。求最小值时方向反过来。每个下标每趟入队一次、被删至多一次，两趟仍 O(n)。</p>
+<h3 id="K051-s3">3. 跟做：最大值相等时保留谁</h3>
+<p>数组 [4,4,2,3]，k=2，只求最大值时，队尾相等也弹。</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">i</th><th scope="col">先过期</th><th scope="col">再弹尾</th><th scope="col">队列下标</th><th scope="col">最大值</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>无</td><td>无</td><td>1</td><td>暂不输出</td></tr>
+<tr><td>2</td><td>无</td><td>1</td><td>2</td><td>4</td></tr>
+<tr><td>3</td><td>无</td><td>无</td><td>2,3</td><td>4</td></tr>
+<tr><td>4</td><td>2</td><td>3</td><td>4</td><td>3</td></tr>
+</tbody></table></div>
+<p>在第 7 区程序输入 4 2 与 4 4 2 3，第一行应为 4 2 2，第二行 4 4 3。纸上重走 i=4：两个删除分别为什么成立？</p><p>在网页里可切换“只求最大值”和“求最早下标”；不使用网页时，按上表重画第 4 区的版本，并对比 i=2 的队尾。</p>
+<aside class="quiz walkthrough" data-kind="window"><h4>单调队列：相等值要不要删</h4><p>序列 4、4、2、3，窗口长 2。先预测 i=2 是否弹尾、i=4 谁过期。</p><label>切换规则 <select class="walk-mode"><option value="value">只求最大值</option><option value="index">求最早最大下标</option></select></label><pre class="walk-state" aria-label="当前步骤数据"></pre><p class="walk-feedback feedback" role="status"></p><button class="walk-back" type="button">上一步</button> <button class="walk-next" type="button">下一步</button> <button class="walk-reset" type="button">重新开始</button></aside>
+<h3 id="K051-s4">4. 改一条规则：输出最早下标</h3>
+<p>仍用 [4,4,2,3]，k=2，但要最早最大值的 1 下标，答案应为 1 2 4。第一个窗若用 ≤ 弹尾，答案就错成了 2。最大值序列没变，错误只会出现在下标题，不能靠原模板样例发现。</p>
+<section class="v5main" id="K051-offline-v5"><h3>独立过关：不用打开洛谷</h3><p>四次测温为 4、4、3、4，窗口长 2。每个窗口输出最高温第一次出现的位置，从 1 开始。再改成最后一次。</p><details><summary>做完再看结果与错因</summary><p>第一次位置依次 1、2、4；最后一次位置依次 2、2、4。 若最早与最晚总相同，先只看头两个相等值；保留旧的等值候选才有最早位置。</p></details><p><a href="#K051-reason-v5">卡住时回看本节推导</a> · <a rel="next" href="K052.html">过关后继续下一节</a></p></section><h3 id="K051-s5">5. 洛谷上机实践（先完成离线过关）</h3><p>先读原题，自己写出输入、输出和一道边界样例。用 Dev-C++ 按 C++14 编写，跑过样例再提交。</p><ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P1886">P1886《滑动窗口 /【模板】单调队列》</a><p class="v4-meta">洛谷模板题 </p><details><summary>卡住再看：从哪一步入手</summary><p>每次右端加入一项，先把过期下标去掉。用包含相同最大值的窗口检查队首是否合法。</p></details></li></ol><h3 id="K051-s6">6. 核对与回补</h3><p>先用手算对照一个最小例和一个边界例。若样例过了但评测未通过，回看本课最小例，找出程序出现不同结果的第一步，再提交。</p><p>暂时不能联网，可先完成课末三个不看答案的建模小例，联网后再补交。手算通过不等于通过原题评测。</p><p>这道题可能在原课末解析中再出现。请先独立提交，再看下面的解析。</p><h3 id="K051-s7">7. 经典题解析：<a href="https://www.luogu.com.cn/problem/P1886" rel="noopener noreferrer">洛谷 P1886 滑动窗口</a></h3>
+<p>n 最高 100 万，逐窗重扫 O(nk) 不合适。仅问值，不问相等者的下标，尾端相等可删。用同一函数分别做窗口最小和最大，避免各写一份窗口边界。</p><p>稳定性证明：一项只有过期或被更晚且同样好/更好项赶走才消失，仍有资格成为极值的首候选未被误删。第 3 区是手工样例。</p><p>每趟 O(n)，总空间 O(n)（输入数组和候选）。输入含负值，不能用 0 表示不存在的最大值。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;deque&gt;
+#include &lt;iostream&gt;
+#include &lt;vector&gt;
+using namespace std;
+void outputWindows(const vector&lt;int&gt; &amp;a, int k, bool wantMin) {
+    deque&lt;int&gt; q;
+    int n = static_cast&lt;int&gt;(a.size()) - 1;
+    for (int i = 1; i &lt;= n; ++i) {
+        while (!q.empty() &amp;&amp; q.front() &lt;= i - k) q.pop_front(); // 下标过期
+        while (!q.empty()) {
+            bool dominated = wantMin ? a[q.back()] &gt;= a[i] : a[q.back()] &lt;= a[i];
+            if (!dominated) break;
+            q.pop_back(); // 当前值至少一样好，寿命更长
+        }
+        q.push_back(i);
+        if (i &gt;= k) {
+            if (i &gt; k) cout &lt;&lt; &#x27; &#x27;;
+            cout &lt;&lt; a[q.front()];
+        }
+    }
+    cout &lt;&lt; &#x27;\n&#x27;;
+}
+int main() {
+    ios::sync_with_stdio(false); cin.tie(nullptr);
+    int n, k; cin &gt;&gt; n &gt;&gt; k;
+    vector&lt;int&gt; a(n + 1);
+    for (int i = 1; i &lt;= n; ++i) cin &gt;&gt; a[i];
+    outputWindows(a, k, true);  // 第一行最小值
+    outputWindows(a, k, false); // 第二行最大值
+}</code></pre></div>
+<section class="v3-practice" id="K051-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：实时整段温度上限</b></p><p>连续五天温度为 3、1、5、2、4。每三天报告一次最高温，依次是多少？</p><details><summary>做过再看：建模提示与核对</summary><p>队首过期就删，队尾不如新值大就删。窗口最大值依次 5、5、5。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：限定长度的最优子段</b></p><p>分数表为 2、−1、4、−3。选连续 2 至 3 项的最大和是多少？</p><details><summary>做过再看：建模提示与核对</summary><p>固定右端 r，从合法左前缀 [r−3,r−2] 找最小值；用单调队列维护。选 2、−1、4，得 5。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：同时控制两个极值</b></p><p>身高为 4、2、5、3。求最长连续一段，使得最高与最低相差不超过 2。</p><details><summary>做过再看：建模提示与核对</summary><p>各用一条队列护住最大和最小值；差太大就移动左端直到合规。答案 2，可选 4、2 或 5、3。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc228/tasks/abc228_f">《Stamp Game》</a> <span class="v3-source">AtCoder ABC 228 F</span><p>大矩形减可放入的小矩形</p><details><summary>卡住时看一条提示</summary><p>固定一个大窗时要拿内部小矩形和的最大值，先用二维前缀和得到小矩形和，再按两个方向做滑动最大。</p></details></li></ol><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li><a href="https://www.luogu.com.cn/problem/P14638">《序列询问》</a> <span class="v3-source">2025 NOIP 第 4 题</span><p>区间性质、前缀和、ST、单调队列与分块综合</p><details><summary>卡住时看一条提示</summary><p>分块尚未独立教学；先保留朴素/中间档，不许据模板称满。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P7912">《小熊的果篮》</a> <span class="v3-source">2021 CSP-J 第二轮 第 4 题</span><p>朴素分块删除；要高效维护相邻存活位置和连续块</p><details><summary>卡住时看一条提示</summary><p>先手删，再学用数组保存前驱、后继；不能只会 queue。</p></details></li></ol></section><p class="jumps lesson-next"><a href="K050.html#K050">上一节：单调栈与最近关系</a> · <a href="#course-nav">回到课程目录</a> · <a href="K052.html#K052">下一节：二叉堆与优先队列</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-57">返回目录</a><a rel="prev" href="K050.html">← 上一节</a><a rel="next" href="K052.html">下一节 →</a></nav></div><script src="../assets/js-da5d0ec2778f.js" defer></script></body></html>

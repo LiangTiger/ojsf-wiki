@@ -1,0 +1,59 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>状态压缩DP基础 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K093">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 107 / 144 节 · K093</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-107">返回目录</a><a rel="prev" href="T14.html">← 上一节</a><a rel="next" href="K094.html">下一节 →</a></nav><main><article id="K093" aria-labelledby="K093-heading">
+<h2 id="K093-heading">第 107 节｜K093 状态压缩 DP 基础</h2><section class="v2" id="K093-v2" aria-labelledby="K093-v2-head">
+<p class="v2-badge">新版 · 一步一步学</p><h3 id="K093-v2-head">状态压缩DP基础</h3><p class="v2-scene">营队有几处任务点，每个点做过一次就不能再重复得分。</p>
+<p class="v2-pre">卡在前面的做法，可回看：<a href="K033.html">K033 位运算与集合编码</a>、<a href="K037.html">K037 DP入门与记忆化搜索</a>。</p>
+<section id="K093-think"><h4>1. 先用纸笔试</h4><p>只存「做了两处」能判断第三处是谁吗？</p><details><summary>写完再核对</summary><p>不能；要存具体做过哪两处，可用二进制位。</p></details></section>
+<section id="K093-reason"><h4>2. 沿着同一个问题再想一步</h4><p>做过 A、C（101），再做 B，状态变成什么？</p><details><summary>试过再看理由</summary><p>111，用按位或加入 B。</p></details></section>
+<figure class="v3-diagram"><figcaption>每一位记录一件任务有没有做</figcaption><ol><li><span>位序</span><strong>从右到左对应 A、B、C</strong></li><li><span>操作</span><strong>起点 000；先做 A 得到 001</strong></li><li><span>再做 C</span><strong>001 | 100 = 101</strong></li><li><span>最后可做 B</span><strong>101 | 010 = 111</strong></li></ol><p>如果同一批已完成任务后以后可做的事不受顺序影响，001→101 和 100→101 可合并；若还问最后落在哪个点，就得增加状态。</p></figure><section id="K093-transfer"><h4>3. 不看解答，再做一个</h4><p>已做 B（010），现在不能选哪些？还剩哪些？</p><details><summary>做完看结果与回补</summary><p>不能重复选 B；A、C 未做，可分别尝试。</p><p>卡在名词或做法：先对照第 1 步的核对；卡在计算或顺序：重新手推第 2 步，不先看代码。 <a href="#K093-think">回到第 1 步</a> · <a href="#K093-reason">回到第 2 步</a></p></details></section>
+</section><p class="v3-quick"><a href="#K093-models">跳到课末建模与选做题 ↓</a></p><h3 class="v2-next">继续：程序、练习和课末题</h3>
+<p class="jumps" aria-label="本课跳转"><a href="#K093-offline-v5">独立过关</a> · <a href="#K093-s6">核对与回补</a> · <a href="#K093-s7">课末题</a></p>
+<p class="goal">目标：把一行选择写成位集合，知道哪些历史能丢、哪些信息必须留。建议 85 分钟。</p>
+<h3 id="K093-s1">1. 起点检查（8 分钟）</h3>
+<p>约定最右二进制位对应列 0。0101 选了第 0、2 列；mask &amp; (1&lt;&lt;c) 检查第 c 列。位运算不是 DP 本身，先说清“这个整数代表哪一段”。</p>
+<section class="v5main" id="K093-reason-v5"><h3>先做一道小题，再看公式</h3><p>位掩码先把一行缩成一个数，再检查相邻两行。行内能摆不代表斜对角也安全。 <a href="K033.html#K033-s2">卡住时回看前置知识</a></p><p>三列一行，101 行内合法的吗？下一行若为 010，为什么不能和它贴在一起？</p><details><summary>写完再核对</summary><p>101 行内可摆；010 有一个棋子与上一行两个棋子分别在斜对角，相互攻击。</p></details></section><h3 id="K093-s2">2. 从棋盘到行状态（18 分钟）</h3>
+<p>考虑互不侵犯的国王。同行不能相邻，因此 cur &amp; (cur&lt;&lt;1) 必须为 0。相邻两行要排除同列、左斜、右斜。</p><p>对于 prev，三种冲突分别检查 cur &amp; prev、cur &amp; (prev&lt;&lt;1)、cur &amp; (prev&gt;&gt;1)。不相邻行不会互相攻击。</p>
+<p>用 f[row][used][cur] 表示前 row 行放了恰好 used 个、末行是 cur 的方案数。</p><p>更早每一行的摆法不影响新行是否合法，且 used 保证最后恰好 K。基底用虚拟空行：只给 f[0][0][0]=1。当前状态每种前驱加到同一格；</p><p>每个棋盘按行拆解唯一，不重复。</p>
+<h3 id="K093-s3">3. 手推（12 分钟）</h3>
+<p>n=3，合法行有 000、001、010、100、101。若上一行 010，它覆盖下一行的三列，新行只可 000。若上一行 001，下一行允许 000 或 100。</p><p>2×2 盘只能放 0 或 1 个，K=0、1、2 的答案分别是 1、4、0。空棋盘是一个方案，不是没方案。</p>
+<h3 id="K093-s4">4. 改一点再做（8 分钟）</h3>
+<p>取消斜向冲突，只禁止上下左右相邻。删除哪两条检查？用 2×2、K=2 比较新旧答案。再问：若攻击跨两行，只记最后一行会漏什么？</p>
+<section class="v5main" id="K093-offline-v5"><h3>独立过关：不用打开洛谷</h3><p>两行三列网格，每格可放一个国王，恰放两个且不相攻；按格子身份计方案。列出合法的列位置配对并数方案。</p><details><summary>做完再看结果与错因</summary><p>只可一枚在第 1 列、另一枚在第 3 列；两枚各自可选任一行，共 4 种。 若数跨行的相邻列，补验左斜、右斜；不能只查同列冲突。</p></details><p><a href="#K093-reason-v5">卡住时回看本节推导</a> · <a rel="next" href="K094.html">过关后继续下一节</a></p></section><h3 id="K093-s5">5. 洛谷上机实践（先完成离线过关）</h3><p>先读原题，自己写出输入、输出和一道边界样例。用 Dev-C++ 按 C++14 编写，跑过样例再提交。</p><ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P1896">P1896《互不侵犯》</a><p class="v4-meta">洛谷状态压缩题 </p><details><summary>卡住再看：从哪一步入手</summary><p>先筛出一行内合法的状态，再判断它和上一行有没有冲突，最后记录放了几个。</p></details></li></ol><h3 id="K093-s6">6. 核对与回补</h3><p>先用手算对照一个最小例和一个边界例。若样例过了但评测未通过，回看本课最小例，找出程序出现不同结果的第一步，再提交。</p><p>暂时不能联网，可先完成课末三个不看答案的建模小例，联网后再补交。手算通过不等于通过原题评测。</p><p>这道题可能在原课末解析中再出现。请先独立提交，再看下面的解析。</p><h3 id="K093-s7">7. 真题解析｜P1896 [SCOI2005] 互不侵犯</h3>
+<p><a href="https://www.luogu.com.cn/problem/P1896" rel="noopener noreferrer">题面</a>。n≤9，K≤n²；只有 n K 一行。先筛合法行，再建兼容邻接表。用两层滚动，清空新一层才开始转移，最后对末行求和。设合法行数 S，兼容有向对数 E；</p><p>时间 O(S²+n×(K+1)×(S+E))，空间 O((K+1)S+E+2^n)。程序输入 3 2 应输出 16。计数使用 long long，不取模。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+using namespace std;
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n, k;
+    if (!(cin &gt;&gt; n &gt;&gt; k)) return 0;
+    vector&lt;int&gt; masks, pieces(1 &lt;&lt; n);
+    for (int m = 0; m &lt; (1 &lt;&lt; n); ++m) {
+        pieces[m] = pieces[m &gt;&gt; 1] + (m &amp; 1);
+        if (!(m &amp; (m &lt;&lt; 1))) masks.push_back(m);
+    }
+    int s = static_cast&lt;int&gt;(masks.size());
+    vector&lt;vector&lt;int&gt;&gt; can(s);
+    for (int a = 0; a &lt; s; ++a) for (int b = 0; b &lt; s; ++b) {
+        int x = masks[a], y = masks[b];
+        // 检查同列与两个斜向，掩码外的高位不会与 y 相交。
+        if (!(y &amp; (x | (x &lt;&lt; 1) | (x &gt;&gt; 1)))) can[a].push_back(b);
+    }
+    vector&lt;vector&lt;long long&gt;&gt; f(k + 1, vector&lt;long long&gt;(s));
+    f[0][0] = 1; // masks[0] 是空行；恰用 0 个的方案为 1。
+    for (int row = 0; row &lt; n; ++row) {
+        vector&lt;vector&lt;long long&gt;&gt; next(k + 1, vector&lt;long long&gt;(s));
+        for (int q = 0; q &lt;= k; ++q)
+            for (int a = 0; a &lt; s; ++a) if (f[q][a])
+                for (int b : can[a]) {
+                    int used = q + pieces[masks[b]];
+                    if (used &lt;= k) next[used][b] += f[q][a];
+                }
+        f.swap(next);
+    }
+    long long ans = 0;
+    for (long long x : f[k]) ans += x;
+    cout &lt;&lt; ans &lt;&lt; &#x27;\n&#x27;;
+}</code></pre></div>
+<section class="v3-practice" id="K093-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：用二进制标记拿过的徽章</b></p><p>徽章 A/B/C 对应位 0/1/2，已经拿到 A、C，状态十进制是多少？再拿 B 呢？</p><details><summary>做过再看：建模提示与核对</summary><p>先算 1+4=5，再按位或 2 得 7；重复拿 A 不改变集合。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：给每人安排不同岗位</b></p><p>甲、乙可各接一项；甲做 A/B 费用 3/1，乙做 A/B 费用 2/4。最少多少？</p><details><summary>做过再看：建模提示与核对</summary><p>用集合记已接岗位，人数由已接项数确定；甲 B、乙 A，共 3。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：只开放顺手可解锁的任务</b></p><p>A 完成后才能做 C，B 无限制。三个任务各做一次，有多少种次序？</p><details><summary>做过再看：建模提示与核对</summary><p>按集合记录完成哪些，从集合向可做任务转移；ABC、ACB、BAC 共 3。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc167/tasks/abc167_c">《Skill Up》</a> <span class="v3-source">AtCoder ABC 167 C</span><p>书的选与不选</p><details><summary>卡住时看一条提示</summary><p>把每本书的选择当作掩码的一位；累加所有能力后，先判每项达标，再更新最低花费。</p></details></li><li><a href="https://atcoder.jp/contests/abc180/tasks/abc180_e">《Traveling Salesman among Aerial Cities》</a> <span class="v3-source">AtCoder ABC 180 E</span><p>每座城都去过并回到起点</p><details><summary>卡住时看一条提示</summary><p>状态既含已访问城市的集合，也含当前城市；边代价还含有方向的高度差。</p></details></li></ol><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/dp/tasks/dp_o?lang=en">《Matching》</a> <span class="v3-source">AtCoder Educational DP Contest O</span><p>人员配对的方案数</p><details><summary>卡住时看一条提示</summary><p>这题不是求最大匹配；先学过配对图后，再用掩码表示已分配给前几个人的对象，计算全匹配数量。需先修 K093。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P14362">《道路修复》</a> <span class="v3-source">2025 CSP-S 第二轮 第 2 题</span><p>枚举小规模新增选择，结合生成树边替换性质减候选边</p><details><summary>卡住时看一条提示</summary><p>树的教材基础已在；补正式的跨割替换证明和复杂度估算。</p></details></li></ol><details class="v3-more"><summary>本档还有 2 道选做赛题</summary><ol class="v3-reals" start="3"><li><a href="https://www.luogu.com.cn/problem/P14637">《树的价值》</a> <span class="v3-source">2025 NOIP 第 3 题</span><p>贡献拆解、树形计数 DP，再到树链剖分等优化</p><details><summary>卡住时看一条提示</summary><p>以子集/树形 DP 的中间档做诊断，树剖为重点缺口。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P7961">《数列》</a> <span class="v3-source">2021 NOIP 第 2 题</span><p>按位处理幂和的进位，组合计数 DP</p><details><summary>卡住时看一条提示</summary><p>把当前位选择次数、进位、已用项分别列清楚。</p></details></li></ol></details></section><p class="jumps lesson-next"><a href="T14.html#T14">上一节：树形DP与换根训练</a> · <a href="#course-nav">回到课程目录</a> · <a href="K094.html#K094">下一节：集合路径DP与轮廓导读</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-107">返回目录</a><a rel="prev" href="T14.html">← 上一节</a><a rel="next" href="K094.html">下一节 →</a></nav></div><script src="../assets/js-d984dff50689.js" defer></script></body></html>

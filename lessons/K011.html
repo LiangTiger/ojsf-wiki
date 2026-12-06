@@ -1,0 +1,73 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>字符与字符串输入 · V5 自学版</title><link rel="stylesheet" href="../assets/css-efd5b33c86ee.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K011">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 11 / 144 节 · K011</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-11">返回目录</a><a rel="prev" href="K010.html">← 上一节</a><a rel="next" href="K012.html">下一节 →</a></nav><main><article id="K011" aria-labelledby="K011-heading">
+<h2 id="K011-heading">K011 · 字符与字符串输入</h2><div class="v5main">
+<section id="K011-v2" aria-labelledby="K011-v2-head"><h3 id="K011-v2-head" class="v5label">V5 · 自学正文</h3><p class="v5lead">校园寻物牌要读取物品类别和一整行描述。“blue lunch box”中间有空格，为什么程序只显示 blue？</p><p><strong>先修自查：</strong>会用 K002 的 cin 读数，也知道输入、处理、输出的顺序。 <a href="K010.html#K010-s4">回上一节做自查</a></p></section>
+<section id="K011-think"><h3 id="K011-s1">1. 先看两种格子能放什么</h3>
+<p><code>char mark = 'A';</code> 放一个字符，用单引号。<code>string word = "AB";</code> 放一串字符，用双引号；使用 string 要加 <code>#include &lt;string&gt;</code>。</p><figure><pre>char：    [ A ]
+string： [ A ][ B ]</pre><figcaption>标点和空格也可以是字符。</figcaption></figure>
+<p><strong>先想一想：</strong>姓名 Lee Ann 应该放在哪一种格子里？</p><details><summary>答完再看</summary><p>放在 string 里，空格也算其中的一个字符。</p></details>
+</section>
+<section id="K011-reason"><h3 id="K011-s2">2. 看清读入的终点</h3>
+<p><code>cin &gt;&gt; word</code> 跳过开头的空白，读到下一处空白停。<code>getline(cin, line)</code> 读到换行停，保留这一行里的空格，但不把换行存进去。</p><figure><pre>同一行：blue lunch box
+cin 读：blue
+getline 读：blue lunch box</pre><figcaption>这是两次从同样输入开头单独试读，不是连续读两次的结果。</figcaption></figure>
+<p><strong>先想一想：</strong>一句话里有两个词，只有第二个词丢了，先查什么？</p><details><summary>答完再看</summary><p>先看是不是用 cin &gt;&gt; 读了整句。</p></details>
+</section>
+<section id="K011-transfer"><h3 id="K011-s3">3. 先读类别，再读下一行</h3>
+<p>类别单独占一行时，<code>cin &gt;&gt; mark</code> 读完字符，换行还在。先用一次 <code>getline(cin, rest)</code> 读掉这行剩下的内容，再用一次 getline 读描述。只有确定描述从下一行开始时，才这样做。</p><pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;string&gt;
+using namespace std;
+
+int main() {
+    char mark;
+    string rest, line;
+    cin &gt;&gt; mark;
+    // 类别独占一行，先处理这一行的剩余部分。
+    getline(cin, rest);
+    getline(cin, line);
+    cout &lt;&lt; mark &lt;&lt; &#x27;\n&#x27; &lt;&lt; line &lt;&lt; &#x27;\n&#x27;;
+    return 0;
+}
+</code></pre>
+<p><strong>先想一想：</strong>忘了先读掉类别行的剩余内容，第一次 getline 会拿到什么？</p><details><summary>答完再看</summary><p>如果类别后立刻换行，会得到空串，而不是下一行描述。</p></details>
+</section>
+<section id="K011-s4"><h3>4. 独立过关：借阅留言牌</h3>
+<p>第一行是优先级大写字母，第二行是留言，可含空格（可为空）。第一行输出 <code>[字母]</code>，第二行原样输出留言。</p><p><strong>样例输入</strong></p><pre>A
+bring back tomorrow</pre><p><strong>样例输出</strong></p><pre>[A]
+bring back tomorrow</pre>
+<details><summary>想了两分钟仍卡住：看一条提示</summary><p>先读等级。等级独占一行，才能放心读掉这行剩余内容。</p></details></section>
+<section id="K011-s5"><h3>5. 运行后自查</h3><p>先在 Dev-C++ 用 C++14 编译运行，再试下面的输入。做过才展开，别把示例代码当自己的答案。</p><p><strong>加测：</strong>B，然后第二行留空</p>
+<details><summary>运行后看预期结果</summary><p>第一行 [B]，第二行仍为空行；再试以两个空格开头的留言，应原样输出。</p></details></section>
+<section id="K011-s6"><h3>6. 卡住时查哪一步？</h3><dl id="K011-feedback">
+<dt><strong>只输出第一个词</strong></dt><dd>回第 2 步，检查使用的是不是 getline。 <a href="#K011-s2">回第 2 步</a></dd>
+<dt><strong>留言变空</strong></dt><dd>回第 3 步，看看第一次 getline 读的是哪一行。 <a href="#K011-s3">回第 3 步</a></dd>
+</dl><p><strong>下一节：</strong>能把整串字符读进来之后，下一节开始按规则取片段、修改和拼接。 <a rel="next" href="K012.html">接着学</a></p></section>
+</div><section class="v5supp" aria-label="正式作业与经典解析"><h3>选做 · 到洛谷提交正式题</h3><p>先做完第 4–5 步的离线过关。下面是外站作业；若同页有详解，它只算跟练，不算独立过关题。</p>
+<ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P5015">P5015《标题统计》</a><p class="v4-meta">NOIP 2018 普及组 <a href="https://www.noi.cn/zxzy/lnzl/">赛事档案</a></p><details><summary>卡住再看：从哪一步入手</summary><p>需要把整行读进来再统计；不要用只读取第一个单词的输入方法。</p></details></li></ol>
+<details class="v5classic"><summary>看课末经典题解析（先独立试做）</summary>
+<h3 id="K011-s7">7. 经典训练题解析 · P5733 自动修正</h3>
+<p>原题入口：<a href="https://www.luogu.com.cn/problem/P5733" rel="noopener noreferrer">洛谷 P5733 · 自动修正</a>。</p>
+<p><strong>离线练习题意：</strong> 输入一个不含空格、长度至多 100 的字符串，把英文小写字母改成大写，其它字符原样输出。输入 aZ9 应输出 AZ9。</p>
+<details>
+<summary>先尝试，再展开课末题解</summary>
+<p>长度不超过 100 的无空格字符串，小写英文字母转为大写，其余保留。</p><p>不要写 26 个分支：用 C++14 的 toupper，并对参数先转 unsigned char，避免 char 为有符号类型时传入负值。</p><p>这个做法用于本题英文字符，不把中文或任意 UTF-8 字节当单个英文字母处理。</p>
+<p><code>aZ9</code> 变成 <code>AZ9</code>：a 改，Z 和 9 不改。按顺序处理每一个字符，且每个输出对应同一个输入位置，不漏也不重。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;cctype&gt;
+using namespace std;
+int main() {
+    string s;
+    cin &gt;&gt; s;  // 此题无空格，读取一个词足够。
+    for (char ch : s) {
+        // 转换结果是 int；转换回 char，输出字符而不是编码。
+        cout &lt;&lt; static_cast&lt;char&gt;(toupper(static_cast&lt;unsigned char&gt;(ch)));
+    }
+    cout &lt;&lt; &#x27;\n&#x27;;
+    return 0;
+}</code></pre></div>
+<p>时间 O(|s|)，为输入保存 O(|s|) 空间。测 <code>a</code>→A、<code>XYZ</code>→XYZ、<code>aZ9</code>→AZ9；若输出一堆数字，检查 toupper 的返回值是否先转回 char。</p>
+</details>
+
+</details></section>
+<section class="v3-practice" id="K011-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：逐字符分类</b></p><p>票号 A7Z0 中有几个数字字符？</p><details><summary>做过再看：建模提示与核对</summary><p>按字符区间判断，不直接把字符与整数 0 比较；答案 2。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：保留行内空格</b></p><p>收集标语「Can you help」和「yes」，每行算长度，空格也算。</p><details><summary>做过再看：建模提示与核对</summary><p>整行读取，不用按单词提取；答案 12、3。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：混合整型和行输入</b></p><p>先读记录数 2，后两行依次是「a b」和「」空行。为什么两行长度应为 3 和 0？</p><details><summary>做过再看：建模提示与核对</summary><p>先处理数字所在行的行尾，再真正逐行读两次；不要跳过有效空行。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>先做 · 从熟悉的规则入手</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc192/tasks/abc192_b">《uNrEaDaBlE sTrInG》</a> <span class="v3-source">AtCoder ABC 192 B</span><p>按位置限制大小写</p><details><summary>卡住时看一条提示</summary><p>奇数位置和偶数位置的要求不同；先把题目位置换成程序下标。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P11227">《扑克牌》</a> <span class="v3-source">2024 CSP-J 第二轮 第 1 题</span><p>把牌面转为有限编号，再去重计数</p><details><summary>卡住时看一条提示</summary><p>测试重复牌、全有、全同三类输入。</p></details></li></ol><details class="v3-more"><summary>本档还有 2 道选做赛题</summary><ol class="v3-reals" start="3"><li><a href="https://www.luogu.com.cn/problem/P14357">《拼数》</a> <span class="v3-source">2025 CSP-J 第二轮 第 1 题</span><p>筛出数字、按降序拼成字符串输出；不要转成固定宽度整数</p><details><summary>卡住时看一条提示</summary><p>用 0 和重复数字测首位与长度。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P17827">《旅游》</a> <span class="v3-source">2026 CSP-J 第二轮 第 1 题</span><p>拆座位号、按过道位置分类、坐标/编号换算</p><details><summary>卡住时看一条提示</summary><p>手算两侧边界和排号变化。</p></details></li></ol></details><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li><a href="https://www.luogu.com.cn/problem/P17828">《回文串》</a> <span class="v3-source">2026 CSP-J 第二轮 第 2 题</span><p>游程压缩上的左右两段对比、对称失配计数；不能整体展开</p><details><summary>卡住时看一条提示</summary><p>先写展开后的小数据对照，再按段比较。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P7911">《网络连接》</a> <span class="v3-source">2021 CSP-J 第二轮 第 3 题</span><p>不是网络协议题，是文本解析、格式校验和映射</p><details><summary>卡住时看一条提示</summary><p>补分隔符、前导零、越界、重号、错误优先级测试。</p></details></li></ol><details class="v3-more"><summary>本档还有 1 道选做赛题</summary><ol class="v3-reals" start="3"><li><a href="https://www.luogu.com.cn/problem/P9750">《一元二次方程》</a> <span class="v3-source">2023 CSP-J 第二轮 第 3 题</span><p>整数判别式、提取平方因子、分数约分、严格格式</p><details><summary>卡住时看一条提示</summary><p>先分根的类型，再做输出；不可只用浮点串代替精确表达。</p></details></li></ol></details><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li><a href="https://www.luogu.com.cn/problem/P9754">《结构体》</a> <span class="v3-source">2023 CSP-S 第二轮 第 3 题</span><p>字段偏移、对齐补齐、路径到地址与地址反查</p><details><summary>卡住时看一条提示</summary><p>不能把会写 struct 等同于会模拟题面布局；补地址落在填充区。</p></details></li></ol></section><p class="jumps lesson-next"><a href="K010.html#K010">上一节：二维数组与网格模拟</a> · <a href="#course-nav">回到课程目录</a> · <a href="K012.html#K012">下一节：string操作与字符串模拟</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-11">返回目录</a><a rel="prev" href="K010.html">← 上一节</a><a rel="next" href="K012.html">下一节 →</a></nav></div><script src="../assets/js-08e89142476a.js" defer></script></body></html>

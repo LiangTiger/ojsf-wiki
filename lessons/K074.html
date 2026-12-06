@@ -1,0 +1,60 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ST表与静态查询 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K074">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 85 / 144 节 · K074</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-85">返回目录</a><a rel="prev" href="T11.html">← 上一节</a><a rel="next" href="K075.html">下一节 →</a></nav><main><article id="K074" aria-labelledby="K074-heading">
+<h2 id="K074-heading">85 · K074 ST 表与静态查询</h2><section class="v2" id="K074-v2" aria-labelledby="K074-v2-head">
+<p class="v2-badge">新版 · 一步一步学</p><h3 id="K074-v2-head">ST表与静态查询</h3><p class="v2-scene">学校保存了一周各日最高温，数据不再改。你要回答很多次任意一段的最高温。</p>
+<p class="v2-pre">卡在前面的做法，可回看：<a href="K026.html">K026 二分查找与边界定位</a>、<a href="K029.html">K029 一维前缀和与区间统计</a>、<a href="K033.html">K033 位运算与集合编码</a>。</p>
+<section id="K074-think"><h4>1. 先用纸笔试</h4><p>2、8、4、6，问全段最大值，两半各是什么？</p><details><summary>写完再核对</summary><p>两半最大值分别 8、6，全段取 8。</p></details></section>
+<section id="K074-reason"><h4>2. 沿着同一个问题再想一步</h4><p>一项被两个查询块同时覆盖，求最大值算坏了吗？求和呢？</p><details><summary>试过再看理由</summary><p>最大值不会变：max(8,8) 还是 8。求和会错：重叠处的 8 本应只加一次，却被算成 16。</p></details></section>
+<figure class="v3-diagram"><figcaption>两段重叠，取最大没问题，求和却会多算</figcaption><ol><li><span>原序列</span><strong>[2] [8] [3]，要问第 1 至 3 格</strong></li><li><span>两块</span><strong>前两格 [2,8]；后两格 [8,3]</strong></li><li><span>取最大</span><strong>max(8,8) = 8</strong></li><li><span>求和</span><strong>10 + 11 = 21，但实际 2+8+3 = 13</strong></li></ol><p>找出被重算的那一格。判断是否能这样查询，先问重复合并同一个值会不会改变结果。</p></figure><section id="K074-transfer"><h4>3. 不看解答，再做一个</h4><p>查 5 个连续位置的最大值，可用两个长度 4 的块盖住吗？</p><details><summary>做完看结果与回补</summary><p>可以，让两块分别贴左右边，重叠不碍事。</p><p>卡在名词或做法：先对照第 1 步的核对；卡在计算或顺序：重新手推第 2 步，不先看代码。 <a href="#K074-think">回到第 1 步</a> · <a href="#K074-reason">回到第 2 步</a></p></details></section>
+</section><p class="v3-quick"><a href="#K074-models">跳到课末建模与选做题 ↓</a></p><h3 class="v2-next">继续：程序、练习和课末题</h3>
+<p class="jumps" aria-label="本课跳转"><a href="#K074-offline-v5">独立过关</a> · <a href="#K074-s6">核对与回补</a> · <a href="#K074-s7">课末题</a></p>
+<p class="goal">90 分钟。状态像“每层长度翻倍”；查询时允许重叠的依据不是它们恰为两段，而是 max/min 重复读不改变结果。</p>
+<h3 id="K074-s1">1. 先修自查</h3>
+<p>数组 [4,1,7,3,2]，[2,5] 的最大是 7。若查询很多，线性扫描可能做 n×q 次比较。前缀和可由两段前缀相减，但不能用「前缀最大值相减」得到区间最大。</p>
+<section class="v5main" id="K074-reason-v5"><h3>先做一道小题，再看公式</h3><p>前缀和用减法删掉多算的部分，最大值没法相减。可以用两个允许重叠的预存小区间盖住查询。 <a href="K029.html#K029-s2">卡住时回看前置知识</a></p><p>查第 2 至 6 项最大值，用两个长度 4 的块覆盖，分别是哪一段？为什么重复看中间没影响？</p><details><summary>写完再核对</summary><p>[2,5] 和 [3,6]；同一个数被比较两次，最大值不变。</p></details></section><h3 id="K074-s2">2. 短块翻倍，查询重叠覆盖</h3>
+<p>st[k][i] 指从 i 开始、长度 2^k 的闭区间的最大值：基础层 st[0][i]=a[i]；更长块由两个长度 2^(k−1) 的相邻短块合并。</p><p>查询 [l,r] 时，k=floor(log₂(r−l+1))，取 [l,l+2^k−1] 和 [r−2^k+1,r]。二者都在区间里，且长度和覆盖整个区间；</p><p>可能重叠，取 max 不会双计。</p>
+<p>预处理 lg[1]=0、lg[i]=lg[i/2]+1（i≥2）。采用整数预处理，避免求浮点对数再取整造成边界误差。普通 ST 表适合静态、幂等查询（max、min、gcd），不是两个重叠块随便求和。</p>
+<h3 id="K074-s3">3. 跟做：长度 3 为什么两块重叠</h3>
+<p>数组 [4,1,7,3,2]，长度 2 的最大表为 [4,7,7,3]。查 [2,4] 用 [2,3] 与 [3,4]，都得 7。</p><p>元素 7 被两次读到，对最大值无影响；若求和得到 (1+7)+(7+3)=18，真实和为 11。</p><p>第 7 区输入 5 2 / 4 1 7 3 2 / 2 4 / 5 5，输出 7 和 2。</p>
+<h3 id="K074-s4">4. 改一条规则：问最大值减最小值</h3>
+<p>各建一份 min/max 表，用相同两个块索引。若数组有负数，最小值和最大值仍照定义取；差可能超过 int，使用 long long。单元素区间差为 0。</p><p>若还要支持修改，改考虑第 88–89 节的线段树。</p>
+<aside class="quiz"><form data-correct="1" data-good="对，重复元素不改变最大值。" data-bad="重叠元素会被求和算两遍。"><fieldset><legend>点一下自测：同一个元素被两个查询块覆盖，可以直接合并什么？</legend><label><input required type="radio" name="answer" value="0"> 区间和</label><label><input required type="radio" name="answer" value="1"> 区间最大值</label></fieldset><button type="submit">检查我的判断</button><p class="feedback" id="K074-feedback" role="status"></p></form></aside>
+<section class="v5main" id="K074-offline-v5"><h3>独立过关：不用打开洛谷</h3><p>山路高度 2、8、5、1、7、3。用两段长度 2 查 [3,5] 的最小值，再试这样相加求区间和为何错。</p><details><summary>做完再看结果与错因</summary><p>两段是 [3,4]、[4,5]，最小值 1；两段和加得 14，而真和 13，因为第 4 项计了两次。 若只用左块，可能漏右端；若要做和，回 K029，不用重叠盖法。</p></details><p><a href="#K074-reason-v5">卡住时回看本节推导</a> · <a rel="next" href="K075.html">过关后继续下一节</a></p></section><h3 id="K074-s5">5. 洛谷上机实践（先完成离线过关）</h3><p>先读原题，自己写出输入、输出和一道边界样例。用 Dev-C++ 按 C++14 编写，跑过样例再提交。</p><ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P3865">P3865《【模板】ST 表》</a><p class="v4-meta">洛谷模板题 </p><details><summary>卡住再看：从哪一步入手</summary><p>用两个可能重叠的预处理块覆盖查询段，考察的是最大值而非区间和。</p></details></li></ol><h3 id="K074-s6">6. 核对与回补</h3><p>先用手算对照一个最小例和一个边界例。若样例过了但评测未通过，回看本课最小例，找出程序出现不同结果的第一步，再提交。</p><p>暂时不能联网，可先完成课末三个不看答案的建模小例，联网后再补交。手算通过不等于通过原题评测。</p><p>这道题可能在原课末解析中再出现。请先独立提交，再看下面的解析。</p><h3 id="K074-s7">7. 经典题解析：<a href="https://www.luogu.com.cn/problem/P3865" rel="noopener noreferrer">洛谷 P3865 ST 表 &amp; RMQ</a></h3>
+<p>n≤10^5，查询最多 2×10^6，原数组从不变。预处理倍增块后用上面已证明能覆盖的两块取 max；第 3 区样例输出两行 7、2。</p><p>注意下方读取函数仅用于本题的非负数字输入，不要复制给第 5 区的负数练习；输出集中写缓冲，避免逐行刷新。</p><p>O(n log(n+1)+q) 时间、O(n log(n+1)+q) 空间（含暂存答案串）。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;algorithm&gt;
+#include &lt;cstdio&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+using namespace std;
+int readNumber() {
+    static char buf[1&lt;&lt;16];
+    static size_t p=0,len=0;
+    auto get=[]() -&gt; int {
+        if (p==len) {len=fread(buf,1,sizeof(buf),stdin);p=0;if (!len) return EOF;}
+        return static_cast&lt;unsigned char&gt;(buf[p++]);
+    };
+    int ch=get();
+    while (ch!=EOF &amp;&amp; (ch&lt;&#x27;0&#x27; || ch&gt;&#x27;9&#x27;)) ch=get();
+    int x=0;while (ch&gt;=&#x27;0&#x27; &amp;&amp; ch&lt;=&#x27;9&#x27;) {x=x*10+ch-&#x27;0&#x27;;ch=get();}
+    return x; // 输入保证非负
+}
+int main() {
+    int n=readNumber(),q=readNumber();
+    vector&lt;int&gt; lg(n+1);
+    for (int i=2;i&lt;=n;++i) lg[i]=lg[i/2]+1;
+    vector&lt;vector&lt;int&gt;&gt; st(lg[n]+1,vector&lt;int&gt;(n+1));
+    for (int i=1;i&lt;=n;++i) st[0][i]=readNumber();
+    for (int k=1;k&lt;=lg[n];++k) {
+        int half=1&lt;&lt;(k-1);
+        for (int i=1;i+2*half-1&lt;=n;++i)
+            st[k][i]=max(st[k-1][i],st[k-1][i+half]);
+    }
+    string out;out.reserve(static_cast&lt;size_t&gt;(q)*11);
+    while (q--) {
+        int l=readNumber(),r=readNumber();
+        int k=lg[r-l+1],start=r-(1&lt;&lt;k)+1;
+        out+=to_string(max(st[k][l],st[k][start]));out+=&#x27;\n&#x27;;
+    }
+    fwrite(out.data(),1,out.size(),stdout); // 汇总写出，不逐行强制刷新
+}</code></pre></div>
+<section class="v3-practice" id="K074-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：固定榜单的区间最高</b></p><p>固定成绩 [2,8,3,6,1]。多次会问第 2 到第 5 项中的最大值。这个询问答多少？</p><details><summary>做过再看：建模提示与核对</summary><p>预处理长度为 2 的幂的区间最大值；查询区间可由两个有重叠的块覆盖。答案 8。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：区间共同周期因子</b></p><p>活动间隔表 [12,18,30,24]，问位置 2 至 4 的最大公因数。</p><details><summary>做过再看：建模提示与核对</summary><p>把“最大值”换成 gcd；重复覆盖同一些数不会改掉 gcd。gcd(18,30,24)＝6。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：识别重叠区块何时不能用</b></p><p>对序列 [2,4,6] 求整个区间的和。若照搬两个长度 2 的 ST 区块，会得到什么结果，该用什么？</p><details><summary>做过再看：建模提示与核对</summary><p>块 [2,4] 和 [4,6] 叠算中间的 4，错误得 16；正确得 12，可直接使用前缀和。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li><a href="https://www.luogu.com.cn/problem/P11364">《树上查询》</a> <span class="v3-source">2024 NOIP 第 4 题</span><p>相邻编号 LCA 的区间表示；离线判定与数据结构维护</p><details><summary>卡住时看一条提示</summary><p>先证明区间 LCA 的转换，再训练小规模区间判定。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P14638">《序列询问》</a> <span class="v3-source">2025 NOIP 第 4 题</span><p>区间性质、前缀和、ST、单调队列与分块综合</p><details><summary>卡住时看一条提示</summary><p>分块尚未独立教学；先保留朴素/中间档，不许据模板称满。</p></details></li></ol><details class="v3-more"><summary>本档还有 2 道选做赛题</summary><ol class="v3-reals" start="3"><li><a href="https://www.luogu.com.cn/problem/P18116">《勇者》</a> <span class="v3-source">2026 NOIP 第 2 题</span><p>预处理阻挡位置；跳过过程、倍增或等价快速推进</p><details><summary>卡住时看一条提示</summary><p>先做一次挑战的可信模拟，再检验跨查询复用的前提。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P8818">《策略游戏》</a> <span class="v3-source">2022 CSP-S 第二轮 第 2 题</span><p>区间内按正负和接近零分类取代表值；极大极小</p><details><summary>卡住时看一条提示</summary><p>先给 A 固定元素，对手会选 B 的哪端？再枚举分类代表。</p></details></li></ol></details></section><p class="jumps lesson-next"><a href="T11.html#T11">上一节：连通性与缩点建模</a> · <a href="#course-nav">回到课程目录</a> · <a href="K075.html#K075">下一节：树状数组与lowbit</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-85">返回目录</a><a rel="prev" href="T11.html">← 上一节</a><a rel="next" href="K075.html">下一节 →</a></nav></div><script src="../assets/js-177c484bb610.js" defer></script></body></html>

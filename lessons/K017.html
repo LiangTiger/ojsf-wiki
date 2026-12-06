@@ -1,0 +1,94 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>栈与队列基础应用 · V5 自学版</title><link rel="stylesheet" href="../assets/css-efd5b33c86ee.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K017">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 17 / 144 节 · K017</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-17">返回目录</a><a rel="prev" href="K016.html">← 上一节</a><a rel="next" href="K018.html">下一节 →</a></nav><main><article id="K017" aria-labelledby="K017-heading">
+<h2 id="K017-heading">K017 · 栈与队列基础应用</h2><div class="v5main">
+<section id="K017-v2" aria-labelledby="K017-v2-head"><h3 id="K017-v2-head" class="v5label">V5 · 自学正文</h3><p class="v5lead">写作软件要先撤销刚刚做的动作。打印机却要先服务先到的任务。同样收到 7、4、9 三笔，为什么拿走的第一个不一样？</p><p><strong>先修自查：</strong>能按顺序往 vector 尾部加数据，能在取值前检查空表。 <a href="K016.html#K016-s4">回上一节做自查</a></p></section>
+<section id="K017-think"><h3 id="K017-s1">1. 同一组输入，两种取法</h3>
+<figure><pre>到来顺序： 7 → 4 → 9
+摞书取顶部（栈）：先 9，再 4，再 7
+排队取队首（队列）：先 7，再 4，再 9</pre><figcaption>先决定要先拿哪个，再选容器。</figcaption></figure><p>栈后进先出，队列先进先出。两者第二次碰巧都取到 4，不代表规则相同。</p>
+<p><strong>先想一想：</strong>哪一次最早能分辨是栈还是队列？</p><details><summary>答完再看</summary><p>第一次。先拿 9 是栈；先拿 7 是队列。</p></details>
+</section>
+<section id="K017-reason"><h3 id="K017-s2">2. 先看、再拿；空的时候不能拿</h3>
+<p>栈用 <code>top()</code> 看顶部，队列用 <code>front()</code> 看队首；两者都用 <code>push(x)</code> 加入、<code>pop()</code> 删除。先用 <code>empty()</code> 查有没有东西；pop 本身不会把删掉的数返回。</p><pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;queue&gt;
+#include &lt;stack&gt;
+using namespace std;
+
+int main() {
+    stack&lt;int&gt; undo;
+    queue&lt;int&gt; print;
+    for (int i = 0; i &lt; 3; ++i) {
+        int x;
+        cin &gt;&gt; x;
+        undo.push(x);
+        print.push(x);
+    }
+    // 两个容器都各放了 3 个值。先读取，再删除。
+    int a = undo.top();
+    undo.pop();
+    int b = print.front();
+    print.pop();
+    cout &lt;&lt; a &lt;&lt; &#x27; &#x27; &lt;&lt; b &lt;&lt; &#x27;\n&#x27;;
+    return 0;
+}
+</code></pre>
+<p><strong>先想一想：</strong>如果拿走了才读取，怎么找回刚删掉的那个？</p><details><summary>答完再看</summary><p>不能从容器再读到它了。先把 top 或 front 存进变量再 pop。</p></details>
+</section>
+<section id="K017-transfer"><h3 id="K017-s3">3. 加入和取出交错，画表跟进</h3>
+<p>把每条操作写成一行，画“操作后的栈”“操作后的队列”两列。先放 7、放 4、取一次、放 9、再取一次。画栈时统一把右端当顶部，画队列时把左端当队首。</p>
+<p><strong>先想一想：</strong>两次取出的数分别是什么？</p><details><summary>答完再看</summary><p>栈是 4、9；队列是 7、4。</p></details>
+</section>
+<aside class="quiz sq-trace"><h3>逐步演示：同一操作，两种取法</h3><p>先预测：下一次取值会取谁？左边是队首，右边是栈顶。</p><p class="sq-state feedback" role="status">起点：栈空，队列空。</p><button type="button" class="sq-back" disabled>上一步</button> <button type="button" class="sq-next">下一步</button> <button type="button" class="sq-reset" disabled>重新开始</button></aside>
+<section id="K017-s4"><h3>4. 独立过关：分开验收：撤回便签和借用排队</h3>
+<p>读模式 <code>S</code>（撤回）或 <code>Q</code>（排队），再读 n（0 至 100）。接下来每行是 <code>IN x</code>（加入一个编号）或 <code>OUT</code>（拿走并输出）。容器空时 OUT 输出 EMPTY；每条 OUT 独占一行。分别跑过两种模式才算过关。</p><p><strong>样例输入</strong></p><pre>S 6
+IN 8
+IN 2
+OUT
+IN 5
+OUT
+OUT</pre><p><strong>样例输出</strong></p><pre>2
+5
+8</pre>
+<details><summary>想了两分钟仍卡住：看一条提示</summary><p>把同一输入的 S 换成 Q，用表验证哪一步开始不同；另测第一次就是 OUT。</p></details></section>
+<section id="K017-s5"><h3>5. 运行后自查</h3><p>先在 Dev-C++ 用 C++14 编译运行，再试下面的输入。做过才展开，别把示例代码当自己的答案。</p><p><strong>加测：</strong>样例模式 S 改成 Q</p>
+<details><summary>运行后看预期结果</summary><p>三行依次为 8、2、5。再测 Q 1 后接 OUT，只有一行 EMPTY。</p></details></section>
+<section id="K017-s6"><h3>6. 卡住时查哪一步？</h3><dl id="K017-feedback">
+<dt><strong>总是取走最新的编号</strong></dt><dd>回第 1 步，检查题目给的是撤回还是排队。 <a href="#K017-s1">回第 1 步</a></dd>
+<dt><strong>空容器报错，或输出的是下一位</strong></dt><dd>回第 2 步，按“查空、取值、删除”的顺序检查。 <a href="#K017-s2">回第 2 步</a></dd>
+</dl><p><strong>下一节：</strong>这节记操作的先后。下一节要分清两类不同的“位”：大数的十进制格子，以及用来表示开关的二进制格子。 <a rel="next" href="K018.html">接着学</a></p></section>
+</div><section class="v5supp" aria-label="正式作业与经典解析"><h3>选做 · 到洛谷提交正式题</h3><p>先做完第 4–5 步的离线过关。下面是外站作业；若同页有详解，它只算跟练，不算独立过关题。</p>
+<ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P1449">P1449《后缀表达式》</a><p class="v4-meta">洛谷经典题 </p><details><summary>卡住再看：从哪一步入手</summary><p>数字先入栈，遇到运算符才取两个数；用减法或除法检查左右操作数次序，不要只测加法。</p></details></li><li><b>第 2 题：</b><a href="https://www.luogu.com.cn/problem/P1540">P1540《机器翻译》</a><p class="v4-meta">NOIP 2010 提高组 <a href="https://www.noi.cn/zxzy/lnzl/">赛事档案</a></p><details><summary>卡住再看：从哪一步入手</summary><p>新词按进入顺序保存；内存满时淘汰最早进入的词。确认命中时是否改变存放顺序。</p></details></li></ol>
+<details class="v5classic"><summary>看课末经典题解析（先独立试做）</summary>
+<h3 id="K017-s7">7. 经典训练题解析：表达式括号匹配</h3>
+<p><a href="https://www.luogu.com.cn/problem/P1739" rel="noopener noreferrer">洛谷 P1739 · 表达式括号匹配</a>。给以 @ 结束的一段表达式，长度小于 255，左括号少于 20 个。忽略非括号，判断圆括号是否正确配对；输出 YES 或 NO。单是左右数量一样不够，试 <code>)(@</code>。</p>
+<details>
+<summary>尝试后看：栈里保存哪些括号</summary>
+<p>可以反复抹去相邻的括号，但会重复扫。有嵌套时最晚打开的括号必须第一个闭合，因此栈里只留尚未匹配的左括号。看到 &#x27;)&#x27;，栈空就是没有可配对象，立即失败；否则匹配一对。</p><p>结束时栈必须空。例 <code>(a+(b))@</code>，栈大小依次 1、2、1、0。只有一种括号时也可用计数替代，条件仍是任一前缀不为负、末尾为 0；以后多种括号再用栈保留类型。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;iostream&gt;
+#include &lt;stack&gt;
+#include &lt;string&gt;
+using namespace std;
+int main() {
+    string expression;
+    getline(cin, expression);
+    stack&lt;char&gt; open;
+    for (char ch : expression) {
+        if (ch == &#x27;@&#x27;) break;
+        if (ch == &#x27;(&#x27;) open.push(ch);
+        if (ch == &#x27;)&#x27;) {
+            if (open.empty()) {  // 这个右括号没有尚未闭合的左括号。
+                cout &lt;&lt; &quot;NO\n&quot;;
+                return 0;
+            }
+            open.pop();  // 刚刚闭合最近的一层。
+        }
+    }
+    if (open.empty()) cout &lt;&lt; &quot;YES\n&quot;;
+    else cout &lt;&lt; &quot;NO\n&quot;;
+    return 0;
+}</code></pre></div>
+<p>时间 O(长度)，栈空间 O(最大未匹配数)。分别用 <code>)(@</code> 查“过早闭合”，用 <code>((a)@</code> 查“最后漏闭合”，用 <code>a+b@</code> 查没有括号的情况。</p>
+</details>
+
+</details></section>
+<section class="v3-practice" id="K017-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：先进先出安排服务</b></p><p>工具柜依次被甲、乙、丙申请。一次只叫一人，叫过甲后下一位是谁？</p><details><summary>做过再看：建模提示与核对</summary><p>队首是出现最早且没走的人；答案乙。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：后进先出撤销操作</b></p><p>画板依次画圈、画线、涂色，按撤销两次，最后还剩什么？</p><details><summary>做过再看：建模提示与核对</summary><p>每次撤销栈顶，先去涂色再去画线；只剩圈。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：用栈保存还不能算的运算</b></p><p>写着 2+3×4 的算式从左往右读。当读到 × 时，能不能先把 2+3 算完？最后是多少？</p><details><summary>做过再看：建模提示与核对</summary><p>不能。两个栈分别记暂存数字和运算符，× 的优先级比 + 高。先算 3×4=12，再算 2+12=14。只做手推，先不要求写通用求值器。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>先做 · 从熟悉的规则入手</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc158/tasks/abc158_d">《String Formation》</a> <span class="v3-source">AtCoder ABC 158 D</span><p>不停翻转内容的两头插入</p><details><summary>卡住时看一条提示</summary><p>不要每遇反转就搬动整串，把正反状态记一位；加入首或尾时先根据状态换算实际是哪一头。</p></details></li></ol><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc328/tasks/abc328_d?lang=en">《Take ABC》</a> <span class="v3-source">AtCoder ABC 328 D</span><p>连续删掉 ABC</p><details><summary>卡住时看一条提示</summary><p>逐字读入并暂存；每次只看新形成的末尾三字，匹配就拿走，暴露的旧末尾会继续参与下一次。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P8815">《逻辑表达式》</a> <span class="v3-source">2022 CSP-J 第二轮 第 3 题</span><p>运算符优先级、括号、短路与统计；真假对不等于次数对</p><details><summary>卡住时看一条提示</summary><p>为同一表达式分别跟踪求值与跳过的子表达式。</p></details></li></ol><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc217/tasks/abc217_e">《Sorting Queries》</a> <span class="v3-source">AtCoder ABC 217 E</span><p>普通队列与有序候选并存</p><details><summary>卡住时看一条提示</summary><p>被排序过的元素放最小堆，尚未参与排序的元素保留 FIFO；取值时先看堆是否为空。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P17830">《纸牌游戏》</a> <span class="v3-source">2026 CSP-J 第二轮 第 4 题</span><p>单局栈模拟；用后续位置跳转复用各起点的结果、统计贡献</p><details><summary>卡住时看一条提示</summary><p>先验一个起点，再找多个起点重复计算的段。</p></details></li></ol><details class="v3-more"><summary>本档还有 5 道选做赛题</summary><ol class="v3-reals" start="3"><li><a href="https://www.luogu.com.cn/problem/P7912">《小熊的果篮》</a> <span class="v3-source">2021 CSP-J 第二轮 第 4 题</span><p>朴素分块删除；要高效维护相邻存活位置和连续块</p><details><summary>卡住时看一条提示</summary><p>先手删，再学用数组保存前驱、后继；不能只会 queue。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P7914">《括号序列》</a> <span class="v3-source">2021 CSP-S 第二轮 第 2 题</span><p>按区间与合法形态分类计数；避免同一串多次拆分</p><details><summary>卡住时看一条提示</summary><p>先列短串，再按唯一的外层结构归类。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P7915">《回文》</a> <span class="v3-source">2021 CSP-S 第二轮 第 3 题</span><p>固定首选左右，双端配对构造；比较操作串字典序</p><details><summary>卡住时看一条提示</summary><p>用两端手推，检验先拿哪个失败时不能漏另一种。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P8866">《喵了个喵》</a> <span class="v3-source">2022 NOIP 第 2 题</span><p>按操作限制构造，维护小状态与可行不变量</p><details><summary>卡住时看一条提示</summary><p>先写可校验的构造输出；不把普通栈模拟当正解。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P9753">《消消乐》</a> <span class="v3-source">2023 CSP-S 第二轮 第 2 题</span><p>栈表示前缀消除状态；把相同状态计对</p><details><summary>卡住时看一条提示</summary><p>先证明可消条件；可比较持久状态编号与哈希。</p></details></li></ol></details></section><p class="jumps lesson-next"><a href="K016.html#K016">上一节：sort与map等基础STL</a> · <a href="#course-nav">回到课程目录</a> · <a href="K018.html#K018">下一节：高精度整数与按位运算</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-17">返回目录</a><a rel="prev" href="K016.html">← 上一节</a><a rel="next" href="K018.html">下一节 →</a></nav></div><script src="../assets/js-08e89142476a.js" defer></script></body></html>

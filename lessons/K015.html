@@ -1,0 +1,93 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>结构体与记录建模 · V5 自学版</title><link rel="stylesheet" href="../assets/css-efd5b33c86ee.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K015">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 15 / 144 节 · K015</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-15">返回目录</a><a rel="prev" href="K014.html">← 上一节</a><a rel="next" href="K016.html">下一节 →</a></nav><main><article id="K015" aria-labelledby="K015-heading">
+<h2 id="K015-heading">K015 · 结构体与记录建模</h2><div class="v5main">
+<section id="K015-v2" aria-labelledby="K015-v2-head"><h3 id="K015-v2-head" class="v5label">V5 · 自学正文</h3><p class="v5lead">运动会上，每名选手都有号码和用时。如果只记最快的时间，怎么知道该把奖发给谁？</p><p><strong>先修自查：</strong>会用变量读值，会用 vector 存一串数据。 <a href="K014.html#K014-s4">回上一节做自查</a></p></section>
+<section id="K015-think"><h3 id="K015-s1">1. 先决定一条记录保存什么</h3>
+<p>一张选手卡上有 id 和 sec 两格。<code>struct Runner { int id; int sec; };</code> 描述卡片的样子；<code>Runner a;</code> 才是实际建立一张卡。</p><figure><pre>选手卡 a：[id 17][sec 26]
+选手卡 b：[id 21][sec 23]</pre><figcaption>取时间用 a.sec，取号码用 a.id。</figcaption></figure>
+<p><strong>先想一想：</strong><code>a.sec</code> 改了，<code>a.id</code> 也会改吗？</p><details><summary>答完再看</summary><p>不会。它们在同一张卡上，但各放不同的量。</p></details>
+</section>
+<section id="K015-reason"><h3 id="K015-s2">2. 更快时把整张卡换掉</h3>
+<p>先读来第一张卡当 best。每读下一张，若用时更小，就用 <code>best = current;</code> 换整张卡。这里保证至少有一人，不能假设最初最快用时为 0。</p><pre><code class="language-cpp">#include &lt;iostream&gt;
+using namespace std;
+
+struct Runner {
+    int id;
+    int sec;
+};
+
+int main() {
+    int n;
+    cin &gt;&gt; n;
+    Runner best;
+    // 题目保证至少一人，先用真实记录作比较起点。
+    cin &gt;&gt; best.id &gt;&gt; best.sec;
+    for (int i = 1; i &lt; n; ++i) {
+        Runner current;
+        cin &gt;&gt; current.id &gt;&gt; current.sec;
+        // 需要更新时一起替换号码和用时。
+        if (current.sec &lt; best.sec) best = current;
+    }
+    cout &lt;&lt; best.id &lt;&lt; &#x27; &#x27; &lt;&lt; best.sec &lt;&lt; &#x27;\n&#x27;;
+    return 0;
+}
+</code></pre>
+<p><strong>先想一想：</strong>新选手更快，只更新 best.sec 会怎样？</p><details><summary>答完再看</summary><p>时间变成新选手的，但号码仍是旧选手的。</p></details>
+</section>
+<section id="K015-transfer"><h3 id="K015-s3">3. 遇到相同成绩时继续比什么</h3>
+<p>如果两人时间相同，先看题目有没有规定第二个条件。例如要求号码更小的人在前，就在用时相等时才比较 id；这不是随便选一个。</p>
+<p><strong>先想一想：</strong>17 号和 21 号同为 23 秒，若规定号码小的优先，选谁？</p><details><summary>答完再看</summary><p>选 17 号。先比较时间，两人打平后再比较号码。</p></details>
+</section>
+<section id="K015-s4"><h3>4. 独立过关：选一件展品</h3>
+<p>输入 n（1 至 50），随后是 n 张卡，每张依次为编号 id、评分 score、重量 weight，都是 1 至 1000 的整数，编号不重复。先选分数最高的；同分选重量最轻的；再同选编号最小的。输出所选编号和重量。</p><p><strong>样例输入</strong></p><pre>4
+9 80 30
+3 90 25
+2 90 25
+4 90 20</pre><p><strong>样例输出</strong></p><pre>4 20</pre>
+<details><summary>想了两分钟仍卡住：看一条提示</summary><p>先在纸上圈出比较的三层顺序，再试把 4 号的重量改成 25。</p></details></section>
+<section id="K015-s5"><h3>5. 运行后自查</h3><p>先在 Dev-C++ 用 C++14 编译运行，再试下面的输入。做过才展开，别把示例代码当自己的答案。</p><p><strong>加测：</strong>把样例中 4 号的重量改成 25</p>
+<details><summary>运行后看预期结果</summary><p>2 25；只有一个卡片时直接输出这张卡的编号和重量。</p></details></section>
+<section id="K015-s6"><h3>6. 卡住时查哪一步？</h3><dl id="K015-feedback">
+<dt><strong>只比较了分数</strong></dt><dd>回第 3 步，写出什么时候才能比较重量和编号。 <a href="#K015-s3">回第 3 步</a></dd>
+<dt><strong>编号与重量来自不同卡片</strong></dt><dd>回第 2 步，检查是否用整条赋值更新最佳记录。 <a href="#K015-s2">回第 2 步</a></dd>
+</dl><p><strong>下一节：</strong>这节只选出最优的一张卡；下一节要把一叠卡排好，并按名称统计。 <a rel="next" href="K016.html">接着学</a></p></section>
+</div><section class="v5supp" aria-label="正式作业与经典解析"><h3>选做 · 到洛谷提交正式题</h3><p>先做完第 4–5 步的离线过关。下面是外站作业；若同页有详解，它只算跟练，不算独立过关题。</p>
+<ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P5740">P5740《【深基7.例9】最厉害的学生》</a><p class="v4-meta">洛谷基础题 </p><details><summary>卡住再看：从哪一步入手</summary><p>一条记录要保存姓名和三科分数。逐条比较总分，保留题目规定的并列顺序；不要求先学排序。</p></details></li></ol>
+<details class="v5classic"><summary>看课末经典题解析（先独立试做）</summary>
+<h3 id="K015-s7">7. 经典训练题解析：最厉害的学生</h3>
+<p><a href="https://www.luogu.com.cn/problem/P5740" rel="noopener noreferrer">洛谷 P5740 · 最厉害的学生</a>。离线题意：给 n≤1000 条“姓名、三科分数”记录，姓名长度≤8，分数 0–150；</p><p>选总分最高、并列最早的学生，输出姓名和三科分数。例 <code>2 bo 60 30 10 cy 20 70 10</code> 输出 <code>bo 60 30 10</code>。</p>
+<details>
+<summary>尝试后看：从总分到记录</summary>
+<p>排序再取第一名是直觉做法，但还要维护并列规则。本题只要冠军，扫描到第 i 人时，让 best 永远表示已读前缀中分数最高且最早者。严格更高才能替换；</p><p>相等时新记录更晚，跳过就保住题意。例子两人都是 100 分，故输出 bo 的原记录。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;iostream&gt;
+#include &lt;string&gt;
+using namespace std;
+struct Student {
+    string name;
+    int chinese, math, english;
+};
+int total(const Student&amp; s) {
+    // 三科总分最多 450，普通 int 足够。
+    return s.chinese + s.math + s.english;
+}
+Student readStudent() {
+    Student s;
+    cin &gt;&gt; s.name &gt;&gt; s.chinese &gt;&gt; s.math &gt;&gt; s.english;
+    return s;  // 一次读回完整记录。
+}
+int main() {
+    int n;
+    cin &gt;&gt; n;
+    Student best = readStudent();
+    for (int i = 1; i &lt; n; ++i) {
+        Student now = readStudent();
+        if (total(now) &gt; total(best)) best = now;
+    }
+    cout &lt;&lt; best.name &lt;&lt; &#x27; &#x27; &lt;&lt; best.chinese &lt;&lt; &#x27; &#x27; &lt;&lt; best.math &lt;&lt; &#x27; &#x27; &lt;&lt; best.english &lt;&lt; &#x27;\n&#x27;;
+    return 0;
+}</code></pre></div>
+<p>姓名长度有固定上限，时间 O(n)，额外空间 O(1)。重点检查 n=1、全为 0、总分一样但三科不同。只输出总分即使算对也不符合题目。</p>
+</details>
+
+</details></section>
+<section class="v3-practice" id="K015-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：多属性属于同一对象</b></p><p>甲有 5 本书、乙有 2 本书；每人还记录一个借书时间。如何保存乙的时间与书数？</p><details><summary>做过再看：建模提示与核对</summary><p>把一人当一条记录，字段放同一结构体；查询乙得到 2 及乙的时间。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：排序前定平局规则</b></p><p>成绩表 A 80、B 95、C 95，平分按编号字母升序。排序结果？</p><details><summary>做过再看：建模提示与核对</summary><p>先比较分数降序，相同才比较字母；答案 B、C、A。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：分离记录状态</b></p><p>借书单每条记编号、是否归还、书数。A 未还 2，B 已还 3，C 未还 4。还缺几本？</p><details><summary>做过再看：建模提示与核对</summary><p>先按状态筛记录，再累加书数字段；答案 6。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>先做 · 从熟悉的规则入手</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc201/tasks/abc201_b?lang=en">《Do you know the second highest mountain?》</a> <span class="v3-source">AtCoder ABC 201 B</span><p>保留名字与高度的对应</p><details><summary>卡住时看一条提示</summary><p>排序比较高度，但输出的是第二高山的名字；一条记录同时保存两项。</p></details></li></ol><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc250/tasks/abc250_c?lang=en">《Adjacent Swaps》</a> <span class="v3-source">AtCoder ABC 250 C</span><p>相邻交换后定位</p><details><summary>卡住时看一条提示</summary><p>同时保存「位置到球」和「球到位置」；每次只交换一对球，却要把两个方向都记对。</p></details></li></ol><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li><a href="https://www.luogu.com.cn/problem/P9754">《结构体》</a> <span class="v3-source">2023 CSP-S 第二轮 第 3 题</span><p>字段偏移、对齐补齐、路径到地址与地址反查</p><details><summary>卡住时看一条提示</summary><p>不能把会写 struct 等同于会模拟题面布局；补地址落在填充区。</p></details></li></ol></section><p class="jumps lesson-next"><a href="K014.html#K014">上一节：函数与参数传递</a> · <a href="#course-nav">回到课程目录</a> · <a href="K016.html#K016">下一节：sort与map等基础STL</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-15">返回目录</a><a rel="prev" href="K014.html">← 上一节</a><a rel="next" href="K016.html">下一节 →</a></nav></div><script src="../assets/js-08e89142476a.js" defer></script></body></html>

@@ -1,0 +1,56 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>对顶堆与动态中位数 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K053">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 59 / 144 节 · K053</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-59">返回目录</a><a rel="prev" href="K052.html">← 上一节</a><a rel="next" href="K054.html">下一节 →</a></nav><main><article id="K053" aria-labelledby="K053-heading">
+<h2 id="K053-heading">59 · K053 对顶堆与动态中位数</h2><section class="v2" id="K053-v2" aria-labelledby="K053-v2-head">
+<p class="v2-badge">新版 · 一步一步学</p><h3 id="K053-v2-head">对顶堆与动态中位数</h3><p class="v2-scene">老师边收分数边公布中间那一个，名单每进一人都要更新。</p>
+<p class="v2-pre">卡在前面的做法，可回看：<a href="K052.html">K052 二叉堆与优先队列</a>。</p>
+<section id="K053-think"><h4>1. 先用纸笔试</h4><p>成绩 2、6、8 的中位数是什么？</p><details><summary>写完再核对</summary><p>6。先排好再看中间。</p></details></section>
+<section id="K053-reason"><h4>2. 沿着同一个问题再想一步</h4><p>把数据分成较小一半和较大一半，较小一半最靠近中间的是哪一个？</p><details><summary>试过再看理由</summary><p>较小一半的最大值，适合用大根堆顶读。</p></details></section>
+<section id="K053-transfer"><h4>3. 不看解答，再做一个</h4><p>成绩 2、3、6、8，题目要求下中位数，得多少？若要求平均呢？</p><details><summary>做完看结果与回补</summary><p>下中位数 3，平均中位数 4.5。</p><p>卡在名词或做法：先对照第 1 步的核对；卡在计算或顺序：重新手推第 2 步，不先看代码。 <a href="#K053-think">回到第 1 步</a> · <a href="#K053-reason">回到第 2 步</a></p></details></section>
+</section><p class="v3-quick"><a href="#K053-models">跳到课末建模与选做题 ↓</a></p><h3 class="v2-next">继续：程序、练习和课末题</h3>
+<p class="jumps" aria-label="本课跳转"><a href="#K053-offline-v5">独立过关</a> · <a href="#K053-s6">核对与回补</a> · <a href="#K053-s7">课末题</a></p>
+<p class="goal">90 分钟。先用纸把有序序列对半切，再写两个堆。不把“中位数”默认成平均值：偶数长度必须先看题面要求。</p>
+<h3 id="K053-s1">1. 先修自查</h3>
+<p>把 [1,9,2,5] 排序成 [1,2,5,9]，两个中间项是 2 和 5；下中位数是 2，上中位数是 5。如果题目要求平均值才算 3.5。大根堆的堆顶给最大，小根堆的堆顶给最小。</p>
+<section class="v5main" id="K053-reason-v5"><h3>先做一道小题，再看公式</h3><p>上课的堆总能看见一个极端值。把较小一半的最大值和较大一半的最小值放在手边，就能看见中间。 <a href="K052.html#K052-s2">卡住时回看前置知识</a></p><p>逐个放入 8、1、6、3。每次排序想象一下，按“偶数取较小的中间值”写出答案；第四次较小一半是哪两个？</p><details><summary>写完再核对</summary><p>8、1、6、3；最后较小一半为 1、3。大小相差超过 1 时，把越过中间的堆顶移过去。</p></details></section><h3 id="K053-s2">2. 两条不变量</h3>
+<p>大根堆 lo 保存较小的一半，小根堆 hi 保存较大的一半。维护两个条件：① lo 的任意元素 ≤ hi 的任意元素，等号合法；② lo 的大小等于 hi，或恰好多 1。</p>
+<p>新值 x 与 lo.top() 比较；小于等于它放 lo，否则放 hi，首次 lo 为空直接放 lo。这样插入不破坏两堆分区。</p><p>若大小失衡，只移动极端分界：lo 多两个，把 lo 最大移给 hi；hi 更多，把 hi 最小移给 lo。移动的是分界值，所以不会破坏分区。</p><p>单次插入前已平衡，一次移动足够。</p>
+<p>若元素数是奇数，lo.top() 是唯一中位数；若为偶数，lo.top() 与 hi.top() 是两个中位数。这里不处理删除，滑动窗口中位数不能直接照抄。</p>
+<h3 id="K053-s3">3. 跟做：手移两次再跑</h3>
+<div class="table-scroll"><table><thead><tr><th scope="col">读入</th><th scope="col">lo 按值排序后示意</th><th scope="col">hi 按值排序后示意</th><th scope="col">奇数前缀的输出</th></tr></thead>
+<tbody>
+<tr><td>8</td><td>8</td><td>空</td><td>8</td></tr>
+<tr><td>2</td><td>2</td><td>8</td><td>不输出</td></tr>
+<tr><td>2</td><td>2,2</td><td>8</td><td>2</td></tr>
+<tr><td>9</td><td>2,2</td><td>8,9</td><td>不输出</td></tr>
+<tr><td>7</td><td>2,2,7</td><td>8,9</td><td>7</td></tr>
+</tbody></table></div>
+<p>这里表格列表排序只为好看，堆内数组无需排序。用第 7 区程序输入 5 和 8 2 2 9 7，输出三行 8、2、7。</p><p>追踪最后一次是 hi 的最小值 7 被移动，不是最大值 9。每读完一项先检查“边界值有序”，再检查“堆大小平衡”；只满足一条无法保证中位数正确。</p>
+<h3 id="K053-s4">4. 改一条规则：每一步都报两个中间项</h3>
+<p>奇数前缀把同一个值报两次；偶数前缀按从小到大报两个值。示例 [8,2,2,9,7] 的第 2 个前缀输出 2 8，第 4 个前缀输出 2 8。输出两个值不意味着每步重新平衡两遍。</p>
+<aside class="quiz"><form data-correct="2" data-good="对，lo 的最大值就是左边中间数。" data-bad="只有题目要求平均数时才相加；本问求左边的中间数。"><fieldset><legend>点一下自测：lo 有 [1,2]，hi 有 [5,9]。偶数前缀若求下中位数，读哪一项？</legend><label><input required type="radio" name="answer" value="0"> 5</label><label><input required type="radio" name="answer" value="1"> (2+5)/2</label><label><input required type="radio" name="answer" value="2"> 2</label></fieldset><button type="submit">检查我的判断</button><p class="feedback" id="K053-feedback" role="status"></p></form></aside>
+<section class="v5main" id="K053-offline-v5"><h3>独立过关：不用打开洛谷</h3><p>社团依次收到 7、2、7、−1、3 分。每次输出此时从小到大数第 (n+1)/2 个数（下标从 1，整数除法）。</p><details><summary>做完再看结果与错因</summary><p>7、2、7、2、3。 若第四个输出 4.5，重读题目取较小中位数；若第四个输出 7，把两个堆的边界和数量同时检查。</p></details><p><a href="#K053-reason-v5">卡住时回看本节推导</a> · <a rel="next" href="K054.html">过关后继续下一节</a></p></section><h3 id="K053-s5">5. 洛谷上机实践（先完成离线过关）</h3><p>先读原题，自己写出输入、输出和一道边界样例。用 Dev-C++ 按 C++14 编写，跑过样例再提交。</p><ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P1168">P1168《中位数》</a><p class="v4-meta">洛谷经典题 · 洛谷评级：普及 </p><details><summary>卡住再看：从哪一步入手</summary><p>读到奇数长度时才需要按题面输出。用两个堆的一大一小及它们的大小差来核对当前中位数。</p></details></li></ol><h3 id="K053-s6">6. 核对与回补</h3><p>先用手算对照一个最小例和一个边界例。若样例过了但评测未通过，回看本课最小例，找出程序出现不同结果的第一步，再提交。</p><p>暂时不能联网，可先完成课末三个不看答案的建模小例，联网后再补交。手算通过不等于通过原题评测。</p><p>这道题可能在原课末解析中再出现。请先独立提交，再看下面的解析。</p><h3 id="K053-s7">7. 经典题解析：<a href="https://www.luogu.com.cn/problem/P1168" rel="noopener noreferrer">洛谷 P1168 中位数</a></h3>
+<p>n 至多 10 万，只要求奇数长度前缀的中位数。每次重新排序将反复计算旧数据；两堆只保存分界。</p><p>第 2 区的两条不变量说明 lo.top() 排名恰好是奇数前缀的中间名次；第 3 区手算把重复值和双向移动都覆盖到。</p><p>输入重复按出现次数入堆，偶数时虽不打印也必须执行插入和平衡。总时间 O(n log(n+1))，空间 O(n)。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;functional&gt;
+#include &lt;iostream&gt;
+#include &lt;queue&gt;
+#include &lt;vector&gt;
+using namespace std;
+int main() {
+    ios::sync_with_stdio(false); cin.tie(nullptr);
+    int n; cin &gt;&gt; n;
+    priority_queue&lt;int&gt; lo;
+    priority_queue&lt;int, vector&lt;int&gt;, greater&lt;int&gt;&gt; hi;
+    for (int i = 1; i &lt;= n; ++i) {
+        int x; cin &gt;&gt; x;
+        if (lo.empty() || x &lt;= lo.top()) lo.push(x);
+        else hi.push(x); // lo 的最大值不超过 hi 的最小值
+        if (lo.size() &gt; hi.size() + 1) {
+            hi.push(lo.top()); lo.pop();
+        } else if (hi.size() &gt; lo.size()) {
+            lo.push(hi.top()); hi.pop();
+        }
+        // 保证奇数时 lo 恰好多一个，它的堆顶就是中位数
+        if (i % 2 == 1) cout &lt;&lt; lo.top() &lt;&lt; &#x27;\n&#x27;;
+    }
+}</code></pre></div>
+<section class="v3-practice" id="K053-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：新增数据后找中间值</b></p><p>身高记录按 4、9、1、6、2 加入。只在累计人数为奇数时报告中位数，依次是多少？</p><details><summary>做过再看：建模提示与核对</summary><p>小的一半用大根堆，大的一半用小根堆；平衡后从人数多的一边取堆顶。答案 4、4、4。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：窗口新增和离开都会改变答案</b></p><p>体温记录 1、6、3、2。每三个数报一次中位数。窗口滑动时怎样处理离开的 1？</p><details><summary>做过再看：建模提示与核对</summary><p>对顶堆可记录待删除项；堆顶遇到已过期元素才清理，并维护有效项数。答案 3、3。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：开会地点让总步数最少</b></p><p>三名同学在一条路上的位置分别为 1、3、9；每走一步成本相同。集合地点选几号，总步数最少？</p><details><summary>做过再看：建模提示与核对</summary><p>在 3 左右偏移，离较多人一侧更远；中位数使两边人数平衡。选 3 号，总步数 8。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc306/tasks/abc306_e?lang=en">《Best Performances》</a> <span class="v3-source">AtCoder ABC 306 E</span><p>动态维护最大的 K 个之和</p><details><summary>卡住时看一条提示</summary><p>集合按是否入选分成两侧；每次改值先删旧值，再让两侧的数量和大小顺序恢复。</p></details></li></ol></section><p class="jumps lesson-next"><a href="K052.html#K052">上一节：二叉堆与优先队列</a> · <a href="#course-nav">回到课程目录</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-59">返回目录</a><a rel="prev" href="K052.html">← 上一节</a><a rel="next" href="K054.html">下一节 →</a></nav></div><script src="../assets/js-da5d0ec2778f.js" defer></script></body></html>

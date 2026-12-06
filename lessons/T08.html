@@ -1,0 +1,43 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>图建模与DAG训练 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#T08">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 67 / 144 节 · T08</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-67">返回目录</a><a rel="prev" href="K059.html">← 上一节</a><a rel="next" href="K060.html">下一节 →</a></nav><main><article id="T08" aria-labelledby="T08-heading">
+<h2 id="T08-heading">67 · T08 图建模与 DAG 训练</h2><section class="v5main" id="T08-offline-v5"><h3>独立过关：不用打开洛谷</h3><p>A→B(1)、A→C(2)、B→D(3)、C→D(4)，E 无边。先写一个合法拓扑序，再求从 A 到 D 的最大收益和路线。</p><details><summary>做完再看结果与错因</summary><p>可写 A、E、B、C、D；最长 6，A→C→D。E 虽可早处理，但不是从 A 可达。 若路线算成 10，说明把两条互斥路线收益相加了。</p></details><p><a href="#T08-reason-v5">卡住时回看本节推导</a> · <a rel="next" href="K060.html">过关后继续下一节</a></p></section><section class="v5main" id="T08-reason-v5"><h3>回补后复测：换一个条件</h3><p>同一张有向图，拓扑只问能否按先后做，路径 DP 则还问从指定起点走来的收益。不要把无前驱点都当起点。 <a href="K058.html#K058-s2">卡住时回看前置知识</a></p><p>把独立题中 C→D 的收益由 4 改为 2。两条从 A 到 D 的最佳路线有什么变化？</p><details><summary>写完再核对</summary><p>走 B、走 C 都得 4，最长为 4，有两条；最大值没必要重复加，但最佳路线数要合并。</p></details></section><section class="v2" id="T08-v2" aria-labelledby="T08-v2-head">
+<p class="v2-badge">新版 · 这节先做什么</p><h3 id="T08-v2-head">图建模与DAG训练</h3><p class="v2-scene">学校社团要排准备工序，一份任务表要求找一条可行顺序，另一份还要算最大用时路线。</p>
+<p class="v2-pre">卡在前面的做法，可回看：<a href="K059.html">K059 DAG上的动态规划</a>。</p>
+<section id="T08-think"><h4>1. 先用纸笔试</h4><p>第一份要先算哪一个量？</p><details><summary>写完再核对</summary><p>每项还有几个没完成的前置任务。</p></details></section>
+<section id="T08-reason"><h4>2. 写一条可以检查的理由</h4><p>第二份会把互相并行的两条先修链都加在同一条路径上吗？</p><details><summary>试过再看理由</summary><p>不会；找一条最长路径是比较，不是把并行链相加。</p></details></section>
+<figure class="v3-diagram"><figcaption>同一组任务，换一条箭头就会改变能否完成</figcaption><ol><li><span>作业依赖</span><strong>阅读 A→写提纲 C；搜材料 B→写提纲 C</strong></li><li><span>初始可做</span><strong>A、B</strong></li><li><span>再加规则 C→A</span><strong>只剩 B 能先做</strong></li><li><span>做完 B</span><strong>A 与 C 互为前置，卡住</strong></li></ol><p>如果询问的不是“能不能顺利安排”，而是“最早多久能完成”，还需为每个任务补执行时长。</p></figure><section id="T08-transfer"><h4>3. 不看解答，再做一个</h4><p>A 用 3，B 用 5，两者可同时开始；C 用 2，等两者都完成，最早几点完成？</p><details><summary>做完看结果与回补</summary><p>从 0 开始计，完成是 max(3,5)+2=7。</p><p>如果没想出来，回看第 1 步先定目标，第 2 步再写一条能检查的理由。 <a href="#T08-think">回到第 1 步</a> · <a href="#T08-reason">回到第 2 步</a></p></details></section>
+</section><p class="v3-quick"><a href="#T08-models">跳到课末建模与选做题 ↓</a></p><h3 class="v2-next">继续：打开本节原训练材料</h3>
+<p class="jumps" aria-label="本课跳转"><a href="#T08-s5">独立过关</a> · <a href="#T08-s6">核对与回补</a> · <a href="#T08-s7">课末题</a></p>
+<p class="goal">55 分钟独立作答＋30 分钟订正。只看前 3 区；80 分及以上且能独立写对两层状态与非法环判定，通过本次训练。</p>
+<h3 id="T08-s1">1. 正式训练：按由易到难提交</h3><p>先不打开题解。每题先写模型，再挑一组能手算的输入。建议先做第一题，其余题从小数据起步。</p><ol class="v4-tasks"><li><b>任务 A：</b><a href="https://www.luogu.com.cn/problem/P5318">P5318《查找文献》</a><p class="v4-meta">洛谷图遍历题 </p><details><summary>卡住再看：从哪一步入手</summary><p>邻居按编号排序；DFS、BFS 分开清空标记。</p></details></li><li><b>任务 B：</b><a href="https://www.luogu.com.cn/problem/P1113">P1113《杂务》</a><p class="v4-meta">洛谷 DAG 题 · 洛谷评级：普及 </p><details><summary>卡住再看：从哪一步入手</summary><p>一项任务有多个前置时，要等最晚完成的前置；不能把所有前置耗时直接相加。</p></details></li><li><b>任务 C：</b><a href="https://www.luogu.com.cn/problem/P4017">P4017《最大食物链计数》</a><p class="v4-meta">洛谷 DAG 题 </p><details><summary>卡住再看：从哪一步入手</summary><p>明确哪些点是起点和终点，再向后累计每个点的方案数。</p></details></li></ol><p>交卷后记录：通过哪一题、哪一步卡住、用哪个最小样例复现。原题有子任务时按原题计分，不再沿用自编卷分值。</p><p>下面的建模小例用于自查，不是正式提交题，离线也能做。</p><span id="T08-s2"></span><span id="T08-s3"></span><span id="T08-s4"></span><span id="T08-s5"></span><span id="T08-s6"></span><h3 id="T08-s7">7. 经典题解析：<a href="https://www.luogu.com.cn/problem/P4017" rel="noopener noreferrer">洛谷 P4017 最大食物链计数</a></h3>
+<details>
+<summary>交卷后看：“最大”不是“最长”</summary>
+<p>n≤5000、m≤500000，题目保证无环。按输入 A 被 B 吃存 A→B，统计任意源到任意汇的完整链，不是只数最长。</p><p>例 1→2、2→3、1→3，有完整链 1→2→3 和 1→3，两条都计。来源按最后一条边分区；不再需要 C 的标记维。每处理一条边加一次，模数 80112002。</p><p>时间与空间 O(n+m)。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;iostream&gt;
+#include &lt;queue&gt;
+#include &lt;vector&gt;
+using namespace std;
+int main() {
+    ios::sync_with_stdio(false); cin.tie(nullptr);
+    int n,m; cin &gt;&gt; n &gt;&gt; m;
+    const int MOD=80112002;
+    vector&lt;vector&lt;int&gt;&gt; g(n+1);
+    vector&lt;int&gt; deg(n+1),ways(n+1);
+    while (m--) {
+        int a,b; cin &gt;&gt; a &gt;&gt; b; g[a].push_back(b); ++deg[b]; // 被吃者指向捕食者
+    }
+    queue&lt;int&gt; q;
+    for (int i=1;i&lt;=n;++i) if (!deg[i]) { q.push(i); ways[i]=1; }
+    int ans=0;
+    while (!q.empty()) {
+        int u=q.front(); q.pop();
+        if (g[u].empty()) { ans+=ways[u]; if (ans&gt;=MOD) ans-=MOD; } // 收所有汇
+        for (int v:g[u]) {
+            ways[v]+=ways[u]; if (ways[v]&gt;=MOD) ways[v]-=MOD;
+            if (--deg[v]==0) q.push(v);
+        }
+    }
+    cout &lt;&lt; ans &lt;&lt; &#x27;\n&#x27;;
+}</code></pre></div>
+</details>
+<section class="v3-practice" id="T08-models"><h2>赛后建模小例（手算自查，不用提交）</h2><p>先完成原训练，交卷或复盘后再做下列变式。原卷仍不附答案。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：依赖建图的箭头方向</b></p><p>做模型前要先画图，拍照片前要先做模型。三项任务怎样画箭头读顺序？</p><details><summary>做过再看：建模提示与核对</summary><p>箭头从前置指向后续；画图→做模型→拍照。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：多前置条件的开工时刻</b></p><p>布展得等展板做好（3 小时）和物品送到（5 小时），两件可同时开始。布展耗 2 小时，最早多久结束？</p><details><summary>做过再看：建模提示与核对</summary><p>一个任务所有前置都结束才可开始，取前置完成时间最大值；答案 7 小时。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：从路程问题切换到 DAG 路径计数</b></p><p>起点 S 通向 A 和 B，A、B 各可到 T，另有一条 A→B。S 到 T 有几条不同路线？</p><details><summary>做过再看：建模提示与核对</summary><p>拓扑顺序 S、A、B、T，逐边转移到达次数；S-A-T、S-B-T、S-A-B-T，共 3 条。</p></details></div></section><p class="jumps lesson-next"><a href="K059.html#K059">上一节：DAG上的动态规划</a> · <a href="#course-nav">回到课程目录</a> · <a href="K060.html#K060">下一节：Floyd与多源最短路</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-67">返回目录</a><a rel="prev" href="K059.html">← 上一节</a><a rel="next" href="K060.html">下一节 →</a></nav></div><script src="../assets/js-a11ea7e92495.js" defer></script></body></html>

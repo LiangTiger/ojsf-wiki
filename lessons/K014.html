@@ -1,0 +1,80 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>函数与参数传递 · V5 自学版</title><link rel="stylesheet" href="../assets/css-efd5b33c86ee.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K014">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 14 / 144 节 · K014</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-14">返回目录</a><a rel="prev" href="K013.html">← 上一节</a><a rel="next" href="K015.html">下一节 →</a></nav><main><article id="K014" aria-labelledby="K014-heading">
+<h2 id="K014-heading">K014 · 函数与参数传递</h2><div class="v5main">
+<section id="K014-v2" aria-labelledby="K014-v2-head"><h3 id="K014-v2-head" class="v5label">V5 · 自学正文</h3><p class="v5lead">展馆有好几个收费窗口。每个窗口都用同一套票价规则，怎么写一次就能算多张票？</p><p><strong>先修自查：</strong>能用 if 判断条件；会用变量存值。 <a href="K013.html#K013-s4">回上一节做自查</a></p></section>
+<section id="K014-think"><h3 id="K014-s1">1. 先说清输入和返回</h3>
+<p>把函数当成一台小机器。<code>price</code> 收到一个年龄，算出这个人应付多少钱；<code>return</code> 把结果交回给调用处，不负责在屏幕显示。</p><figure><pre>age = 12 → price(age) → 把票价交回 main → main 决定是否打印</pre><figcaption>返回不是输出。</figcaption></figure>
+<p><strong>先想一想：</strong>调用函数而没有 cout，屏幕就会显示价格吗？</p><details><summary>答完再看</summary><p>不会。价格只是被交回到调用处。</p></details>
+</section>
+<section id="K014-reason"><h3 id="K014-s2">2. 值传递是一份副本</h3>
+<p><code>int price(int age)</code> 的第一个 int 表示要交回整数，括号内说明需要一个整数参数。这个 age 是调用者传进来的值的一个副本。</p><pre><code class="language-cpp">#include &lt;iostream&gt;
+using namespace std;
+
+int price(int age) {
+    // 活动规则：未满 12 岁 5 元，否则 10 元。
+    if (age &lt; 12) return 5;
+    return 10;
+}
+
+int main() {
+    int age;
+    cin &gt;&gt; age;
+    // 函数把结果交回来；由 main 负责显示。
+    int ticket = price(age);
+    cout &lt;&lt; ticket &lt;&lt; &#x27;\n&#x27;;
+    return 0;
+}
+</code></pre>
+<p><strong>先想一想：</strong>若在 price 里改 age，main 原来的年龄变量会跟着变吗？</p><details><summary>答完再看</summary><p>不会。这里只改了副本。</p></details>
+</section>
+<section id="K014-transfer"><h3 id="K014-s3">3. 确实要改原值时才用引用</h3>
+<p><code>void addOne(int&amp; x) { ++x; }</code> 把 x 当成调用者变量的另一个名字；<code>void</code> 表示没有要返回的结果。若去掉 &amp;，函数只改副本。</p>
+<p><strong>先想一想：</strong>n=5，调用 <code>addOne(n)</code> 后 n 是多少？</p><details><summary>答完再看</summary><p>用 int&amp; 时为 6；改成 int 则仍为 5。</p></details>
+</section>
+<aside class="quiz"><form data-correct="1" data-good="对，非常量引用指代原变量。" data-bad="传值拿到的是副本；const 引用能读原变量但不允许修改。"><fieldset><legend>点一下自测：要让 addOne(x) 改动 main 里的 x，形参可以写什么？</legend><label><input required type="radio" name="answer" value="0"> int x</label><label><input required type="radio" name="answer" value="1"> int&amp; x</label><label><input required type="radio" name="answer" value="2"> const int&amp; x</label></fieldset><button type="submit">检查答案</button><p class="feedback" id="K014-feedback" role="status"></p></form></aside>
+<section id="K014-s4"><h3>4. 独立过关：两组场地费</h3>
+<p>读入 a、b（0 至 30），是两组参加人数。少于 5 人一组按每人 3 元，至少 5 人一组按每人 2 元。写一个接收人数、返回费用的函数，输出两组费用之和。</p><p><strong>样例输入</strong></p><pre>4 5</pre><p><strong>样例输出</strong></p><pre>22</pre>
+<details><summary>想了两分钟仍卡住：看一条提示</summary><p>单独算 4 人与 5 人；函数只算一组，main 调用两次再加。</p></details></section>
+<section id="K014-s5"><h3>5. 运行后自查</h3><p>先在 Dev-C++ 用 C++14 编译运行，再试下面的输入。做过才展开，别把示例代码当自己的答案。</p><p><strong>加测：</strong>0 6</p>
+<details><summary>运行后看预期结果</summary><p>12；输入 5 4，输出仍为 22。</p></details></section>
+<section id="K014-s6"><h3>6. 卡住时查哪一步？</h3><dl id="K014-repair">
+<dt><strong>打印了两个数</strong></dt><dd>回第 1 步，函数返回一个值，main 决定最后输出什么。 <a href="#K014-s1">回第 1 步</a></dd>
+<dt><strong>5 人仍按 3 元</strong></dt><dd>回第 2 步，给分界两侧的 4 和 5 做单独测试。 <a href="#K014-s2">回第 2 步</a></dd>
+</dl><p><strong>下一节：</strong>函数把相关步骤放在一起。下一节让结构体把属于同一人的几项数据放在一起。 <a rel="next" href="K015.html">接着学</a></p></section>
+</div><section class="v5supp" aria-label="正式作业与经典解析"><h3>选做 · 到洛谷提交正式题</h3><p>先做完第 4–5 步的离线过关。下面是外站作业；若同页有详解，它只算跟练，不算独立过关题。</p>
+<ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P5736">P5736《质数筛》</a><p class="v4-meta">洛谷基础题 </p><details><summary>卡住再看：从哪一步入手</summary><p>把质数判断写成单独函数，外层只管输入和筛选。特殊值 1 不算质数，不能漏。</p></details></li></ol>
+<details class="v5classic"><summary>看课末经典题解析（先独立试做）</summary>
+<h3 id="K014-s7">7. 经典训练题解析：用函数筛出质数</h3>
+<p><a href="https://www.luogu.com.cn/problem/P5736" rel="noopener noreferrer">洛谷 P5736 · 质数筛</a>。离线题意：给 n（1–100）和 n 个 1–100000 的正整数，先把它们存入数组，再按原次序只输出质数，空格分隔。</p><p>没有质数就输出空行。输入 <code>5 1 9 2 2 11</code>，应输出 <code>2 2 11</code>。</p>
+<details>
+<summary>尝试后看：建模、证明与程序</summary>
+<p>质数大于 1，且没有除 1 和自身外的正约数。逐个试除到 x−1 能做，但如果 x=a×b，两个因子不可能都大于 √x。因此只试 d≤√x；</p><p>用 <code>d &lt;= x/d</code> 表达同一整数范围，避免在别的任务里把 d*d 算得过大。9 试到 3 就必须判掉，平方根这个端点不能漏。判断函数只回答真假；</p><p>main 负责保留原顺序和空格。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;iostream&gt;
+using namespace std;
+bool isPrime(int x) {
+    if (x &lt; 2) return false;  // 1 没有非平凡约数，但并不是质数。
+    for (int d = 2; d &lt;= x / d; ++d) {
+        // 若存在因子对，较小因子必在枚举范围内。
+        if (x % d == 0) return false;
+    }
+    return true;
+}
+int main() {
+    int n, a[100];
+    cin &gt;&gt; n;
+    for (int i = 0; i &lt; n; ++i) cin &gt;&gt; a[i];
+    bool first = true;
+    for (int i = 0; i &lt; n; ++i) {
+        if (!isPrime(a[i])) continue;
+        if (!first) cout &lt;&lt; &#x27; &#x27;;
+        cout &lt;&lt; a[i];
+        first = false;
+    }
+    cout &lt;&lt; &#x27;\n&#x27;;
+    return 0;
+}</code></pre></div>
+<p>最坏 O(n√V)，V 为最大输入值；保存 n 项所需容量线性（实现按上限开 100 格）。若 49 被保留，用它检查平方根端点；若重复的 2 被去掉，说明做了题目没要求的去重。</p>
+</details>
+
+</details></section>
+<section class="v3-practice" id="K014-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：提取共用计算</b></p><p>两摞票分别有 7、12 张，每 5 张一组，不满也算一组，各多少组？</p><details><summary>做过再看：建模提示与核对</summary><p>封装一个参数为票数的 ceil 分组函数，分别调用；答案 2、3。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：区分修改和返回</b></p><p>main 内有余额 8，函数用值参数减 3，却不返回也不接收结果。main 内还是多少？</p><details><summary>做过再看：建模提示与核对</summary><p>值参数是副本；原数仍为 8，要接收返回值或明确用引用。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：函数组合与副作用</b></p><p>三人买票，原价每人 6，人数不少于 3 则总价减 4。函数该收人数还是该改 main 变量？</p><details><summary>做过再看：建模提示与核对</summary><p>纯函数收人数、返回收费；先算 18 再优惠，答案 14。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>先做 · 从熟悉的规则入手</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc141/tasks/abc141_b?lang=en">《Tap Dance》</a> <span class="v3-source">AtCoder ABC 141 B</span><p>把位置规则写成判定函数</p><details><summary>卡住时看一条提示</summary><p>根据位置奇偶决定哪类方向不允许走；把「这个位置能不能走」写成一个返回真假的函数。</p></details></li></ol><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc247/tasks/abc247_c?lang=en">《1 2 1 3 1 2 1》</a> <span class="v3-source">AtCoder ABC 247 C</span><p>在两段相同结果之间插入一个数</p><details><summary>卡住时看一条提示</summary><p>输出 n 之前，需要完整写出规模 n−1 的结果；给递归设一个确切停下来的位置。</p></details></li></ol></section><p class="jumps lesson-next"><a href="K013.html#K013">上一节：vector与动态存储</a> · <a href="#course-nav">回到课程目录</a> · <a href="K015.html#K015">下一节：结构体与记录建模</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-14">返回目录</a><a rel="prev" href="K013.html">← 上一节</a><a rel="next" href="K015.html">下一节 →</a></nav></div><script src="../assets/js-08e89142476a.js" defer></script></body></html>

@@ -1,0 +1,80 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>一维数组与频率统计 · V5 自学版</title><link rel="stylesheet" href="../assets/css-efd5b33c86ee.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K009">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 9 / 144 节 · K009</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-9">返回目录</a><a rel="prev" href="K008.html">← 上一节</a><a rel="next" href="K010.html">下一节 →</a></nav><main><article id="K009" aria-labelledby="K009-heading">
+<h2 id="K009-heading">K009 · 一维数组与频率统计</h2><div class="v5main">
+<section id="K009-v2" aria-labelledby="K009-v2-head"><h3 id="K009-v2-head" class="v5label">V5 · 自学正文</h3><p class="v5lead">班级清点徽章，要记录不同颜色的数量。读完所有编号后才收到查询：3 号出现了几次？怎样随时查，不用重数？</p><p><strong>先修自查：</strong>能像 K006 那样循环读 n 个数，并用变量累计。 <a href="K008.html#K008-s4">回上一节做自查</a></p></section>
+<section id="K009-think"><h3 id="K009-s1">1. 把计数放进一排带编号的格子</h3>
+<p>把编号 1、2、3 写在三个格子上。看到 2 就给 2 号格加一；看到 3 就给 3 号格加一。同一张表里，可以用编号找到格子。</p><figure><pre>编号        1   2   3
+读入 2 后   0   1   0
+接着读 3    0   1   1
+接着读 2    0   2   1</pre><figcaption>格子里的数是次数，格子上的编号是颜色。</figcaption></figure>
+<p><strong>先想一想：</strong>读入 2、3、2 后，哪个格子加了两次？</p><details><summary>答完再看</summary><p>2 号格。格子最后的值是 2，不是整张表只有两项。</p></details>
+</section>
+<section id="K009-reason"><h3 id="K009-s2">2. 用下标找到计数格</h3>
+<p><code>int freq[4] = {};</code> 有下标 0、1、2、3，开始都是 0。本例没用 0 号格。每次读到 x，<code>++freq[x]</code>。</p><pre><code class="language-cpp">#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    int n;
+    cin &gt;&gt; n;
+    // 合法颜色为 1 到 3。容量要包含 3 号格和没用的 0 号格。
+    int freq[4] = {};
+    for (int i = 1; i &lt;= n; ++i) {
+        int x;
+        cin &gt;&gt; x;
+        ++freq[x];
+    }
+    int q;
+    cin &gt;&gt; q;
+    cout &lt;&lt; freq[q] &lt;&lt; &#x27;\n&#x27;;
+    return 0;
+}
+</code></pre>
+<p><strong>先想一想：</strong>若改成 freq[3]，下标 3 还可以访问吗？</p><details><summary>答完再看</summary><p>不可以。容量为 3 时只合法访问 0、1、2。</p></details>
+</section>
+<section id="K009-transfer"><h3 id="K009-s3">3. 计完数，再回答查询</h3>
+<p>即使最后才知道要问哪种颜色，也可以先把每种数完，等读到查询编号再访问那一格。查没出现过的颜色会得到 0。</p>
+<p><strong>先想一想：</strong>所有编号都相同，程序应该清空数组再查询吗？</p><details><summary>答完再看</summary><p>不能清空。统计和查询需要同一份留下来的数据。</p></details>
+</section>
+<section id="K009-s4"><h3>4. 独立过关：失物登记查询</h3>
+<p>输入 n（0 至 100），随后 n 个类别编号，每个在 1 至 5。末尾再输入两个查询编号 q1、q2，均在 1 至 5。按查询的顺序输出两类物品的数量，中间一个空格；即使两次查同一类也要输出两次。</p><p><strong>样例输入</strong></p><pre>5
+2 5 2 3 5
+5 1</pre><p><strong>样例输出</strong></p><pre>2 0</pre>
+<details><summary>想了两分钟仍卡住：看一条提示</summary><p>测试 0 5 5；再试所有编号都是 5。</p></details></section>
+<section id="K009-s5"><h3>5. 运行后自查</h3><p>先在 Dev-C++ 用 C++14 编译运行，再试下面的输入。做过才展开，别把示例代码当自己的答案。</p><p><strong>加测：</strong>0 5 5</p>
+<details><summary>运行后看预期结果</summary><p>0 0；再试 3 5 5 5 5 5，输出 3 3。</p></details></section>
+<section id="K009-s6"><h3>6. 卡住时查哪一步？</h3><dl id="K009-feedback">
+<dt><strong>编号 5 的计数不对</strong></dt><dd>回第 2 步，核对最大合法下标是否至少为 5。 <a href="#K009-s2">回第 2 步</a></dd>
+<dt><strong>只输出了一次</strong></dt><dd>回第 3 步，计数表可以被查询两次，不要因为 q1 等于 q2 就漏写一个结果。 <a href="#K009-s3">回第 3 步</a></dd>
+</dl><p><strong>下一节：</strong>一维数组只有一排格子。下一节用行号和列号定位整张地图上的格子。 <a rel="next" href="K010.html">接着学</a></p></section>
+</div><section class="v5supp" aria-label="正式作业与经典解析"><h3>选做 · 到洛谷提交正式题</h3><p>先做完第 4–5 步的离线过关。下面是外站作业；若同页有详解，它只算跟练，不算独立过关题。</p>
+<ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P1980">P1980《计数问题》</a><p class="v4-meta">NOIP 2013 普及组 <a href="https://www.noi.cn/zxzy/lnzl/">赛事档案</a></p><details><summary>卡住再看：从哪一步入手</summary><p>把每个十进制位读成 0 到 9 的下标，用长度为 10 的数组统计。先统计当前末位，再除以 10 去掉它。</p></details></li></ol>
+<details class="v5classic"><summary>看课末经典题解析（先独立试做）</summary>
+<h3 id="K009-s7">7. 真题解析 · NOIP 2005 普及组：校门外的树</h3>
+<p>原题入口：<a href="https://www.luogu.com.cn/problem/P1047" rel="noopener noreferrer">洛谷 P1047 · 校门外的树</a>。</p>
+<p><strong>离线练习题意：</strong> 输入 L（1–10000）、M（1–100），随后 M 对端点 u、v，满足 0≤u≤v≤L。</p><p>整数位置 0 到 L 起初各有一棵树，清空所有闭区间 [u,v]，输出剩余数量。区间可能重叠。L=5，删 [1,3] 和 [3,4] 后应剩 2 棵。</p>
+<details>
+<summary>先尝试，再展开课末题解</summary>
+<p>路上整数点 0 到 L 各有一棵树，给出 M 个需要清空的闭区间；问剩余数量。L≤10000，M≤100。直接从 L+1 减每个区间长度会重复扣重叠的树。</p>
+<p>建模：令 removed[x] 表示坐标 x 已被移除。每读一区间，把两个端点之间所有格子设为真；重复设真不改变结果。</p><p>例 L=5，清 [1,3]、[3,4]，标记 1、2、3、4，剩 0 与 5，两棵。处理完每个区间，正好标记了已处理区间的并集，因此未标记坐标恰好是所有留下的树。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;iostream&gt;
+using namespace std;
+int main() {
+    int l, m;
+    cin &gt;&gt; l &gt;&gt; m;
+    bool removed[10001] = {};  // 坐标 0 与 l 也各有一棵树。
+    for (int i = 0; i &lt; m; ++i) {
+        int u, v;
+        cin &gt;&gt; u &gt;&gt; v;
+        // 闭区间包含 v；重叠处重复标记，不重复扣减。
+        for (int x = u; x &lt;= v; ++x) removed[x] = true;
+    }
+    int left = 0;
+    for (int x = 0; x &lt;= l; ++x) if (!removed[x]) ++left;
+    cout &lt;&lt; left &lt;&lt; &#x27;\n&#x27;;
+    return 0;
+}</code></pre></div>
+<p>时间 O(L+M×L)（最坏约百万次标记），按上限开 10001 格；空间随上限线性。用 <code>1 1 0 1</code> 得 0，检查两个端点；用 <code>5 2 1 3 3 4</code> 得 2，检查重叠。</p>
+</details>
+
+</details></section>
+<section class="v3-practice" id="K009-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：指定值次数</b></p><p>丢失登记中的笔色编码是 1、3、1、2、1。查颜色 1 出现几次。</p><details><summary>做过再看：建模提示与核对</summary><p>用编号当数组下标，在该下标累加；答案 3。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：从频率还原顺序</b></p><p>有编号 2、1、2、0 的四张票，请不排序票对象，按编号输出。</p><details><summary>做过再看：建模提示与核对</summary><p>数组记各编号次数，按编号顺序重复输出；答案 0 1 2 2。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：区分首次与重复</b></p><p>借书记录为 5、3、5、4、3。按原顺序输出首次出现的编号，不许把它变成升序。</p><details><summary>做过再看：建模提示与核对</summary><p>读到次数仍为 0 才输出，随即标记已见；答案 5 3 4。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>先做 · 从熟悉的规则入手</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc082/tasks/abc082_b">《Two Anagrams》</a> <span class="v3-source">AtCoder ABC 082 B</span><p>重排后比字典序</p><details><summary>卡住时看一条提示</summary><p>先问要把左串变得尽可能小、右串尽可能大，一次比较即可；可用频次数组或排序构造。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P11227">《扑克牌》</a> <span class="v3-source">2024 CSP-J 第二轮 第 1 题</span><p>把牌面转为有限编号，再去重计数</p><details><summary>卡住时看一条提示</summary><p>测试重复牌、全有、全同三类输入。</p></details></li></ol><details class="v3-more"><summary>本档还有 1 道选做赛题</summary><ol class="v3-reals" start="3"><li><a href="https://www.luogu.com.cn/problem/P14357">《拼数》</a> <span class="v3-source">2025 CSP-J 第二轮 第 1 题</span><p>筛出数字、按降序拼成字符串输出；不要转成固定宽度整数</p><details><summary>卡住时看一条提示</summary><p>用 0 和重复数字测首位与长度。</p></details></li></ol></details><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc213/tasks/abc213_c">《Reorder Cards》</a> <span class="v3-source">AtCoder ABC 213 C</span><p>只保留有牌的行列</p><details><summary>卡住时看一条提示</summary><p>把原坐标换成它在出现过的行号或列号中的排名；横纵各自排一次，不要把二维坐标混排。</p></details></li></ol><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li><a href="https://www.luogu.com.cn/problem/P11231">《决斗》</a> <span class="v3-source">2024 CSP-S 第二轮 第 1 题</span><p>频次与构造；证明最大频次既是下界又能达到</p><details><summary>卡住时看一条提示</summary><p>不接受仅打表猜出最大频次，要求可行构造。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P9752">《密码锁》</a> <span class="v3-source">2023 CSP-S 第二轮 第 1 题</span><p>小状态枚举加判定，或从记录反推候选</p><details><summary>卡住时看一条提示</summary><p>正向枚举与反向生成用随机小数据互验。</p></details></li></ol></section><p class="jumps lesson-next"><a href="K008.html#K008">上一节：嵌套循环与图形模拟</a> · <a href="#course-nav">回到课程目录</a> · <a href="K010.html#K010">下一节：二维数组与网格模拟</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-9">返回目录</a><a rel="prev" href="K008.html">← 上一节</a><a rel="next" href="K010.html">下一节 →</a></nav></div><script src="../assets/js-08e89142476a.js" defer></script></body></html>

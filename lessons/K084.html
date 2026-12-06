@@ -1,0 +1,72 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>倍增祖先与LCA · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K084">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 96 / 144 节 · K084</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-96">返回目录</a><a rel="prev" href="K083.html">← 上一节</a><a rel="next" href="K085.html">下一节 →</a></nav><main><article id="K084" aria-labelledby="K084-heading">
+<h2 id="K084-heading">96 · K084 倍增祖先与 LCA</h2><section class="v2" id="K084-v2" aria-labelledby="K084-v2-head">
+<p class="v2-badge">新版 · 一步一步学</p><h3 id="K084-v2-head">倍增祖先与LCA</h3><p class="v2-scene">族谱里要找两人最近的共同上级。一级级上找太慢，就每次跨几层。</p>
+<p class="v2-pre">卡在前面的做法，可回看：<a href="K033.html">K033 位运算与集合编码</a>、<a href="K081.html">K081 树与二叉树的存储遍历</a>。</p>
+<section id="K084-think"><h4>1. 先用纸笔试</h4><p>一个人深 5、一个深 2，先做什么？</p><details><summary>写完再核对</summary><p>让深 5 的向上走 3 层，两人先对齐。</p></details></section>
+<section id="K084-reason"><h4>2. 沿着同一个问题再想一步</h4><p>为什么跳 3 可以拆成跳 2 再跳 1？</p><details class="v2-hint"><summary>卡住时先看一条提示</summary><p>先在纸上把较深的点画到同一层，再讨论两个点一起向上走。</p></details><details><summary>试过再看理由</summary><p>每次跨 2 的幂次，二进制把 3 拆成 2+1。</p></details></section>
+<figure class="v3-diagram"><figcaption>先对齐楼层，再找共同祖先</figcaption><ol><li><span>树</span><strong>A 的孩子 B、C；B 的孩子 D；D 的孩子 E</strong></li><li><span>深度</span><strong>E=3，C=1；先让 E 跳两层到 B</strong></li><li><span>同层</span><strong>B 和 C 不同，但再向上一层都到 A</strong></li><li><span>共同祖先</span><strong>A</strong></li></ol><p>问 E 和 B 时，深度对齐后就已经相遇，不应再强行多跳一步。</p></figure><section id="K084-transfer"><h4>3. 不看解答，再做一个</h4><p>根 R 的孩子 A、B，A 的孩子 C。C 和 B 的最近共同祖先是谁？</p><details><summary>做完看结果与回补</summary><p>R；先把 C 提到 A，再看 A、B 的父亲。</p><p>卡在名词或做法：先对照第 1 步的核对；卡在计算或顺序：重新手推第 2 步，不先看代码。 <a href="#K084-think">回到第 1 步</a> · <a href="#K084-reason">回到第 2 步</a></p></details></section>
+</section><p class="v3-quick"><a href="#K084-models">跳到课末建模与选做题 ↓</a></p><h3 class="v2-next">继续：程序、练习和课末题</h3>
+<p class="jumps" aria-label="本课跳转"><a href="#K084-offline-v5">独立过关</a> · <a href="#K084-s6">核对与回补</a> · <a href="#K084-s7">课末题</a></p>
+<p class="goal">100 分钟。用 2 的幂实现快速向上跳，并区分「先对齐」与「一起跳但不跳过公共祖先」。</p>
+<h3 id="K084-s1">1. 先修自查</h3>
+<p>根 1 的树边 1—2、1—3、2—4、2—5。LCA(4,5)=2、LCA(2,4)=2、LCA(4,4)=4。祖先包括自己；根改变时 LCA 可能改变（树上距离不变）。</p>
+<section class="v5main" id="K084-reason-v5"><h3>先做一道小题，再看公式</h3><p>二进制能把若干步拆成 1、2、4……，正好对应祖先表。找共同祖先先让两个点一样深，再一起向上跳。 <a href="K033.html#K033-s1">卡住时回看前置知识</a></p><p>在链 1→2→3→4→5→6 上，6 向上跳 5 步，可拆为哪两跳？最后在哪？</p><details><summary>写完再核对</summary><p>4+1：先到 2，再到 1。步数是边数。</p></details></section><h3 id="K084-s2">2. 分两阶段跳</h3>
+<p>up[k][u] 是 u 向上 2^k 条边后的祖先，先算父亲，再用 up[k−1][up[k−1][u]]。根的父亲和 0 的所有祖先都设为 0。深度按边数。</p><p>跳 d 步时按 d 的二进制位拆开；LCA 先把深者抬到同深，如果相同直接收工；若不同，则从大到小尝试一起跳，只有两个候选还不同才跳。</p><p>否则这个距离会跳到公共区域，跳过去就无法再向下找。最后当前两点的父亲才是答案。</p>
+<h3 id="K084-s3">3. 跟做：先舍大跳</h3>
+<p>在第 1 区图查询 4 和 3：4 先抬 1 变 2；2、3 同深，都向上一步则同为 1，不跳；返回父节点 1。</p><p>查询 5 和 2：5 抬一步就与 2 相同，直接返回 2。第 7 区输入 5 3 1 / 1 2 / 1 3 / 2 4 / 2 5 / 4 3 / 5 2 / 4 4，输出 1、2、4。</p>
+<h3 id="K084-s4">4. 改一条规则：路径上的第 k 个点</h3>
+<p>令 p=LCA(u,v)，a=dep[u]−dep[p]，b=dep[v]−dep[p]。从 u 数，第 1 个是 u，第 a+1 个是 p。</p><p>若 k−1≤a，从 u 抬 k−1；否则从 v 反向抬 (a+b)−(k−1)。路径距离是 a+b 条边，不是路径点数。</p><p>若把查询方向改为 v→u，距离不变，但第 k 个点通常会变。</p>
+<section class="v5main" id="K084-offline-v5"><h3>独立过关：不用打开洛谷</h3><p>树根 1，边 1—2、1—3、2—4、4—5、3—6。求 LCA(5,4)、LCA(5,6)；再写出 5 的 2 级祖先。</p><details><summary>做完再看结果与错因</summary><p>依次为 4、1、2。 若第一个返回 2，让 5 抬到与 4 同深后立即检查是否已经是同一个点。</p></details><p><a href="#K084-reason-v5">卡住时回看本节推导</a> · <a rel="next" href="K085.html">过关后继续下一节</a></p></section><h3 id="K084-s5">5. 洛谷上机实践（先完成离线过关）</h3><p>先读原题，自己写出输入、输出和一道边界样例。用 Dev-C++ 按 C++14 编写，跑过样例再提交。</p><ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P3379">P3379《【模板】最近公共祖先（LCA）》</a><p class="v4-meta">洛谷模板题 </p><details><summary>卡住再看：从哪一步入手</summary><p>先让两点深度一样，再从大步到小步一起往上试；其中一个点本来就是祖先时要单测。</p></details></li></ol><h3 id="K084-s6">6. 核对与回补</h3><p>先用手算对照一个最小例和一个边界例。若样例过了但评测未通过，回看本课最小例，找出程序出现不同结果的第一步，再提交。</p><p>暂时不能联网，可先完成课末三个不看答案的建模小例，联网后再补交。手算通过不等于通过原题评测。</p><p>这道题可能在原课末解析中再出现。请先独立提交，再看下面的解析。</p><h3 id="K084-s7">7. 经典题解析：<a href="https://www.luogu.com.cn/problem/P3379" rel="noopener noreferrer">洛谷 P3379 最近公共祖先</a></h3>
+<p>n,q≤5×10^5，给定根 s、两点可能相同。逐级跳在长链会退化；建立倍增表用二进制跳，并用非递归遍历记录父子。第 3 区有对齐后立即相等的边界。</p><p>表高由 n 自适应，越过根用 0，不读负下标。总时间 O((n+q)log(n+1))、空间 O(n log(n+1))。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;utility&gt;
+#include &lt;vector&gt;
+using namespace std;
+class LCA {
+    vector&lt;vector&lt;int&gt;&gt; up;
+public:
+    vector&lt;int&gt; dep,order;
+    LCA(const vector&lt;vector&lt;int&gt;&gt;&amp; g,int s):dep(g.size(),0),order(1,s) {
+        int n=static_cast&lt;int&gt;(g.size())-1,k=1;
+        while ((1LL&lt;&lt;k)&lt;=n) ++k;
+        up.assign(k,vector&lt;int&gt;(n+1,0));
+        for (size_t i=0;i&lt;order.size();++i) {
+            int u=order[i];
+            for (int v:g[u]) if (v!=up[0][u]) {
+                up[0][v]=u;dep[v]=dep[u]+1;order.push_back(v);
+            }
+        }
+        for (int j=1;j&lt;k;++j) for (int v=1;v&lt;=n;++v)
+            up[j][v]=up[j-1][up[j-1][v]]; // 两次半程跳
+    }
+    int parent(int v) const {return up[0][v];}
+    int lift(int v,int d) const {
+        for (int j=0;d;++j,d&gt;&gt;=1) if (d&amp;1) v=up[j][v];
+        return v;
+    }
+    int get(int u,int v) const {
+        if (dep[u]&lt;dep[v]) swap(u,v);
+        u=lift(u,dep[u]-dep[v]); // 先补齐深度
+        if (u==v) return u;
+        for (int j=static_cast&lt;int&gt;(up.size())-1;j&gt;=0;--j) {
+            if (up[j][u]!=up[j][v]) {u=up[j][u];v=up[j][v];} // 只能跳到仍不同的祖先
+        }
+        return up[0][u];
+    }
+};
+int main() {
+    ios::sync_with_stdio(false);cin.tie(nullptr);
+    int n,q,s;cin&gt;&gt;n&gt;&gt;q&gt;&gt;s;
+    vector&lt;vector&lt;int&gt;&gt; g(n+1);
+    vector&lt;pair&lt;int,int&gt;&gt; es(n-1);
+    for (auto &amp;e:es) {cin&gt;&gt;e.first&gt;&gt;e.second;g[e.first].push_back(e.second);g[e.second].push_back(e.first);}
+    LCA t(g,s);
+    while (q--) {
+        int u,v;cin&gt;&gt;u&gt;&gt;v;
+        int p=t.get(u,v);
+        cout&lt;&lt;p&lt;&lt;&#x27;\n&#x27;;
+    }
+}</code></pre></div>
+<section class="v3-practice" id="K084-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：越级向上找祖先</b></p><p>家谱链 1—2—3—4—5—6—7—8，以 1 为根；8 向上找第 5 级祖先是谁？</p><details><summary>做过再看：建模提示与核对</summary><p>把 5 写成 4+1，两次跳转 8→4→3；答案 3。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：统一两点的深度</b></p><p>1 的孩子是 2、3，2 的孩子是 4、5，5 的孩子是 6。4 与 6 最近的共同祖先是谁？</p><details><summary>做过再看：建模提示与核对</summary><p>先把 6 抬一层到 5，再同时向上找到 2。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：从共同路段算距离</b></p><p>根 1 与 2 边长 4，2 与 4、5 的边长分别是 2、3。求 4 到 5 的路程，不能让两人都先绕回根。</p><details><summary>做过再看：建模提示与核对</summary><p>根距 6 与 7 减掉两份共同路 4，得 5。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>先做 · 从熟悉的规则入手</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc014/tasks/abc014_4">《閉路》</a> <span class="v3-source">AtCoder ABC 014 D</span><p>树上两点路径含几个点</p><details><summary>卡住时看一条提示</summary><p>找公共祖先后，把两边深度分别减到祖先；得到的是边数，问点数要再加 1。</p></details></li></ol><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc202/tasks/abc202_e?lang=en">《Count Descendants》</a> <span class="v3-source">AtCoder ABC 202 E</span><p>查子树中指定深度的点数</p><details><summary>卡住时看一条提示</summary><p>同一深度的点按 DFS 进入时间存一组；子树的连续时间段内用两次二分计数。</p></details></li></ol><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li><a href="https://www.luogu.com.cn/problem/P11364">《树上查询》</a> <span class="v3-source">2024 NOIP 第 4 题</span><p>相邻编号 LCA 的区间表示；离线判定与数据结构维护</p><details><summary>卡住时看一条提示</summary><p>先证明区间 LCA 的转换，再训练小规模区间判定。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P18116">《勇者》</a> <span class="v3-source">2026 NOIP 第 2 题</span><p>预处理阻挡位置；跳过过程、倍增或等价快速推进</p><details><summary>卡住时看一条提示</summary><p>先做一次挑战的可信模拟，再检验跨查询复用的前提。</p></details></li></ol><details class="v3-more"><summary>本档还有 1 道选做赛题</summary><ol class="v3-reals" start="3"><li><a href="https://www.luogu.com.cn/problem/P8820">《数据传输》</a> <span class="v3-source">2022 CSP-S 第二轮 第 4 题</span><p>树链路径、动态规划合并；可用 min-plus 矩阵/相关路径优化</p><details><summary>卡住时看一条提示</summary><p>先练树剖与方向，满分解不是普通矩阵乘法模板。</p></details></li></ol></details></section><p class="jumps lesson-next"><a href="K083.html#K083">上一节：树的直径与重心</a> · <a href="#course-nav">回到课程目录</a> · <a href="K085.html#K085">下一节：树上前缀和与点边差分</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-96">返回目录</a><a rel="prev" href="K083.html">← 上一节</a><a rel="next" href="K085.html">下一节 →</a></nav></div><script src="../assets/js-c1e3f9435fed.js" defer></script></body></html>

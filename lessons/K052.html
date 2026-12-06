@@ -1,0 +1,59 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>二叉堆与优先队列 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K052">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 58 / 144 节 · K052</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-58">返回目录</a><a rel="prev" href="K051.html">← 上一节</a><a rel="next" href="K053.html">下一节 →</a></nav><main><article id="K052" aria-labelledby="K052-heading">
+<h2 id="K052-heading">58 · K052 二叉堆与优先队列</h2><section class="v2" id="K052-v2" aria-labelledby="K052-v2-head">
+<p class="v2-badge">新版 · 一步一步学</p><h3 id="K052-v2-head">二叉堆与优先队列</h3><p class="v2-scene">医务室先处理更紧急的人。来人时间不是唯一顺序。</p>
+<p class="v2-pre">卡在前面的做法，可回看：<a href="K013.html">K013 vector与动态存储</a>、<a href="K016.html">K016 sort与map等基础STL</a>、<a href="K017.html">K017 栈与队列基础应用</a>。</p>
+<section id="K052-think"><h4>1. 先用纸笔试</h4><p>紧急程度 2、5、3 从大到小处理，第一位是谁？</p><details><summary>写完再核对</summary><p>5。只需要每次找到当前优先级最高者。</p></details></section>
+<section id="K052-reason"><h4>2. 沿着同一个问题再想一步</h4><p>5 离开，然后来个 4；下一位是谁？</p><details><summary>试过再看理由</summary><p>4。不能因为 3 来得早就先处理 3。</p></details></section>
+<section id="K052-transfer"><h4>3. 不看解答，再做一个</h4><p>任务用时 6、2、4，想每次取最短，用哪端？</p><details><summary>做完看结果与回补</summary><p>用小根堆，先取 2；之后堆顶会更新。</p><p>卡在名词或做法：先对照第 1 步的核对；卡在计算或顺序：重新手推第 2 步，不先看代码。 <a href="#K052-think">回到第 1 步</a> · <a href="#K052-reason">回到第 2 步</a></p></details></section>
+</section><p class="v3-quick"><a href="#K052-models">跳到课末建模与选做题 ↓</a></p><h3 class="v2-next">继续：程序、练习和课末题</h3>
+<p class="jumps" aria-label="本课跳转"><a href="#K052-offline-v5">独立过关</a> · <a href="#K052-s6">核对与回补</a> · <a href="#K052-s7">课末题</a></p>
+<p class="goal">90 分钟。既能手推小根堆的上浮与下沉，也知道何时直接用 priority_queue。堆不是排序数组，不能靠它快速找一个任意值。</p>
+<h3 id="K052-s1">1. 先修自查</h3>
+<p>数组从 1 计，下标 5 的父亲是 2，下标 3 的两个孩子是 6、7；若只有 6 个元素，没有第 7 个孩子。普通队列取最早元素，优先队列取优先级最高的元素。</p>
+<section class="v5main" id="K052-reason-v5"><h3>先做一道小题，再看公式</h3><p>普通队列靠先来后到，堆按优先级处理。父亲比孩子小，只保证队首最小，不保证整排已经排好。 <a href="K017.html#K017-s2">卡住时回看前置知识</a></p><p>小根堆按层放成 [2,5,3,8]。为什么它合法但数组不排序？取走 2 后把 8 放到根，先和谁换？</p><details><summary>写完再核对</summary><p>5 和 3 都大于父节点 2；兄弟之间无序。8 先和较小的孩子 3 换，根才不大于两个孩子。</p></details></section><h3 id="K052-s2">2. 局部有序就足够</h3>
+<p>二叉堆是完全二叉树，可平铺在连续数组。小根堆满足每个父亲不大于各自的孩子；沿根到任意节点的路径都不减，因此根是全局最小值，兄弟之间不要求有序。</p>
+<ul>
+<li>插入：放数组尾保形状，只可能与祖先冲突，逐步上浮。</li>
+<li>删根：用末项填根、移除末格，再与较小的孩子比。若不交换最小孩子，另一个更小的孩子仍会违反堆序。</li>
+<li>top 查询 O(1)，push/pop 最坏 O(log n)。C++ 的 priority_queue&lt;int&gt; 默认大根堆；小根堆写 priority_queue&lt;int, vector&lt;int&gt;, greater&lt;int&gt;&gt;，并包含 functional。</li>
+</ul>
+<h3 id="K052-s3">3. 跟做：给数组画一棵树</h3>
+<p>依次插入 7、4、6、1：数组可成为 [1,4,6,7]。删除根，先成 [7,4,6]，应与 4 交换，得到 [4,7,6]，若错和 6 交换，根 6 仍大于另一个孩子 4，注意后两项不升序。</p><p>用第 7 区程序，第一行 8，随后操作 1 7、1 4、1 6、1 1、2、3、2、3；输出两行 1 和 4。</p>
+<h3 id="K052-s4">4. 改一条规则：只保留前 k 小</h3>
+<p>若要知道目前第 k 小，不必保留全部。固定 k 个最小候选，维护大根堆，堆顶是其中最差的（最大）一项。插入后超 k 就弹顶。</p><p>以 k=2、输入 [7,4,6,1] 为例，读前 1 项还无答案，之后第 2 小依次 7、6、4。重复值是不同位置的元素，不能用 set 去重。</p>
+<section class="v5main" id="K052-offline-v5"><h3>独立过关：不用打开洛谷</h3><p>维修面板依次处理操作：加入优先级 7、2、4；取最小；加入 1；再取最小；最后只看最小不移除。写这三次看到的数字和剩余的优先级。</p><details><summary>做完再看结果与错因</summary><p>依次见 2、1、4，剩余 4 和 7。 若第三次取走了 4，区分只读 top 与真正 pop；若第一次读到 7，检查是否仍用普通队列。</p></details><p><a href="#K052-reason-v5">卡住时回看本节推导</a> · <a rel="next" href="K053.html">过关后继续下一节</a></p></section><h3 id="K052-s5">5. 洛谷上机实践（先完成离线过关）</h3><p>先读原题，自己写出输入、输出和一道边界样例。用 Dev-C++ 按 C++14 编写，跑过样例再提交。</p><ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P3378">P3378《【模板】堆》</a><p class="v4-meta">洛谷模板题 </p><details><summary>卡住再看：从哪一步入手</summary><p>每次保留的是当前最小值。确认查询和删除是两种操作，并按原题条款处理输入。</p></details></li></ol><h3 id="K052-s6">6. 核对与回补</h3><p>先用手算对照一个最小例和一个边界例。若样例过了但评测未通过，回看本课最小例，找出程序出现不同结果的第一步，再提交。</p><p>暂时不能联网，可先完成课末三个不看答案的建模小例，联网后再补交。手算通过不等于通过原题评测。</p><p>这道题可能在原课末解析中再出现。请先独立提交，再看下面的解析。</p><h3 id="K052-s7">7. 经典题解析：<a href="https://www.luogu.com.cn/problem/P3378" rel="noopener noreferrer">洛谷 P3378 堆</a></h3>
+<p>至多 100 万操作，排序或反复扫最小值代价高，而题目只关心堆顶。本节用手写堆验证下标，第 59 节再用标准库把注意力放在两堆分工。</p><p>第 3 区的 [7,4,6] 说明下沉须先选较小孩子。只有局部沿路径可能失序，修完即可恢复全局堆性质。总时间 O(n log(n+1))，空间 O(n)。</p><p>经典题样例之外注意：删重复最小值只删一份，只有一个元素时删后堆回到空。下方对空堆删除做防御；空堆没有最小值，查询空堆不输出，练习与测试都不把空查作为有答案的操作。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;iostream&gt;
+#include &lt;utility&gt;
+#include &lt;vector&gt;
+using namespace std;
+int main() {
+    ios::sync_with_stdio(false); cin.tie(nullptr);
+    int n; cin &gt;&gt; n;
+    vector&lt;int&gt; h(1); // 第 0 格占位，实际根在 1
+    h.reserve(n + 1);
+    while (n--) {
+        int op; cin &gt;&gt; op;
+        if (op == 1) {
+            int x; cin &gt;&gt; x;
+            h.push_back(x);
+            int i = static_cast&lt;int&gt;(h.size()) - 1;
+            while (i &gt; 1 &amp;&amp; h[i] &lt; h[i / 2]) {
+                swap(h[i], h[i / 2]); i /= 2; // 新元素往父亲方向上浮
+            }
+        } else if (op == 2) {
+            if (h.size() &gt; 1) cout &lt;&lt; h[1] &lt;&lt; &#x27;\n&#x27;;
+        } else if (h.size() &gt; 1) {
+            h[1] = h.back(); h.pop_back();
+            int sz = static_cast&lt;int&gt;(h.size()) - 1;
+            for (int i = 1; i * 2 &lt;= sz;) {
+                int child = i * 2;
+                if (child + 1 &lt;= sz &amp;&amp; h[child + 1] &lt; h[child]) ++child;
+                if (h[i] &lt;= h[child]) break;
+                swap(h[i], h[child]); i = child; // 和较小的孩子交换后继续下沉
+            }
+        }
+    }
+}</code></pre></div>
+<section class="v3-practice" id="K052-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：紧急来件优先处理</b></p><p>接单优先级先到 2、5，再取一单；随后到 4，再取两单。每次取最高级，顺序如何？</p><details><summary>做过再看：建模提示与核对</summary><p>用大根堆，只取当前堆顶，不提前排序未来任务。答案 5、4、2。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：从多个排序流合并</b></p><p>三个社团的有序编号是 [1,6]、[2,4]、[3,5]。合并时第 4 个数是什么？</p><details><summary>做过再看：建模提示与核对</summary><p>小根堆每组只放当前第一项，弹出一项再补该组的下一项。第 4 个数是 4。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：每次合并最轻两项</b></p><p>四个独立文件大小为 1、2、4、9，合并两文件的代价为大小之和。任意选两文件合并，总代价最少多少？</p><details><summary>做过再看：建模提示与核对</summary><p>小根堆反复取最小两项，再把和放回堆；这和只能相邻合并是不同约束。花 3＋7＋16＝26。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>先做 · 从熟悉的规则入手</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc212/tasks/abc212_d?lang=en">《Querying Multiset》</a> <span class="v3-source">AtCoder ABC 212 D</span><p>全体同加与取最小</p><details><summary>卡住时看一条提示</summary><p>把全部加法记成一个全局偏移；新值入堆先减当前偏移，出堆再加回来。</p></details></li></ol><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc306/tasks/abc306_e?lang=en">《Best Performances》</a> <span class="v3-source">AtCoder ABC 306 E</span><p>动态维护最大的 K 个之和</p><details><summary>卡住时看一条提示</summary><p>集合按是否入选分成两侧；每次改值先删旧值，再让两侧的数量和大小顺序恢复。</p></details></li><li><a href="https://atcoder.jp/contests/abc340/tasks/abc340_d?lang=en">《Super Takahashi Bros.》</a> <span class="v3-source">AtCoder ABC 340 D</span><p>走到下一格或跳到指定格</p><details><summary>卡住时看一条提示</summary><p>位置是点，两种付费行动是出边；不是沿编号做 DP，因为传送可能往回。</p></details></li></ol><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc217/tasks/abc217_e">《Sorting Queries》</a> <span class="v3-source">AtCoder ABC 217 E</span><p>普通队列与有序候选并存</p><details><summary>卡住时看一条提示</summary><p>被排序过的元素放最小堆，尚未参与排序的元素保留 FIFO；取值时先看堆是否为空。</p></details></li><li><a href="https://atcoder.jp/contests/abc249/tasks/abc249_f?lang=en">《Ignore Operations》</a> <span class="v3-source">AtCoder ABC 249 F</span><p>最后一次覆盖前面的操作哪里还能省</p><details><summary>卡住时看一条提示</summary><p>倒序枚举最后一个保留的赋值；在最多可忽略 K 个操作下，把最不利的负增量拿出来维护。</p></details></li></ol><details class="v3-more"><summary>本档还有 2 道选做赛题</summary><ol class="v3-reals" start="3"><li><a href="https://www.luogu.com.cn/problem/P7913">《廊桥分配》</a> <span class="v3-source">2021 CSP-S 第二轮 第 1 题</span><p>事件排序、小根堆、按桥数统计前缀收益</p><details><summary>卡住时看一条提示</summary><p>先模拟固定桥数，再说明同一套事件怎样服务所有桥数。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P9755">《种树》</a> <span class="v3-source">2023 CSP-S 第二轮 第 4 题</span><p>二分答案与树上期限/调度的组合</p><details><summary>卡住时看一条提示</summary><p>先明确二分判定，分解无树限制的调度小题。</p></details></li></ol></details></section><p class="jumps lesson-next"><a href="K051.html#K051">上一节：单调队列与窗口最值</a> · <a href="#course-nav">回到课程目录</a> · <a href="K053.html#K053">下一节：对顶堆与动态中位数</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-58">返回目录</a><a rel="prev" href="K051.html">← 上一节</a><a rel="next" href="K053.html">下一节 →</a></nav></div><script src="../assets/js-da5d0ec2778f.js" defer></script></body></html>

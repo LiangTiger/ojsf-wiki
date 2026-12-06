@@ -1,0 +1,22 @@
+
+.v3-practice {margin:2em 0; padding:clamp(.8em,3vw,1.4em);border:1px solid #adcbc7;background:#f5fbf9;border-radius:14px}
+.v3-practice h2,.v3-practice h3,.v3-practice h4 {color:#174d46;text-wrap:pretty}
+.v3-model {background:#fff;border-left:4px solid #287463;margin:.8em 0;padding:.55em .85em;border-radius:9px}
+.v3-model h3,.v3-model p,.v3-reals p {margin:.35em 0;line-height:1.66}
+.v3-model details,.v3-reals details {margin:.55em 0}
+.v3-reals li {margin:.65em 0}
+.v3-source {display:inline-block;font-size:.86em;color:#39574d}
+.v3-diagram {background:#fff;margin:1rem 0;padding:.75rem;border:1px solid #a6c8bb;border-radius:12px}
+.v3-diagram figcaption {color:#174d46;font-weight:750}
+.v3-diagram ol {margin:.6rem 0; padding:0;display:grid;list-style:none;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));gap:.45rem}
+.v3-diagram li {padding:.4em .6em;border:1px solid #bdd7cd;border-radius:8px;background:#edf7f2;overflow-wrap:anywhere}
+.v3-diagram li span,.v3-diagram li strong {display:block}
+.v3-diagram li span {color:#315d53;font-size:.91em}
+.v3-diagram p {margin:.4em 0}
+.v3-diagram svg {display:block;width:100%;max-width:420px;height:auto;margin:.45rem 0}
+.v3-diagram svg rect {fill:#f4fbf8;stroke:#a3c6b6}
+.v3-diagram svg .v3-cells :is(rect,circle) {fill:#dff0e9;stroke:#45876f;stroke-width:1.3px}
+.v3-diagram svg text {fill:#1d433c;font-size:15px}
+.v3-diagram svg path {fill:none;stroke:#226c56;stroke-width:2px}
+.v3-quick {font-size:.94rem}
+@media(max-width:600px){.v3-diagram li{display:grid;grid-template-columns:1fr 2fr;gap:.5em}.v3-model{padding:.5em .65em}}

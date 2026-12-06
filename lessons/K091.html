@@ -1,0 +1,58 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>树上背包与依赖选择 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K091">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 104 / 144 节 · K091</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-104">返回目录</a><a rel="prev" href="K090.html">← 上一节</a><a rel="next" href="K092.html">下一节 →</a></nav><main><article id="K091" aria-labelledby="K091-heading">
+<h2 id="K091-heading">第 104 节｜K091 树上背包与依赖选择</h2><section class="v2" id="K091-v2" aria-labelledby="K091-v2-head">
+<p class="v2-badge">新版 · 一步一步学</p><h3 id="K091-v2-head">树上背包与依赖选择</h3><p class="v2-scene">社团买设备，配件需要先买所属主机，预算只能给整棵采购树的一部分。</p>
+<p class="v2-pre">卡在前面的做法，可回看：<a href="K045.html">K045 分组与依赖背包</a>、<a href="K090.html">K090 树形DP与选择状态</a>。</p>
+<section id="K091-think"><h4>1. 先用纸笔试</h4><p>配件得分 9、主机得分 1，各花 1 元，预算只有 1 元能选什么？</p><details><summary>写完再核对</summary><p>只能选主机（或什么不选），不能单买配件。</p></details></section>
+<section id="K091-reason"><h4>2. 沿着同一个问题再想一步</h4><p>合并两棵孩子子树时，为什么要试分给两边的预算？</p><details><summary>试过再看理由</summary><p>总预算有限，给一边更多会让另一边更少。</p></details></section>
+<section id="K091-transfer"><h4>3. 不看解答，再做一个</h4><p>预算 2 元，把主机和配件都买下能得多少？</p><details><summary>做完看结果与回补</summary><p>10；条件是主机已选，才能合并配件。</p><p>卡在名词或做法：先对照第 1 步的核对；卡在计算或顺序：重新手推第 2 步，不先看代码。 <a href="#K091-think">回到第 1 步</a> · <a href="#K091-reason">回到第 2 步</a></p></details></section>
+</section><p class="v3-quick"><a href="#K091-models">跳到课末建模与选做题 ↓</a></p><h3 class="v2-next">继续：程序、练习和课末题</h3>
+<p class="jumps" aria-label="本课跳转"><a href="#K091-offline-v5">独立过关</a> · <a href="#K091-s6">核对与回补</a> · <a href="#K091-s7">课末题</a></p>
+<p class="goal">目标：从“父亲能否选”进阶到“子树恰好选几门”，写出不重复用孩子的合并。建议 85 分钟。</p>
+<h3 id="K091-s1">1. 起点检查（8 分钟）</h3>
+<p>普通背包的一件物品只能选一次。这里每个孩子却报出一整张表。课程 2 依赖 1，若跳过 1，可以单选 2 吗？不能。</p>
+<section class="v5main" id="K091-reason-v5"><h3>先做一道小题，再看公式</h3><p>上一课只看紧邻者能否同选。这节还限制选课数；合并兄弟子树时，必须把名额分开。 <a href="K045.html#K045-s2">卡住时回看前置知识</a></p><p>根课 A 值 2，子课 B 值 10、C 值 5，只选两门为何不能选 B、C？</p><details><summary>写完再核对</summary><p>没选 A 就不能选它任何子课；最优 A、B 共 12。</p></details></section><h3 id="K091-s2">2. 从依赖到状态（18 分钟）</h3>
+<p>每门课至多一个直接先修，形成森林。造一个 0 学分虚根 0，连所有无先修课程；目标表查询 M+1（多出的 1 是虚根）。</p><p>f[u][k]：在 u 子树中恰好选 k 门、且 k&gt;0 时包含 u 的最大分。k=0 是整棵子树不选。</p><p>先令 f[u][0]=0，f[u][1]=credit[u]，其余 NEG（不可达，不能写成 0）。</p>
+<p>合并孩子 v：旧表已处理若干孩子。旧表取 i，v 表取 j，若 i&gt;0 或 j=0 才能合并；结果 i+j，分数 old[i]+f[v][j]。</p><p>写进新表而非旧表，避免同一个孩子被拿两次。任一合法选择都可唯一拆成“旧部分”和“本孩子”，反之也成立。</p>
+<h3 id="K091-s3">3. 手推合并（12 分钟）</h3>
+<p>课程 1 学分 3，课程 2 学分 8、依赖 1，课程 3 学分 5、无先修。对节点 1，接孩子前 [0,3,不可达]；</p><p>接孩子后 [0,3,11]，不能出现“只选 2”得到 8。写合并表时，把“不选孩子”单列为 j=0，不是漏填。</p><p>虚根依次合并两支，恰好选 2 门真实课时比较 1+2 得 11、1+3 得 8，选 2+3 不合法。</p>
+<h3 id="K091-s4">4. 改一点再做（10 分钟）</h3>
+<p>若题目改为最多 M 门，答案是虚根表的哪些格取最大？再把课程 2 学分改为 −8，比一比“恰好选三门”和“最多选三门”。允许负数时，不可达依旧不能写成 0。</p>
+<section class="v5main" id="K091-offline-v5"><h3>独立过关：不用打开洛谷</h3><p>根课 A 值 2，子课 B 值 5、C 值 6；B 的孩子 D 值 10。恰选 2 门、恰选 3 门的最高分各多少？</p><details><summary>做完再看结果与错因</summary><p>选 2 门得 8（A、C）；选 3 门得 17（A、B、D）。 若第三门直接选 D 却没记先修 B，为每个子树先填“包含子树根的 k 门”。</p></details><p><a href="#K091-reason-v5">卡住时回看本节推导</a> · <a rel="next" href="K092.html">过关后继续下一节</a></p></section><h3 id="K091-s5">5. 洛谷上机实践（先完成离线过关）</h3><p>先读原题，自己写出输入、输出和一道边界样例。用 Dev-C++ 按 C++14 编写，跑过样例再提交。</p><ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P2014">P2014《选课》</a><p class="v4-meta">洛谷树上背包题 </p><details><summary>卡住再看：从哪一步入手</summary><p>没有完成先修课不能选后续课；想清楚虚根是否计入所选课程数。</p></details></li></ol><h3 id="K091-s6">6. 核对与回补</h3><p>先用手算对照一个最小例和一个边界例。若样例过了但评测未通过，回看本课最小例，找出程序出现不同结果的第一步，再提交。</p><p>暂时不能联网，可先完成课末三个不看答案的建模小例，联网后再补交。手算通过不等于通过原题评测。</p><p>这道题可能在原课末解析中再出现。请先独立提交，再看下面的解析。</p><h3 id="K091-s7">7. 真题解析｜P2014 [CTSC1997] 选课</h3>
+<p><a href="https://www.luogu.com.cn/problem/P2014" rel="noopener noreferrer">题面</a>。N、M≤300，每行给先修编号与学分，0 表示无先修。输出恰好 M 门的最大总学分。课堂先讲“小树接上一个孩子”，学有余力再估计复杂度；</p><p>独立题与真题的取答案方式不同。教学实现用新表，最坏 O(NM²) 时间、O(NM) 空间；每次只遍历不超过已合并节点数的格，不给叶子开满表。</p><p>样例 3 2，课程三行为 0 3、1 8、0 5，结果 11。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;vector&gt;
+using namespace std;
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n, m;
+    if (!(cin &gt;&gt; n &gt;&gt; m)) return 0;
+    int cap = m + 1, neg = -1000000000;
+    vector&lt;int&gt; w(n + 1);
+    vector&lt;vector&lt;int&gt;&gt; g(n + 1), f(n + 1);
+    for (int u = 1, p; u &lt;= n; ++u) {
+        cin &gt;&gt; p &gt;&gt; w[u]; g[p].push_back(u);
+    }
+    vector&lt;int&gt; order{0};
+    for (size_t i = 0; i &lt; order.size(); ++i)
+        for (int v : g[order[i]]) order.push_back(v);
+    for (int k = n; k &gt;= 0; --k) {
+        int u = order[k];
+        f[u] = {0, w[u]}; // 0：整棵子树跳过；1：只选当前节点。
+        for (int v : g[u]) {
+            int a = static_cast&lt;int&gt;(f[u].size()) - 1;
+            int b = static_cast&lt;int&gt;(f[v].size()) - 1;
+            vector&lt;int&gt; next(min(cap, a + b) + 1, neg);
+            next[0] = 0;
+            for (int i = 1; i &lt;= a; ++i) if (f[u][i] != neg)
+                for (int j = 0; j &lt;= b &amp;&amp; i + j &lt;= cap; ++j) if (f[v][j] != neg)
+                    // 只从旧表读，v 这一支在本次合并只用一次。
+                    next[i + j] = max(next[i + j], f[u][i] + f[v][j]);
+            f[u].swap(next);
+        }
+    }
+    cout &lt;&lt; f[0][cap] &lt;&lt; &#x27;\n&#x27;;
+}</code></pre></div>
+<section class="v3-practice" id="K091-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：先修必选才准选进阶</b></p><p>课程 A 为入门，B、C 先修 A；收益 2、7、5。最多选两门，怎么选？</p><details><summary>做过再看：建模提示与核对</summary><p>先把 A 算入份额，再从两棵孩子子树分配一门；选 A、B 得 9。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：把名额分给多个小组</b></p><p>根 A 收益 1，孩子 B、C 收益 3、4，B 的孩子 D 收益 8。必须选 A，恰好选三点，怎么取最大？</p><details><summary>做过再看：建模提示与核对</summary><p>对每棵子树分别算取 k 点最大收益；给 B 分支两个名额得 A+B+D=12。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：按经费而非件数做依赖选购</b></p><p>主机价 4、效用 6；附件甲价 2、效用 4，乙价 3、效用 7，必须买主机才买附件。预算 7，最大效用？</p><details><summary>做过再看：建模提示与核对</summary><p>容量记录钱，不记录件数；主机加乙花 7、得 13。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li><a href="https://www.luogu.com.cn/problem/P14637">《树的价值》</a> <span class="v3-source">2025 NOIP 第 3 题</span><p>贡献拆解、树形计数 DP，再到树链剖分等优化</p><details><summary>卡住时看一条提示</summary><p>以子集/树形 DP 的中间档做诊断，树剖为重点缺口。</p></details></li></ol></section><p class="jumps lesson-next"><a href="K090.html#K090">上一节：树形DP与选择状态</a> · <a href="#course-nav">回到课程目录</a> · <a href="K092.html#K092">下一节：换根DP与两次遍历</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-104">返回目录</a><a rel="prev" href="K090.html">← 上一节</a><a rel="next" href="K092.html">下一节 →</a></nav></div><script src="../assets/js-d984dff50689.js" defer></script></body></html>

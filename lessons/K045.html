@@ -1,0 +1,96 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>分组与依赖背包 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-1fa8cd79d320.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K045">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 49 / 144 节 · K045</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-49">返回目录</a><a rel="prev" href="K044.html">← 上一节</a><a rel="next" href="K046.html">下一节 →</a></nav><main><article id="K045" aria-labelledby="K045-heading">
+<h2 id="K045-heading">K045 · 分组与依赖背包</h2><section class="v2" id="K045-v2" aria-labelledby="K045-v2-head">
+<p class="v2-badge">新版 · 一步一步学</p><h3 id="K045-v2-head">分组与依赖背包</h3><p class="v2-scene">社团订套餐：每组最多选一款；有的配件还规定先买主机。</p>
+<p class="v2-pre">卡在前面的做法，可回看：<a href="K042.html">K042 0-1背包与空间压缩</a>、<a href="K044.html">K044 多重背包与二进制拆分</a>。</p>
+<section id="K045-think"><h4>1. 先用纸笔试</h4><p>同组选了 A，还能再选 B 吗？</p><details><summary>写完再核对</summary><p>不能。这是「最多选一个」，不是两件独立物品。</p></details></section>
+<section id="K045-reason"><h4>2. 沿着同一个问题再想一步</h4><p>有鼠标必须先买电脑，先放进鼠标再决定电脑可以吗？</p><details><summary>试过再看理由</summary><p>不能把鼠标单独算进可行集合；要在已选父项下合并。</p></details></section>
+<section id="K045-transfer"><h4>3. 不看解答，再做一个</h4><p>组 A 的两款得分 5、7，只能选一款；组 B 一款 2，预算允许各组选一款，最多多少？</p><details><summary>做完看结果与回补</summary><p>9，选 7 和 2；不能把 5、7 同时加上。</p><p>卡在名词或做法：先对照第 1 步的核对；卡在计算或顺序：重新手推第 2 步，不先看代码。 <a href="#K045-think">回到第 1 步</a> · <a href="#K045-reason">回到第 2 步</a></p></details></section>
+</section><p class="v3-quick"><a href="#K045-models">跳到课末建模与选做题 ↓</a></p><h3 class="v2-next">继续：程序、练习和课末题</h3>
+<p class="jumps" aria-label="本课跳转"><a href="#K045-offline-v5">独立过关</a> · <a href="#K045-s6">核对与回补</a> · <a href="#K045-s7">课末题</a></p>
+<p class="goal">建议拆成两段（各 45 分钟）。先守住每组最多一项，再把“买附件必须买主件”改写成一组合法套餐。先修 K042、K044。</p>
+<h3 id="K045-s1">1. 快测：两个都是便宜选项，就能一起买吗？</h3>
+<p>同一组有两个方案 (费2,值5) 与 (费3,值7)，预算 5；每组最多一项。最大值是 7 还是 12？</p>
+<details>
+<summary>核对</summary>
+<p>是 7。两个方案互斥。逐项当 0-1 物品虽能做到“每个方案不重复”，却拦不住同组多选。</p>
+</details>
+<section class="v5main" id="K045-reason-v5"><h3>先做一道小题，再看公式</h3><p>上一课限制同款拿几件；这里一个组的商品互相排斥。再进一步，配件只能放进含主件的合法套餐。 <a href="K044.html#K044-s2">卡住时回看前置知识</a></p><p>主件费用与收益 (3,4)，配件 A 是 (1,3)，配件 B 是 (2,6)。预算 5。写出可行套餐，为什么不能只选 A 和 B？</p><details><summary>写完再核对</summary><p>空、主件、主件加 A、主件加 B；最好主件加 B 得 10。两件配件都依赖主件。</p></details></section><h3 id="K045-s2">2. 转移单位是整组，不是组内物品</h3>
+<p>令 prev[c] 是前几组的最优。新组可以不选，也可以选其中一个方案 o，读 prev[c−cost[o]]+val[o]；</p><p>所有方案的来源都是 prev，而不是本组更新后的表。这样即便某方案成本为 0，也不会叠用多个同组方案。普通独立 0-1 物品可看作每组只有一个可选方案。</p>
+<p>若每个主件带至多两个附件，主件这组的合法项是：只买主件、主件加 A、主件加 B、主件加两者；整组还可以不买。不能把附件直接当独立物品。</p><p>层数更深的树形依赖不能靠“主件加至多两附件”套餐直接覆盖；一般需做子树背包合并，本课不把两种模型混写。</p>
+<h3 id="K045-s3">3. 先猜再跑：成本为 0 也不能同组多拿</h3>
+<p>输入 g、V（0≤g≤100，0≤V≤2000），接 g 组；每组先给方案数 k（0–10），再给 k 对成本、价值（均为 0–10000）。求最大值。</p><p>一个组 (0,8)、(0,5)，容量 0，得 8，绝非 13。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+int main() {
+    int g,V;
+    cin &gt;&gt; g &gt;&gt; V;
+    vector&lt;int&gt; prev(V+1,0),next(V+1,0);
+    for (int i=0;i&lt;g;++i) {
+        int k;
+        cin &gt;&gt; k;
+        next=prev;  // 可以整组不选。
+        for (int j=0;j&lt;k;++j) {
+            int w,v;
+            cin &gt;&gt; w &gt;&gt; v;
+            for (int c=w;c&lt;=V;++c)
+                next[c]=max(next[c],prev[c-w]+v);  // 同组每个方案都只读旧表。
+        }
+        prev.swap(next);
+    }
+    cout &lt;&lt; prev[V] &lt;&lt; &#x27;\n&#x27;;
+    return 0;
+}</code></pre></div>
+<p><code>1 0 2 0 8 0 5</code>→8；<code>1 5 2 2 5 3 7</code>→7；<code>2 5 1 2 5 1 3 7</code>→12。同样的两个方案是否分组，会改变答案。</p>
+<h3 id="K045-s4">4. 补一处，再改一处</h3>
+<p>主件 (费4,值5)、附件 A (费1,值9)、附件 B (费2,值6)。写出四种非空套餐。预算 3 时能不能买价值 9 的附件？</p>
+<details>
+<summary>核对</summary>
+<p>套餐 (4,5)、(5,14)、(6,11)、(7,20)。预算 3 连主件都买不起，整组只能空选。预算 6 反而应保留更便宜的 (5,14)，不必恰好花完。</p>
+</details>
+<aside class="quiz"><form data-correct="1" data-good="正确，请让两个候选都只从旧表读。" data-bad="容量为零仍能选零成本方案，但两个同组方案互斥。"><fieldset><legend>点一下自测：同组有方案 (0,8)、(0,5)，容量 0。每组只许一项，应得？</legend><label><input required type="radio" name="answer" value="0"> 13</label><label><input required type="radio" name="answer" value="1"> 8</label><label><input required type="radio" name="answer" value="2"> 0</label></fieldset><button type="submit">检查我的判断</button><p class="feedback" id="K045-feedback" role="status"></p></form></aside>
+<section class="v5main" id="K045-offline-v5"><h3>独立过关：不用打开洛谷</h3><p>远足有两组用品。甲组 (0,2)、(1,8)，乙组 (1,3)、(2,10)，每组最多一个。预算 2；再试预算 0。输出最大收益。</p><details><summary>做完再看结果与错因</summary><p>预算 2 得 12，选甲的免费项和乙的 2 元项；预算 0 得 2。 若得到 14 或更多，列出每组选了什么；一组的所有转移都只能读组前的旧表。</p></details><p><a href="#K045-reason-v5">卡住时回看本节推导</a> · <a rel="next" href="K046.html">过关后继续下一节</a></p></section><h3 id="K045-s5">5. 洛谷上机实践（先完成离线过关）</h3><p>先读原题，自己写出输入、输出和一道边界样例。用 Dev-C++ 按 C++14 编写，跑过样例再提交。</p><ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P1064">P1064《金明的预算方案》</a><p class="v4-meta">NOIP 2006 提高组 · 洛谷评级：普及+/提高- <a href="https://www.noi.cn/zxzy/lnzl/">赛事档案</a></p><details><summary>卡住再看：从哪一步入手</summary><p>附件不能单卖。把一个主件与它可配的附件方案放进同一组，然后从这一组选择至多一项。</p></details></li></ol><h3 id="K045-s6">6. 核对与回补</h3><p>先用手算对照一个最小例和一个边界例。若样例过了但评测未通过，回看本课最小例，找出程序出现不同结果的第一步，再提交。</p><p>暂时不能联网，可先完成课末三个不看答案的建模小例，联网后再补交。手算通过不等于通过原题评测。</p><p>这道题可能在原课末解析中再出现。请先独立提交，再看下面的解析。</p><h3 id="K045-s7">7. 真题解析：NOIP 2006 提高组《金明的预算方案》</h3>
+<p><a href="https://www.luogu.com.cn/problem/P1064" rel="noopener noreferrer">洛谷 P1064 · 金明的预算方案</a>。预算≤32000，物品≤60；每行价格、重要度、主件编号（0 表示本身是主件）。价值为价格×重要度。主件至多有两个附件。</p><p>附件行可能比主件行先读到；价格允许 0。输出最大价值。</p>
+<details>
+<summary>推导、正确性与程序</summary>
+<p>不能逐件选，也不能边读边完成一个未知是否已齐的主件组。先全部读取，按编号收集附件；每个主件枚举附件的子集作为套餐，再分组更新。</p><p>每个合法购物单正好对应每组一个套餐或空选，反过来每套选择都遵守附件依赖，比较价值无遗漏。</p><p>例预算 60，附件先出现，(10,5,2) 与主件 (40,1,0)，可花 50 得 90；预算 30 则得 0。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+int main() {
+    int budget,m;
+    cin &gt;&gt; budget &gt;&gt; m;
+    vector&lt;int&gt; cost(m+1),value(m+1),parent(m+1);
+    vector&lt;vector&lt;int&gt;&gt; children(m+1);
+    for (int i=1;i&lt;=m;++i) {
+        int importance;
+        cin &gt;&gt; cost[i] &gt;&gt; importance &gt;&gt; parent[i];
+        value[i]=cost[i]*importance;
+        if (parent[i]!=0) children[parent[i]].push_back(i);  // 登记附件，不要求主件已读。
+    }
+    vector&lt;int&gt; prev(budget+1,0);
+    for (int i=1;i&lt;=m;++i) {
+        if (parent[i]!=0) continue;
+        vector&lt;int&gt; next=prev;
+        int k=static_cast&lt;int&gt;(children[i].size());
+        for (int mask=0;mask&lt;(1&lt;&lt;k);++mask) {
+            int w=cost[i],v=value[i];
+            for (int j=0;j&lt;k;++j) if (mask&amp;(1&lt;&lt;j)) {
+                int p=children[i][j];
+                w+=cost[p];
+                v+=value[p];
+            }
+            for (int c=w;c&lt;=budget;++c)
+                next[c]=max(next[c],prev[c-w]+v);  // 所有同组套餐只读旧表。
+        }
+        prev.swap(next);
+    }
+    cout &lt;&lt; prev[budget] &lt;&lt; &#x27;\n&#x27;;
+    return 0;
+}</code></pre></div>
+<p>时间 O(m×(budget+1))、空间 O(m+budget)。先测附件先读、主件买不起、两附件同时可买，再用 <a href="https://www.luogu.com.cn/problem/P1757" rel="noopener noreferrer">洛谷 P1757 · 通天之分组背包</a> 验证“同组最多一项”的基本模型。</p>
+</details>
+<section class="v3-practice" id="K045-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：同组方案最多选一</b></p><p>美术套装有 A、B 两个版本，分别花 2、3 元，得 4、5 分；科学套装只有 C，花 3 元得 6 分。预算 5 元，最高分？</p><details><summary>做过再看：建模提示与核对</summary><p>同一组的候选都从上一组的表出发，不能把 A、B 一起买。A＋C 得 10 分。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：主件与附件绑定</b></p><p>预算 5。键盘花 3 元值 4 分，专用腕托花 2 元值 5 分，必须配键盘；独立鼠标花 2 元值 4 分。最高多少？</p><details><summary>做过再看：建模提示与核对</summary><p>把键盘组的合法方案写成不买、只买键盘、键盘配腕托，再和鼠标组组合。答案 9。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：多层先修的树形选择</b></p><p>A、B、C、D 各花 1 小时，收益分别为 1、8、10、7。B 须先学 A，C 须先学 B，D 无限制。3 小时选法的最高收益？</p><details><summary>做过再看：建模提示与核对</summary><p>每棵子树合并前先确认父课入选。A＋B＋C 得 19；不能跳过 B 直接拿 C。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc240/tasks/abc240_c?lang=en">《Jumping Takahashi》</a> <span class="v3-source">AtCoder ABC 240 C</span><p>每一跳二选一</p><details><summary>卡住时看一条提示</summary><p>每一步是一组，必须选组内两个距离之一；从旧集合产生新集合，不能跳过整组。</p></details></li><li><a href="https://atcoder.jp/contests/abc344/tasks/abc344_d">《String Bags》</a> <span class="v3-source">AtCoder ABC 344 D</span><p>多个袋子各至多拿一个词</p><details><summary>卡住时看一条提示</summary><p>状态记已拼出了目标串的多长前缀；每个袋子从旧的一行转移到新的一行，不能连续拿同袋两个词。</p></details></li></ol><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li><a href="https://www.luogu.com.cn/problem/P8816">《上升点列》</a> <span class="v3-source">2022 CSP-J 第二轮 第 4 题</span><p>排序后做点之间的 DP；额外插点是资源维度</p><details><summary>卡住时看一条提示</summary><p>先做小实例，解释两点间最少补几个点、如何花预算。</p></details></li></ol></section><p class="jumps lesson-next"><a href="K044.html#K044">上一节：多重背包与二进制拆分</a> · <a href="#course-nav">回到课程目录</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-49">返回目录</a><a rel="prev" href="K044.html">← 上一节</a><a rel="next" href="K046.html">下一节 →</a></nav></div><script src="../assets/js-e759e8764b72.js" defer></script></body></html>

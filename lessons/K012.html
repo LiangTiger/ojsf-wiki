@@ -1,0 +1,79 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>string操作与字符串模拟 · V5 自学版</title><link rel="stylesheet" href="../assets/css-efd5b33c86ee.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K012">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 12 / 144 节 · K012</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-12">返回目录</a><a rel="prev" href="K011.html">← 上一节</a><a rel="next" href="K013.html">下一节 →</a></nav><main><article id="K012" aria-labelledby="K012-heading">
+<h2 id="K012-heading">K012 · string 操作与字符串模拟</h2><div class="v5main">
+<section id="K012-v2" aria-labelledby="K012-v2-head"><h3 id="K012-v2-head" class="v5label">V5 · 自学正文</h3><p class="v5lead">校庆编号写成 AB2026，显示牌只需要年份 2026。有的编号长一些，怎样取最后几位而不数错？</p><p><strong>先修自查：</strong>会读 string；知道 K009 的格子下标可以从 0 开始。 <a href="K011.html#K011-s4">回上一节做自查</a></p></section>
+<section id="K012-think"><h3 id="K012-s1">1. 先给字符标上位置</h3>
+<figure><pre>下标  0 1 2 3 4 5
+字符  A B 2 0 2 6</pre><figcaption>长度为 6，最后一位下标是 5。</figcaption></figure><p><code>s.size()</code> 是字符数；<code>s[i]</code> 要求 i 小于长度。若字符串可能为空，先检查 <code>s.empty()</code>。</p>
+<p><strong>先想一想：</strong>下标 6 对应哪个字符？</p><details><summary>答完再看</summary><p>它不是本串的有效字符下标。</p></details>
+</section>
+<section id="K012-reason"><h3 id="K012-s2">2. 从哪里取，取几个</h3>
+<p><code>s.substr(2, 4)</code> 从下标 2 开始取 4 个，不是取到下标 4。若位置对但超过尾巴，只取到末尾；起点大于长度则不合法。</p><pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;string&gt;
+using namespace std;
+
+int main() {
+    string s;
+    cin &gt;&gt; s;
+    // 先检查长度，避免长度不到 4 时做减法。
+    if (s.size() &gt;= 4) {
+        cout &lt;&lt; s.substr(s.size() - 4) &lt;&lt; &#x27;\n&#x27;;
+    } else {
+        cout &lt;&lt; s &lt;&lt; &#x27;\n&#x27;;
+    }
+    return 0;
+}
+</code></pre>
+<p><strong>先想一想：</strong><code>AB2026</code> 取 <code>substr(2, 2)</code> 会得到什么？</p><details><summary>答完再看</summary><p>得到 <code>20</code>。两个字符依次是下标 2、3。</p></details>
+</section>
+<section id="K012-transfer"><h3 id="K012-s3">3. 修改和取片段不是同一个动作</h3>
+<p>在串非空时，<code>s[0] = 'X';</code> 会改原串。<code>string tail = s.substr(2);</code> 得到新串，原串仍在。<code>s += '!';</code> 则把感叹号追加到原串尾端。</p>
+<p><strong>先想一想：</strong>先让 s 为 ABCD，再求 <code>string t = s.substr(1, 2);</code>，s 和 t 各是什么？</p><details><summary>答完再看</summary><p>s 还是 ABCD，t 为 BC。</p></details>
+</section>
+<section id="K012-s4"><h3>4. 独立过关：导览屏压缩站点名</h3>
+<p>给定一个长度 1 至 30 且没有空白的英文字符串。长度超过 4 时，输出前 2 个字符、一个点、最后 2 个字符；否则原样输出。</p><p><strong>样例输入</strong></p><pre>LIBRARY</pre><p><strong>样例输出</strong></p><pre>LI.RY</pre>
+<details><summary>想了两分钟仍卡住：看一条提示</summary><p>画出长度为 5 的下标表，最后两位的起点是长度减多少？</p></details></section>
+<section id="K012-s5"><h3>5. 运行后自查</h3><p>先在 Dev-C++ 用 C++14 编译运行，再试下面的输入。做过才展开，别把示例代码当自己的答案。</p><p><strong>加测：</strong>WEST；ABCDE</p>
+<details><summary>运行后看预期结果</summary><p>分别是 WEST、AB.DE。</p></details></section>
+<section id="K012-s6"><h3>6. 卡住时查哪一步？</h3><dl id="K012-feedback">
+<dt><strong>尾部少了最后一个字母</strong></dt><dd>回第 2 步，检查第二参数是长度，不是结束下标。 <a href="#K012-s2">回第 2 步</a></dd>
+<dt><strong>四个字母也被改了</strong></dt><dd>回第 1 步，分别检查长度 4 和 5 的要求。 <a href="#K012-s1">回第 1 步</a></dd>
+</dl><p><strong>下一节：</strong>字符串能随着添加字符变长；下一节用 vector 存一串数量不固定的整数。 <a rel="next" href="K013.html">接着学</a></p></section>
+</div><section class="v5supp" aria-label="正式作业与经典解析"><h3>选做 · 到洛谷提交正式题</h3><p>先做完第 4–5 步的离线过关。下面是外站作业；若同页有详解，它只算跟练，不算独立过关题。</p>
+<ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/B4500">B4500《凯撒密码》</a><p class="v4-meta">GESP 2026.03 三级 <a href="https://gesp.ccf.org.cn/101/1010/index.html">赛事档案</a></p><details><summary>卡住再看：从哪一步入手</summary><p>先从已知明文和密文找出偏移方向与步数，再解开另一串。用接近字母表开头和末端的字符检查回绕。</p></details></li></ol>
+<details class="v5classic"><summary>看课末经典题解析（先独立试做）</summary>
+<h3 id="K012-s7">7. 真题解析 · NOIP 2008 普及组：ISBN 号码</h3>
+<p>原题入口：<a href="https://www.luogu.com.cn/problem/P1055" rel="noopener noreferrer">洛谷 P1055 · ISBN 号码</a>。</p>
+<p><strong>离线练习题意：</strong> 输入形如 x-xxx-xxxxx-x 的 ISBN 串。前九个数字依次乘 1 到 9，相加后取模 11；余数 10 记 X，其他余数写对应数字。</p><p>若末位正确输出 Right，否则输出仅改末位后的整串。输入 0-670-82162-0 应输出 0-670-82162-4。</p>
+<details>
+<summary>先尝试，再展开课末题解</summary>
+<p>给一个满足格式的 ISBN 串 <code>x-xxx-xxxxx-x</code>，前九个数字依次乘 1–9 求和模 11，余数 10 用 X。正确只输出 Right，否则只修正最后一位。</p>
+<p>朴素办法写死九个下标，容易把短横线也乘进去。换成从左到右扫描：处理范围不含末位，遇短横线跳过；权重 k 只在读到正文数字时增加。</p><p>例前九位 067082162 的加权和 158，余 4，因此以 4 结尾输出 Right，以 0 结尾则只改成 4。</p><p>每个正文数字恰好在自己的顺序位置获得权重，识别码不参与运算；最后统一比较和修复。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;iostream&gt;
+#include &lt;string&gt;
+using namespace std;
+int main() {
+    string s;
+    cin &gt;&gt; s;  // 原串要保留前导 0、横线与最后可能出现的 X。
+    int weight = 1, sum = 0;
+    for (size_t i = 0; i + 1 &lt; s.size(); ++i) {
+        if (s[i] == &#x27;-&#x27;) continue;   // 分隔符不占用权重。
+        sum += (s[i] - &#x27;0&#x27;) * weight;
+        ++weight;
+    }
+    int rem = sum % 11;
+    char correct = &#x27;X&#x27;;
+    if (rem != 10) correct = static_cast&lt;char&gt;(&#x27;0&#x27; + rem);  // 数字余数转成对应字符。
+    if (s.back() == correct) {
+        cout &lt;&lt; &quot;Right\n&quot;;
+    } else {
+        s.back() = correct;  // 只修改识别码，其它字符不动。
+        cout &lt;&lt; s &lt;&lt; &#x27;\n&#x27;;
+    }
+    return 0;
+}</code></pre></div>
+<p>时间和保存空间按字符串长度线性，本题格式固定。另测 <code>0-500-00000-0</code>→<code>0-500-00000-X</code>，因为第二个正文数字 5×2=10。</p><p>若权重变大得太快，检查是否给短横线也做了 ++weight。</p>
+</details>
+
+</details></section>
+<section class="v3-practice" id="K012-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：查找子串</b></p><p>「schoolbook」中「book」在第几个字符开始？从 1 数。</p><details><summary>做过再看：建模提示与核对</summary><p>先找下标，再从 0 下标换算到 1；答案 7。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：按位置改写</b></p><p>门牌 ABCDE 要把第 2、3 个字符换成 XY。新门牌是什么？</p><details><summary>做过再看：建模提示与核对</summary><p>定位起点和长度，不改其他格子；答案 AXYDE。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：从符号处理动作</b></p><p>编辑命令 ab#cd##e，普通字母追加，# 删除末尾已有的一字。结果是什么？</p><details><summary>做过再看：建模提示与核对</summary><p>从左到右逐字符模拟；最后得 ae。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>先做 · 从熟悉的规则入手</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc155/tasks/abc155_c">《Poll》</a> <span class="v3-source">AtCoder ABC 155 C</span><p>统计最高频的所有字符串</p><details><summary>卡住时看一条提示</summary><p>映射维护每个字符串次数；先得最大次数，再按题目要求输出并列项。</p></details></li><li><a href="https://atcoder.jp/contests/abc158/tasks/abc158_d">《String Formation》</a> <span class="v3-source">AtCoder ABC 158 D</span><p>不停翻转内容的两头插入</p><details><summary>卡住时看一条提示</summary><p>不要每遇反转就搬动整串，把正反状态记一位；加入首或尾时先根据状态换算实际是哪一头。</p></details></li></ol><details class="v3-more"><summary>本档还有 6 道选做赛题</summary><ol class="v3-reals" start="3"><li><a href="https://atcoder.jp/contests/abc159/tasks/abc159_b">《String Palindrome》</a> <span class="v3-source">AtCoder ABC 159 B</span><p>整串与两半分别判断回文</p><details><summary>卡住时看一条提示</summary><p>先写独立的双指针判断，再确认两截不包括中间字符；规模小，不必先上 Manacher。</p></details></li><li><a href="https://atcoder.jp/contests/abc192/tasks/abc192_b">《uNrEaDaBlE sTrInG》</a> <span class="v3-source">AtCoder ABC 192 B</span><p>按位置限制大小写</p><details><summary>卡住时看一条提示</summary><p>奇数位置和偶数位置的要求不同；先把题目位置换成程序下标。</p></details></li><li><a href="https://atcoder.jp/contests/abc198/tasks/abc198_b">《Palindrome with leading zeros》</a> <span class="v3-source">AtCoder ABC 198 B</span><p>前补零变回文</p><details><summary>卡住时看一条提示</summary><p>问多补一个前导零会和哪一位配对；只需看原数尾零，去掉尾零后检查是否回文。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P11227">《扑克牌》</a> <span class="v3-source">2024 CSP-J 第二轮 第 1 题</span><p>把牌面转为有限编号，再去重计数</p><details><summary>卡住时看一条提示</summary><p>测试重复牌、全有、全同三类输入。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P14357">《拼数》</a> <span class="v3-source">2025 CSP-J 第二轮 第 1 题</span><p>筛出数字、按降序拼成字符串输出；不要转成固定宽度整数</p><details><summary>卡住时看一条提示</summary><p>用 0 和重复数字测首位与长度。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P17827">《旅游》</a> <span class="v3-source">2026 CSP-J 第二轮 第 1 题</span><p>拆座位号、按过道位置分类、坐标/编号换算</p><details><summary>卡住时看一条提示</summary><p>手算两侧边界和排号变化。</p></details></li></ol></details><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc090/tasks/abc090_b">《Palindromic Numbers》</a> <span class="v3-source">AtCoder ABC 090 B</span><p>区间内回文整数</p><details><summary>卡住时看一条提示</summary><p>固定区间中按顺序尝试每个整数；把首尾两位配对，或先反转再比较。</p></details></li><li><a href="https://atcoder.jp/contests/abc124/tasks/abc124_d">《Handstand》</a> <span class="v3-source">AtCoder ABC124 D</span><p>翻的不是单个 0，而是一整段连续的 0</p><details><summary>卡住时看一条提示</summary><p>先把相同字符压成一段。窗口里限制 0 段的数量，而不是限制 0 字符的数量。</p></details></li></ol><details class="v3-more"><summary>本档还有 7 道选做赛题</summary><ol class="v3-reals" start="3"><li><a href="https://atcoder.jp/contests/abc135/tasks/abc135_f?lang=en">《Strings of Eternity》</a> <span class="v3-source">AtCoder ABC 135 F</span><p>在周期字符串上可以连续匹配多少次</p><details><summary>卡住时看一条提示</summary><p>把周期展开到足够长，先用 KMP 或 Z 得到每个余数起点是否匹配；再跳固定偏移检测周期与最长链。</p></details></li><li><a href="https://atcoder.jp/contests/abc328/tasks/abc328_d?lang=en">《Take ABC》</a> <span class="v3-source">AtCoder ABC 328 D</span><p>连续删掉 ABC</p><details><summary>卡住时看一条提示</summary><p>逐字读入并暂存；每次只看新形成的末尾三字，匹配就拿走，暴露的旧末尾会继续参与下一次。</p></details></li><li><a href="https://atcoder.jp/contests/abc344/tasks/abc344_d">《String Bags》</a> <span class="v3-source">AtCoder ABC 344 D</span><p>多个袋子各至多拿一个词</p><details><summary>卡住时看一条提示</summary><p>状态记已拼出了目标串的多长前缀；每个袋子从旧的一行转移到新的一行，不能连续拿同袋两个词。</p></details></li><li><a href="https://atcoder.jp/contests/dp/tasks/dp_f">《LCS》</a> <span class="v3-source">AtCoder Educational DP Contest F</span><p>恢复最长公共子序列</p><details><summary>卡住时看一条提示</summary><p>状态表示两个前缀，求到长度后沿决策倒着回走；没有选中的字符不要写进答案。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P11229">《小木棍》</a> <span class="v3-source">2024 CSP-J 第二轮 第 3 题</span><p>最少位数与字典序分开；可用可行性/最短长度 DP 后构造</p><details><summary>卡住时看一条提示</summary><p>给出前导零反例、无解例与一题变式。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P17828">《回文串》</a> <span class="v3-source">2026 CSP-J 第二轮 第 2 题</span><p>游程压缩上的左右两段对比、对称失配计数；不能整体展开</p><details><summary>卡住时看一条提示</summary><p>先写展开后的小数据对照，再按段比较。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P7911">《网络连接》</a> <span class="v3-source">2021 CSP-J 第二轮 第 3 题</span><p>不是网络协议题，是文本解析、格式校验和映射</p><details><summary>卡住时看一条提示</summary><p>补分隔符、前导零、越界、重号、错误优先级测试。</p></details></li></ol></details><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li><a href="https://www.luogu.com.cn/problem/P11361">《编辑字符串》</a> <span class="v3-source">2024 NOIP 第 1 题</span><p>可交换位置分段后按容量和字符贪心匹配</p><details><summary>卡住时看一条提示</summary><p>先在短串上枚举验证，证明分段不相互跨越。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P14363">《谐音替换》</a> <span class="v3-source">2025 CSP-S 第二轮 第 3 题</span><p>前后缀和差异段拆分；双 Trie/离线计数是可选路线</p><details><summary>卡住时看一条提示</summary><p>先证匹配条件，再编离线；AC 自动机可选，不是唯一必需。</p></details></li></ol><details class="v3-more"><summary>本档还有 2 道选做赛题</summary><ol class="v3-reals" start="3"><li><a href="https://www.luogu.com.cn/problem/P9754">《结构体》</a> <span class="v3-source">2023 CSP-S 第二轮 第 3 题</span><p>字段偏移、对齐补齐、路径到地址与地址反查</p><details><summary>卡住时看一条提示</summary><p>不能把会写 struct 等同于会模拟题面布局；补地址落在填充区。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P9868">《词典》</a> <span class="v3-source">2023 NOIP 第 1 题</span><p>每个串最小重排与其他串最大重排比较；排除自身</p><details><summary>卡住时看一条提示</summary><p>全相等、单词库、最小两个候选分开测试。</p></details></li></ol></details></section><p class="jumps lesson-next"><a href="K011.html#K011">上一节：字符与字符串输入</a> · <a href="#course-nav">回到课程目录</a> · <a href="K013.html#K013">下一节：vector与动态存储</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-12">返回目录</a><a rel="prev" href="K011.html">← 上一节</a><a rel="next" href="K013.html">下一节 →</a></nav></div><script src="../assets/js-08e89142476a.js" defer></script></body></html>

@@ -1,0 +1,87 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>线段树标记复合与变形 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K079">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 90 / 144 节 · K079</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-90">返回目录</a><a rel="prev" href="K078.html">← 上一节</a><a rel="next" href="K080.html">下一节 →</a></nav><main><article id="K079" aria-labelledby="K079-heading">
+<h2 id="K079-heading">90 · K079 线段树标记复合与变形</h2><section class="v2" id="K079-v2" aria-labelledby="K079-v2-head">
+<p class="v2-badge">新版 · 一步一步学</p><h3 id="K079-v2-head">线段树标记复合与变形</h3><p class="v2-scene">商店给标价先减免或翻倍。同一张价签，两条操作换顺序可能不同。</p>
+<p class="v2-pre">卡在前面的做法，可回看：<a href="K078.html">K078 区间修改与懒标记</a>、<a href="K036.html">K036 模运算与快速幂</a>。</p>
+<section id="K079-think"><h4>1. 先用纸笔试</h4><p>初价 4，先加 3 再乘 2，多少钱？</p><details><summary>写完再核对</summary><p>14；反过来先乘再加是 11。</p></details></section>
+<section id="K079-reason"><h4>2. 沿着同一个问题再想一步</h4><p>为什么不能把两个操作随便重排到一条待办记录里？</p><details class="v2-hint"><summary>卡住时先看一条提示</summary><p>先用实际价钱算两次，再把价钱换回 x。看看前面加的数有没有被后面的乘法一起改动。</p></details><details><summary>试过再看理由</summary><p>乘法连早先加上的量也一起乘；先后会改变合成结果。</p></details></section>
+<section id="K079-transfer"><h4>3. 不看解答，再做一个</h4><p>初价 5，先乘 3 再加 2，一次写成关于原价的式子是什么？</p><details><summary>做完看结果与回补</summary><p>3x+2；代入 5 是 17。</p><p>卡在名词或做法：先对照第 1 步的核对；卡在计算或顺序：重新手推第 2 步，不先看代码。 <a href="#K079-think">回到第 1 步</a> · <a href="#K079-reason">回到第 2 步</a></p></details></section>
+</section><p class="v3-quick"><a href="#K079-models">跳到课末建模与选做题 ↓</a></p><h3 class="v2-next">继续：程序、练习和课末题</h3>
+<p class="jumps" aria-label="本课跳转"><a href="#K079-offline-v5">独立过关</a> · <a href="#K079-s6">核对与回补</a> · <a href="#K079-s7">课末题</a></p>
+<p class="goal">105 分钟。把标记读成从旧值到新值的函数，先判先后顺序，再写 push。赋值为 0 不是「没有标记」。</p>
+<h3 id="K079-s1">1. 先修自查</h3>
+<p>x=4，先加 3 再乘 2 得 14；先乘 2 再加 3 得 11。若两个操作都覆盖根，程序仍须区分这个顺序。回第 89 节检查「本节点已更新、孩子未必已更新」。</p>
+<section class="v5main" id="K079-reason-v5"><h3>先做一道小题，再看公式</h3><p>加法前后换一下不变，但“先乘再加”和“先加再乘”不同。先在一个数字上复合，再推广到整段。 <a href="K078.html#K078-s2">卡住时回看前置知识</a></p><p>某格为 5，先做 x+2，再做 3x。结果多少？倒过来又多少？</p><details><summary>写完再核对</summary><p>先加后乘得到 21；先乘后加得到 17。合成标记前明确哪条指令晚到。</p></details></section><h3 id="K079-s2">2. 给标记一句完整定义</h3>
+<p>用 (a,b) 表示 f(x)=ax+b。旧标记 (a,b) 已经排在前面，新操作 (c,d) 排在后面，因此合成为 g∘f=(ca,cb+d)。</p><p>不是 (ac,ad+b)。对长度 len 的区间，S 变成 cS+d×len。乘 k 对应 (k,0)，加 k 对应 (1,k)，赋值 k 对应 (0,k)；</p><p>身份标记为 (1,0)。</p>
+<p>下传时，父标记是孩子已有标记之后发生的操作，用相同的 <strong>新∘旧</strong> 规则合成。对模 P 题，在每步归一化；P=1 时身份第一项也是 1%P=0，所有值均为 0。</p>
+<h3 id="K079-s3">3. 跟做：让错误顺序露馅</h3>
+<p>在 [4,1] 上整段先加 3，再乘 2，标记依次 (1,3)、(2,6)，得 [14,8]，和 22。</p><p>后对第一项赋 0，再加 −1 得 [−1,8]，模 100 的和为 7。网页可切换「先加后乘」和「先乘后加」；纸上任选 x=4 代入核对。</p><p>第 6 区可用第 5 区的完整六条操作验证。额外测 n=1，先 +3、后 ×2，再清零，检查同一节点堆叠标记后是否还能查询。</p>
+<aside class="quiz walkthrough" data-kind="affine"><h4>仿射标记：两个操作能不能交换？</h4><p>初值 4，先预测两个顺序的最终值，再逐步展开标记。</p><label>操作顺序 <select><option value="add">先加 3，再乘 2</option><option value="mul">先乘 2，再加 3</option></select></label><pre class="walk-state" aria-label="当前步骤数据"></pre><p class="walk-feedback feedback" role="status"></p><button class="walk-back" type="button">上一步</button> <button class="walk-next" type="button">下一步</button> <button class="walk-reset" type="button">重新开始</button></aside>
+<h3 id="K079-s4">4. 改一条规则：旧标记已下到孩子</h3>
+<p>父区间内的左孩子以前乘 2，后整段加 5。左孩子最终应是 2x+5，而不是 2(x+5)。一个能抓到下传方向错误的测试：先只改左段，再改根，最后只查询左段中的一个叶子。</p>
+<section class="v5main" id="K079-offline-v5"><h3>独立过关：不用打开洛谷</h3><p>两格初值 1、4。对两格先做 x↦2x+1，再做 x↦x+3，只查询第二格和整段和。随后只把两次操作顺序对调再算。</p><details><summary>做完再看结果与错因</summary><p>原顺序得到 6、12，和 18；对调得到 9、15，和 24。 若两种结果一致，用一格 1 复核复合顺序；更新整段和时常数项要乘长度。</p></details><p><a href="#K079-reason-v5">卡住时回看本节推导</a> · <a rel="next" href="K080.html">过关后继续下一节</a></p></section><h3 id="K079-s5">5. 洛谷上机实践（先完成离线过关）</h3><p>先读原题，自己写出输入、输出和一道边界样例。用 Dev-C++ 按 C++14 编写，跑过样例再提交。</p><ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P3373">P3373《【模板】线段树 2》</a><p class="v4-meta">洛谷模板题 </p><details><summary>卡住再看：从哪一步入手</summary><p>先乘再加和先加再乘不一样。把原标记与新操作的顺序写在纸上，再处理取模。</p></details></li></ol><h3 id="K079-s6">6. 核对与回补</h3><p>先用手算对照一个最小例和一个边界例。若样例过了但评测未通过，回看本课最小例，找出程序出现不同结果的第一步，再提交。</p><p>暂时不能联网，可先完成课末三个不看答案的建模小例，联网后再补交。手算通过不等于通过原题评测。</p><p>这道题可能在原课末解析中再出现。请先独立提交，再看下面的解析。</p><h3 id="K079-s7">7. 经典题解析：<a href="https://www.luogu.com.cn/problem/P3373" rel="noopener noreferrer">洛谷 P3373 线段树 2</a></h3>
+<p>n,q≤10^5，题目只有乘、加、查询三种，输入 3 是查询而非赋值。依靠整段仿射变换，点权再多也不用逐点更新。</p><p>前述 [4,1] 整段先加 3 再乘 2，查询得 22；交换两次操作顺序则和为 16。题面读入模数，不在程序里硬编码。</p><p>时间 O(n+q log(n+1))、空间 O(n)。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;utility&gt;
+#include &lt;vector&gt;
+using namespace std;
+class Seg {
+    int n;
+    long long p,one;
+    vector&lt;long long&gt; sum,a,b;
+    using V=vector&lt;long long&gt;;
+    void pull(int u) {sum[u]=(sum[2*u]+sum[2*u+1])%p;}
+    void init(int u,int l,int r,const V&amp; v) {
+        if (l==r) {sum[u]=norm(v[l]);return;}
+        int m=l+(r-l)/2;
+        init(2*u,l,m,v);init(2*u+1,m+1,r,v);pull(u);
+    }
+    void apply(int u,int len,long long c,long long d) {
+        sum[u]=(c*sum[u]+d*len)%p;
+        a[u]=c*a[u]%p;
+        b[u]=(c*b[u]+d)%p; // 新 (c,d) 接在原 (a,b) 之后
+    }
+    void push(int u,int l,int m,int r) {
+        if (a[u]==one &amp;&amp; b[u]==0) return;
+        apply(2*u,m-l+1,a[u],b[u]);apply(2*u+1,r-m,a[u],b[u]);
+        a[u]=one;b[u]=0; // 清成身份，不是清成 (0,0)
+    }
+    void upd(int u,int l,int r,int x,int y,long long c,long long d) {
+        if (x&lt;=l &amp;&amp; r&lt;=y) {apply(u,r-l+1,c,d);return;}
+        int m=l+(r-l)/2;push(u,l,m,r);
+        if (x&lt;=m) upd(2*u,l,m,x,y,c,d);
+        if (y&gt;m) upd(2*u+1,m+1,r,x,y,c,d);
+        pull(u);
+    }
+    long long get(int u,int l,int r,int x,int y) {
+        if (x&lt;=l &amp;&amp; r&lt;=y) return sum[u];
+        int m=l+(r-l)/2;push(u,l,m,r);
+        long long ans=0;
+        if (x&lt;=m) ans+=get(2*u,l,m,x,y);
+        if (y&gt;m) ans+=get(2*u+1,m+1,r,x,y);
+        return ans%p;
+    }
+public:
+    Seg(const V&amp; v,long long p):n(static_cast&lt;int&gt;(v.size())-1),p(p),one(1%p),
+      sum(4*n+4),a(4*n+4,one),b(4*n+4) {init(1,1,n,v);}
+    long long norm(long long x) const {x%=p;return x&lt;0?x+p:x;}
+    void change(int l,int r,long long c,long long d) {upd(1,1,n,l,r,norm(c),norm(d));}
+    long long ask(int l,int r) {return get(1,1,n,l,r);}
+};
+int main() {
+    ios::sync_with_stdio(false);cin.tie(nullptr);
+    int n,q;long long p;cin&gt;&gt;n&gt;&gt;q&gt;&gt;p;
+    vector&lt;long long&gt; v(n+1);
+    for (int i=1;i&lt;=n;++i) cin&gt;&gt;v[i];
+    Seg seg(v,p);
+    while (q--) {
+        int op,l,r;cin&gt;&gt;op&gt;&gt;l&gt;&gt;r;
+        if (op==3) {cout&lt;&lt;seg.ask(l,r)&lt;&lt;&#x27;\n&#x27;;continue;}
+        long long x;cin&gt;&gt;x;
+        if (op==1) seg.change(l,r,x,0);
+        else if (op==2) seg.change(l,r,1,x);
+        
+    }
+}</code></pre></div>
+<section class="v3-practice" id="K079-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：加法和乘法不交换</b></p><p>分值 [1,2]，先两项都加 3，再将第一项乘 2。总和是多少？</p><details><summary>做过再看：建模提示与核对</summary><p>把更新写成 ax+b，并按实际先后合成。最终 [8,5]，总和 13；把顺序调换会改变答案。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：赋值后再加与先加后赋值</b></p><p>四格都为 0，先给 1～4 加 2，将 2～3 赋值为 7，再给 3～4 加 1。总和是多少？</p><details><summary>做过再看：建模提示与核对</summary><p>赋值时应消去被覆盖节点的旧加法；赋值后的加法必须保留。最终 [2,7,8,3]，总和 20。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：不等到叶子就维护区间平方和</b></p><p>两个数 1、3，同时加 2。怎样用原来的总和与平方和算出新的平方和？</p><details><summary>做过再看：建模提示与核对</summary><p>用 (x+d)² 展开，平方和从 10 加 2×2×4＋2×4，得到 34。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc332/tasks/abc332_f">《Random Update Query》</a> <span class="v3-source">AtCoder ABC332 F</span><p>把随机区间更新转成对每一点期望值的乘加变换</p><details><summary>卡住时看一条提示</summary><p>若区间长 L，则旧期望乘 (L−1)/L，再加新值/L。关键是乘加顺序以及如何对整个区间打标记。</p></details></li></ol></section><p class="jumps lesson-next"><a href="#course-nav">回到课程目录</a> · <a href="K080.html#K080">下一节：离线查询与区间维护</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-90">返回目录</a><a rel="prev" href="K078.html">← 上一节</a><a rel="next" href="K080.html">下一节 →</a></nav></div><script src="../assets/js-c1e3f9435fed.js" defer></script></body></html>

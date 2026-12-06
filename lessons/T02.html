@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>基本算法与证明训练 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-efd5b33c86ee.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#T02">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 30 / 144 节 · T02</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-30">返回目录</a><a rel="prev" href="K028.html">← 上一节</a><a rel="next" href="K029.html">下一节 →</a></nav><main><article id="T02" aria-labelledby="T02-heading">
+<h2 id="T02-heading">T02 · 基本算法与证明训练</h2><div class="v5main">
+<section id="T02-v2" aria-labelledby="T02-v2-head"><h3 id="T02-v2-head">基本算法与证明：先读题，再选方法</h3>
+<p>先不看提示，独立做下面三道小题。每题先写‘要找什么、哪些做法符合限制’，再试一个最小例子。这里不按题号暗示算法。</p></section>
+<section id="T02-think"><h3 id="T02-s1">1. 校园开放日：接待地点</h3>
+<p>A 点一步能到 B、C；B 一步能到 D；C 一步能到 E；E 一步能到 D。只能按给出的方向走。从 A 到 D 最少几步？在纸上列出每一步第一次能到的地点，说明为什么没有更短的走法。</p>
+<details><summary>做完核对</summary><p>2 步。第 0 层是 A，第 1 层是 B、C，第 2 层是 D、E。走 A→C→E→D 是 3 步；先碰到这条路不等于已经找到了最短路。</p></details>
+</section>
+<section id="T02-reason"><h3 id="T02-s2">2. 投影屏：最小合格亮度</h3>
+<p>屏幕亮度可调为 1 至 16。测试员只会回答‘合格’或‘不合格’。已知所有亮度不低于某个未知整数都会合格。写出确定最小合格亮度的步骤。若实际从 10 开始合格，列出每次测试的亮度。</p>
+<details><summary>做完核对</summary><p>二分的一种次序是 8、12、10、9，最后得到 10。每次都能排除整整一侧，因为合格状态从某点起不再变回不合格。</p></details>
+</section>
+<section id="T02-transfer"><h3 id="T02-s3">3. 活动室：判断做法会不会漏掉更优选项</h3>
+<p>安排尽可能多的活动，只有一个活动室，结束时能马上接下一场。有人建议每次选‘开始最早’的。用 [1,5)、[2,3)、[3,4)、[4,5) 检验建议，再写出一种可行替代办法及理由。</p>
+<details><summary>做完核对</summary><p>最早开始只能排一场，按最早结束可以排后三场。用结束最早的一场替换最优方案中的首场，不会挡住原来的后续活动，剩下可以重复做。</p></details>
+</section>
+<section id="T02-s4"><h3>4. 卡住了，只回补一处</h3>
+<ul><li>找到了一条就停：回 <a href="K025.html#K025-s1">K025 的距离分层</a>，按层重画。</li>
+<li>二分越查越乱：回 <a href="K027.html#K027-s1">K027 的可行性</a>，先画是否合格的表。</li>
+<li>贪心只能说‘看起来好’：回 <a href="K028.html#K028-s3">K028 的预约交换</a>，找不影响后续的理由。</li></ul></section>
+<section id="T02-s5"><h3>5. 换条件复测</h3><p>任务 1 如果 A→B 和 B→D 各要 4 分钟，其余每次只要 1 分钟，原来的最少步数还是最快路线吗？任务 3 如果长活动值 100 分、短活动各值 1 分，还要按原来方法吗？</p>
+<details><summary>做完核对</summary><p>最快路线 A→C→E→D 只需 3 分钟，最少步数是另一条路。任务 3 若改为总分最高，应选长活动。改变目标或边的代价后，原先成立的理由不一定还成立。</p></details></section>
+<section id="T02-s6"><h3>6. 过关后继续</h3><p>能解释每题的选法，并能说清哪个条件改了会让原方法失效，才算过关。<a href="K029.html">下一节</a>开始学区间统计，先看重复计算能不能省下来。</p></section>
+</div><section class="v5supp"><h3>正式训练：洛谷作业</h3><p>独立练完再按原顺序提交。外站题不影响离线过关。</p>
+<ol class="v4-tasks"><li><b>任务 A：</b><a href="https://www.luogu.com.cn/problem/P1908">P1908《逆序对》</a><p class="v4-meta">洛谷分治题 </p><details><summary>卡住再看：从哪一步入手</summary><p>相等的不算逆序，合并时只统计严格的跨区间逆序。</p></details></li><li><b>任务 B：</b><a href="https://www.luogu.com.cn/problem/P1746">P1746《离开中山路》</a><p class="v4-meta">洛谷搜索题 </p><details><summary>卡住再看：从哪一步入手</summary><p>位置当成点，每到相邻可通行格一步。入队时标记，手推什么时候第一次到达目标。</p></details></li><li><b>任务 C：</b><a href="https://www.luogu.com.cn/problem/P1873">P1873《砍树》</a><p class="v4-meta">洛谷收录 COCI 题 </p><details><summary>卡住再看：从哪一步入手</summary><p>先把高度固定，检查能否得到足够木材。</p></details></li></ol><details class="v5classic"><summary>课末材料与补充练习</summary><span id="T02-s7"></span></details></section><section class="v3-practice" id="T02-models"><h2>赛后建模小例（手算自查，不用提交）</h2><p>先完成原训练，交卷或复盘后再做下列变式。原卷仍不附答案。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：比起直接猜先做小枚举</b></p><p>有面值 2、5 元票，可重复，刚好凑 9。优先从最贵券一直拿能保证找到吗？</p><details><summary>做过再看：建模提示与核对</summary><p>小枚举出 5+2+2 可行；对照总额 6 时贪拿 5 后剩 1 而 2+2+2 可行，不能证明总是对。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：给构造配一条检查规则</b></p><p>把十张写 1 到 10 的票分两叠，总数相等可能吗？</p><details><summary>做过再看：建模提示与核对</summary><p>不必枚举，原和 55 为奇数；整数等分不可能。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：用交换解释整套策略</b></p><p>三人完成任务分别耗 8、2、4 分钟，单机依次跑，希望总等待时间最短。</p><details><summary>做过再看：建模提示与核对</summary><p>交换相邻长任务与短任务，前者等久一点但后者少等更多；顺序 2、4、8，等待和 8。</p></details></div></section><p class="jumps lesson-next"><a href="K028.html#K028">上一节：贪心与交换论证</a> · <a href="#course-nav">回到课程目录</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-30">返回目录</a><a rel="prev" href="K028.html">← 上一节</a><a rel="next" href="K029.html">下一节 →</a></nav></div><script src="../assets/js-08e89142476a.js" defer></script></body></html>

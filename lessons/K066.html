@@ -1,0 +1,59 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Prim与生成树算法比较 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K066">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 75 / 144 节 · K066</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-75">返回目录</a><a rel="prev" href="K065.html">← 上一节</a><a rel="next" href="K067.html">下一节 →</a></nav><main><article id="K066" aria-labelledby="K066-heading">
+<h2 id="K066-heading">75 · K066 Prim 与生成树算法比较</h2><section class="v2" id="K066-v2" aria-labelledby="K066-v2-head">
+<p class="v2-badge">新版 · 一步一步学</p><h3 id="K066-v2-head">Prim与生成树算法比较</h3><p class="v2-scene">布置展厅网络，你已经接好一团，从这团往外找当前最便宜的一根线继续接。</p>
+<p class="v2-pre">卡在前面的做法，可回看：<a href="K061.html">K061 Dijkstra与堆优化</a>、<a href="K065.html">K065 Kruskal与最小生成树</a>。</p>
+<section id="K066-think"><h4>1. 先用纸笔试</h4><p>已接 A；A—B 为 2、A—C 为 5、B—C 为 3，先接谁？</p><details><summary>写完再核对</summary><p>先把 B 用 2 接进来；B—C 起初还不跨已接区。</p></details></section>
+<section id="K066-reason"><h4>2. 沿着同一个问题再想一步</h4><p>接入 B 后，C 的接入费该更新成多少？</p><details><summary>试过再看理由</summary><p>3；比较所有从已接区通向 C 的边，取最便宜的一根。</p></details></section>
+<section id="K066-transfer"><h4>3. 不看解答，再做一个</h4><p>为何不能把 C 的 3 写成从 A 走到 C 共 5？</p><details><summary>做完看结果与回补</summary><p>这里记录接入一根线的费用，不是从 A 累计的路程。</p><p>卡在名词或做法：先对照第 1 步的核对；卡在计算或顺序：重新手推第 2 步，不先看代码。 <a href="#K066-think">回到第 1 步</a> · <a href="#K066-reason">回到第 2 步</a></p></details></section>
+</section><p class="v3-quick"><a href="#K066-models">跳到课末建模与选做题 ↓</a></p><h3 class="v2-next">继续：程序、练习和课末题</h3>
+<p class="jumps" aria-label="本课跳转"><a href="#K066-offline-v5">独立过关</a> · <a href="#K066-s6">核对与回补</a> · <a href="#K066-s7">课末题</a></p>
+<p class="goal">95 分钟。Prim 每次扩一棵树，维护的是“到树的一条最便宜边”，不是“到固定源的累计最短距离”。</p>
+<h3 id="K066-s1">1. 先修自查</h3>
+<p>三角形 1—2(2)、1—3(3)、2—3(2)。从 1 出发到 3 的最短路走直边 3；最小生成树选 1—2 和 2—3，总成本 4，树中 1 到 3 的距离是 4。两种正确答案并不矛盾。</p>
+<section class="v5main" id="K066-reason-v5"><h3>先做一道小题，再看公式</h3><p>Kruskal 从全图找可用便宜边；Prim 只从已连起的一块往外伸。优先级是直接跨边的权值，不是从起点累计的距离。 <a href="K065.html#K065-s2">卡住时回看前置知识</a></p><p>A 已进树，AB=4、AC=6、BC=3。从 A 开始先选谁？加完后 C 的优先级变几，为什么不是 7？</p><details><summary>写完再核对</summary><p>先选 AB；C 的 key 是 BC 边的 3，不是路径 A→B→C 的累计 7。</p></details></section><h3 id="K066-s2">2. key 与 dist 的差别</h3>
+<p>设 S 为已入树顶点。key[v] 是任意 u∈S 到 v 的单边最小权（没有就是 INF）。</p><p>每轮选 key 最小的未入树点和对应的边，用最小跨切分边的安全性保证可扩。</p><p>加入 u 后，更新 key[v]=min(key[v],w[u][v])，绝不加 key[u]；Dijkstra 才用 dist[u]+w。</p><p>生成树可以有负权边，权 0 也可用。</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">输入/需求</th><th scope="col">选择建议</th></tr></thead>
+<tbody>
+<tr><td>稀疏边清单、方便边排序</td><td>Kruskal + 并查集</td></tr>
+<tr><td>稠密且 n 能存矩阵</td><td>朴素 Prim，时间与空间 O(n²)</td></tr>
+<tr><td>稀疏邻接表已经建好</td><td>可用小根堆 Prim；懒堆空间 O(n+m)，时间 O(n+(m+1)log(m+2))</td></tr>
+</tbody></table></div>
+<h3 id="K066-s3">3. 跟做：第二轮改的是一条边</h3>
+<p>用第 1 区图。选 1 后 key[2]=2、key[3]=3；选 2 后 key[3] 从 3 降为 2；最后选 3，累加 0+2+2=4。</p><p>若更新成 min(3,2+2)，key[3] 仍 3，这样是在算以 1 为源的路径，不是在选树。</p><p>用相同三角形在纸上并排写两列表：Prim 的列标题是“入树边权”，Dijkstra 的列标题是“从源累计距离”。第 6 区输入 3 3，再读上述三边，输出 4。</p>
+<h3 id="K066-s4">4. 改一条规则：图不连通或有免费边</h3>
+<p>如果有限 key 找尽仍没选 n 个点，就没有生成树；不能把某一分量的费用当全图答案。若 1—2 权 0，2—3 权 5，1—3 权 10，则 Prim 先选免费边，答案 5；不能用 0 表示无边。</p>
+<section class="v5main" id="K066-offline-v5"><h3>独立过关：不用打开洛谷</h3><p>社团布网，边 AB=3、AC=5、BC=4、CD=1、BD=8。从 A 开始写 Prim 选边顺序与总价；再说明为何 CD 不会第一步入选。</p><details><summary>做完再看结果与错因</summary><p>依次 AB、BC、CD，总价 8；第一步 CD 两端都不在树里，不跨树的边界。 若第一步就选 CD，用不同颜色划出当前树内、树外两侧。</p></details><p><a href="#K066-reason-v5">卡住时回看本节推导</a> · <a rel="next" href="K067.html">过关后继续下一节</a></p></section><h3 id="K066-s5">5. 洛谷上机实践（先完成离线过关）</h3><p>先读原题，自己写出输入、输出和一道边界样例。用 Dev-C++ 按 C++14 编写，跑过样例再提交。</p><ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P2872">P2872《Building Roads S》</a><p class="v4-meta">洛谷收录 USACO 题 </p><details><summary>卡住再看：从哪一步入手</summary><p>已连接的端点相当于不必额外付费。先核对题面坐标和输出精度，再用 Prim 或适用方法求最小代价。</p></details></li></ol><h3 id="K066-s6">6. 核对与回补</h3><p>先用手算对照一个最小例和一个边界例。若样例过了但评测未通过，回看本课最小例，找出程序出现不同结果的第一步，再提交。</p><p>暂时不能联网，可先完成课末三个不看答案的建模小例，联网后再补交。手算通过不等于通过原题评测。</p><p>这道题可能在原课末解析中再出现。请先独立提交，再看下面的解析。</p><h3 id="K066-s7">7. 真题解析：<a href="https://www.luogu.com.cn/problem/P2872" rel="noopener noreferrer">USACO 2007 Building Roads · 洛谷 P2872</a></h3>
+<p>n≤1000，平面可连任意两点，已通车路按 0 成本处理。增广后的完全图 MST 正好等价于新增道路：任何连接方案补上免费边后都能去环而不增加费用；</p><p>任意生成树的正边加回免费路就能实现连接。无需显式排序约 n²/2 条边，矩阵只记已有免费路；其它权按坐标现算。</p><p>手算 (1,1),(4,1),(4,5)，免费连接 1—2；只需接第 3 点，4.00 而非 5.00。保留两位小数。O(n²+m) 时间、O(n²) 空间。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;algorithm&gt;
+#include &lt;cmath&gt;
+#include &lt;iomanip&gt;
+#include &lt;iostream&gt;
+#include &lt;limits&gt;
+#include &lt;vector&gt;
+using namespace std;
+int main() {
+    ios::sync_with_stdio(false);cin.tie(nullptr);
+    int n,m;cin&gt;&gt;n&gt;&gt;m;
+    vector&lt;long long&gt; x(n+1),y(n+1);
+    for (int i=1;i&lt;=n;++i) cin&gt;&gt;x[i]&gt;&gt;y[i];
+    vector&lt;vector&lt;char&gt;&gt; freeEdge(n+1,vector&lt;char&gt;(n+1,false));
+    while (m--) {int u,v;cin&gt;&gt;u&gt;&gt;v;freeEdge[u][v]=freeEdge[v][u]=true;}
+    const long long INF=numeric_limits&lt;long long&gt;::max();
+    vector&lt;long long&gt; key(n+1,INF);
+    vector&lt;char&gt; used(n+1,false);
+    key[1]=0;double ans=0;
+    for (int step=0;step&lt;n;++step) {
+        int u=0;
+        for (int v=1;v&lt;=n;++v) if (!used[v] &amp;&amp; key[v]&lt;key[u]) u=v;
+        used[u]=true;
+        ans+=sqrt(static_cast&lt;double&gt;(key[u])); // 平方只用于比较，累加必须还原长度
+        for (int v=1;v&lt;=n;++v) if (!used[v]) {
+            long long dx=x[u]-x[v],dy=y[u]-y[v];
+            long long w=freeEdge[u][v]?0:dx*dx+dy*dy;
+            key[v]=min(key[v],w); // 非免费边按坐标算平方权
+        }
+    }
+    cout&lt;&lt;fixed&lt;&lt;setprecision(2)&lt;&lt;ans&lt;&lt;&#x27;\n&#x27;;
+}</code></pre></div>
+<section class="v3-practice" id="K066-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：从当前路网向外扩一站</b></p><p>校园连线 A—B 4、A—C 2、B—C 1，Prim 从 A 开始，依次选哪两条边？</p><details><summary>做过再看：建模提示与核对</summary><p>每次只比较已接通集合与外点之间的边。先 A—C，再 C—B，总费 3。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：稠密图不先列所有边</b></p><p>A、B、C 三台传感器坐标为 (0,0)、(0,2)、(3,0)，连线费为横纵距离之和。所有点对都可连，最低总连接费？</p><details><summary>做过再看：建模提示与核对</summary><p>用数组维护每台未接入设备当前最便宜的接入价，点加入时现算距离。选 A—B、A—C，共 5。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：发现不存在全体生成树</b></p><p>只有 A—B 费用 2、C—D 费用 1，问四站能否全连通；若各片内分别接通，花多少？</p><details><summary>做过再看：建模提示与核对</summary><p>Prim 从 A 出发会提前无可选外点；题目若改为最小生成森林，再从 C 扩展。全体不行，各片合计 3。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc218/tasks/abc218_e?lang=en">《Destruction》</a> <span class="v3-source">AtCoder ABC 218 E</span><p>只删能挣钱而不破坏连通性的边</p><details><summary>卡住时看一条提示</summary><p>先合并所有非正权边；在缩小后的图上选择最低代价的连通边。试比较针对原图直接套 Prim 与先收缩的差异。</p></details></li></ol></section><p class="jumps lesson-next"><a href="K065.html#K065">上一节：Kruskal与最小生成树</a> · <a href="#course-nav">回到课程目录</a> · <a href="K067.html#K067">下一节：二分图染色与奇环</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-75">返回目录</a><a rel="prev" href="K065.html">← 上一节</a><a rel="next" href="K067.html">下一节 →</a></nav></div><script src="../assets/js-0c5172b91d4e.js" defer></script></body></html>

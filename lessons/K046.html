@@ -1,0 +1,54 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>背包可行性与方案计数 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K046">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 50 / 144 节 · K046</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-50">返回目录</a><a rel="prev" href="K045.html">← 上一节</a><a rel="next" href="T05.html">下一节 →</a></nav><main><article id="K046" aria-labelledby="K046-heading">
+<h2 id="K046-heading">50 · K046 背包可行性与方案计数</h2><section class="v2" id="K046-v2" aria-labelledby="K046-v2-head">
+<p class="v2-badge">新版 · 一步一步学</p><h3 id="K046-v2-head">背包可行性与方案计数</h3><p class="v2-scene">班级要用不同面额的券凑一个价钱：有时只问能不能，有时要数有几种。</p>
+<p class="v2-pre">卡在前面的做法，可回看：<a href="K041.html">K041 网格DP与方案数</a>、<a href="K042.html">K042 0-1背包与空间压缩</a>、<a href="K043.html">K043 完全背包与循环顺序</a>、<a href="K036.html">K036 模运算与快速幂</a>。</p>
+<section id="K046-think"><h4>1. 先用纸笔试</h4><p>两张券面额 1、2，能恰好凑 3 吗？</p><details><summary>写完再核对</summary><p>能。把每张各用一次。</p></details></section>
+<section id="K046-reason"><h4>2. 沿着同一个问题再想一步</h4><p>若每种面额不限，1+2 和 2+1 在「只看选了什么」的题里算几种？</p><details><summary>试过再看理由</summary><p>一种。顺序不算时不能把两种排列重复计数。</p></details></section>
+<section id="K046-transfer"><h4>3. 不看解答，再做一个</h4><p>面额 1、2 不限，凑 4，有几种不计顺序的买法？</p><details><summary>做完看结果与回补</summary><p>3 种：1111、112、22。</p><p>卡在名词或做法：先对照第 1 步的核对；卡在计算或顺序：重新手推第 2 步，不先看代码。 <a href="#K046-think">回到第 1 步</a> · <a href="#K046-reason">回到第 2 步</a></p></details></section>
+</section><p class="v3-quick"><a href="#K046-models">跳到课末建模与选做题 ↓</a></p><h3 class="v2-next">继续：程序、练习和课末题</h3>
+<p class="jumps" aria-label="本课跳转"><a href="#K046-offline-v5">独立过关</a> · <a href="#K046-s6">核对与回补</a> · <a href="#K046-s7">课末题</a></p>
+<p class="goal">90 分钟。学完能把“能否凑到”“有几种凑法”“顺序不同算不算”分开，并用同一组小样例解释循环顺序。用 Dev-C++ 新建源文件，编译标准选 C++14。</p>
+<h3 id="K046-s1">1. 先修自查</h3>
+<p>重量 2 的物品只有 1 件，目标 4。若正序更新，为什么会误以为可达？先算 j=2 再算 j=4。答不上来，先回第 46–47 节画一行旧表和新表。</p>
+<section class="v5main" id="K046-reason-v5"><h3>先做一道小题，再看公式</h3><p>表的位置可以相同，但记录的内容会变。上节问“不超预算的最大收益”，本节先问“是否恰好”，再问“有几种”。 <a href="K045.html#K045-s2">卡住时回看前置知识</a></p><p>两张有姓名的 2 元券各可用一次，恰凑 2 元有几种？如果改成只看面额，且该面额不限量呢？</p><details><summary>写完再核对</summary><p>两张不同身份时有 2 种；只有一种 2 元面额时有 1 种。先说清两种方案何时算同一个，再写加法。</p></details></section><h3 id="K046-s2">2. 从问题到状态</h3>
+<p>先问三件事：要恰好还是不超过？一件能用几次？如何识别两个方案是否相同？设 j 为恰好凑到的总重量。可行性用“或”合并；方案数用加法合并互斥来源。</p><p>两种状态的 j=0 都从空集开始：可达为真，方案数为 1；其他格为假或 0。统计身份不同的物品时，价格相同也要分别处理；若题意只按面额区分，重复面额要先去重。</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">题意</th><th scope="col">外层</th><th scope="col">内层</th></tr></thead>
+<tbody>
+<tr><td>每个身份至多用一次，顺序无关</td><td>逐物品</td><td>j 从大到小</td></tr>
+<tr><td>每种面额不限次数，顺序无关</td><td>逐面额</td><td>j 从小到大</td></tr>
+<tr><td>每种面额不限次数，顺序有关</td><td>j 从小到大</td><td>逐面额，按最后一步分类</td></tr>
+</tbody></table></div>
+<p>不能用取模后的计数判断可行性。例如两件重量都是 1，目标 1，有 2 种，模 2 得 0，但仍可达。整数范围没保证时，应按题意用取模或大整数。</p>
+<h3 id="K046-s3">3. 跟做：两件同价是不是同一种</h3>
+<p>一件标 A 的 2 元菜、一件标 B 的 2 元菜，目标 2。表只画到 2：初始 [1,0,0]；处理 A 后 [1,0,1]；处理 B 后 [1,0,2]。</p><p>达到 j 的所有子集被“含 B”和“不含 B”分成两类；不能再按点菜先后重复计算。</p>
+<ul>
+<li>可运行版见第 7 节。先输入两行：第一行 2 2，第二行 2 2；输出 2。</li>
+<li>改成第一行 1 4，第二行 2；输出 0。用这组数据检验是否误写正序。</li>
+</ul>
+<aside class="quiz walkthrough" data-kind="count"><h4>背包计数：同一组面额，两种方案定义</h4><p>面额 1、2，目标 3，均无限。先在纸上写出方案，再切换定义。</p><label>切换规则 <select class="walk-mode"><option value="group">不计顺序：按面额分类</option><option value="order">计入顺序：按最后一步分类</option></select></label><pre class="walk-state" aria-label="当前步骤数据"></pre><p class="walk-feedback feedback" role="status"></p><button class="walk-back" type="button">上一步</button> <button class="walk-next" type="button">下一步</button> <button class="walk-reset" type="button">重新开始</button></aside>
+<h3 id="K046-s4">4. 改一条规则：面额 1、2 无限</h3>
+<p>目标 3。不计顺序是 {1+1+1,1+2} 共 2 种；计顺序再加 2+1，共 3 种。纸笔版：按面额逐行比较 [1,1,1,1] → [1,1,2,2]；</p><p>按总额更新则得到 [1,1,2,3]。先说清“最后加 1”和“最后加 2”为什么互斥。若不用网页，在纸上分别填两行表：不计顺序时只处理已引入的面额；</p><p>计顺序时把目标 3 拆为来自 2 的尾步 1 和来自 1 的尾步 2。</p>
+<section class="v5main" id="K046-offline-v5"><h3>独立过关：不用打开洛谷</h3><p>可重复使用 1 元和 3 元筹码，恰好凑 4 元。分别写不计顺序和计顺序的方案数；再问凑 0 元各有几种。</p><details><summary>做完再看结果与错因</summary><p>不计顺序 2；计顺序 3（1111、13、31）；凑 0 元两者均为 1。 若把 13 和 31 同时加进不计顺序的答案，回看外层应按什么分类。</p></details><p><a href="#K046-reason-v5">卡住时回看本节推导</a> · <a rel="next" href="T05.html">过关后继续下一节</a></p></section><h3 id="K046-s5">5. 洛谷上机实践（先完成离线过关）</h3><p>先读原题，自己写出输入、输出和一道边界样例。用 Dev-C++ 按 C++14 编写，跑过样例再提交。</p><ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P1164">P1164《小A点菜》</a><p class="v4-meta">洛谷背包计数题 · 洛谷评级：普及- </p><details><summary>卡住再看：从哪一步入手</summary><p>要求总价正好等于预算，且每道菜只能点一次。和最大价值题不同，数组里存的是方案数。</p></details></li></ol><h3 id="K046-s6">6. 核对与回补</h3><p>先用手算对照一个最小例和一个边界例。若样例过了但评测未通过，回看本课最小例，找出程序出现不同结果的第一步，再提交。</p><p>暂时不能联网，可先完成课末三个不看答案的建模小例，联网后再补交。手算通过不等于通过原题评测。</p><p>这道题可能在原课末解析中再出现。请先独立提交，再看下面的解析。</p><h3 id="K046-s7">7. 经典题解析：<a href="https://www.luogu.com.cn/problem/P1164" rel="noopener noreferrer">洛谷 P1164 小 A 点菜</a></h3>
+<p>读范围：菜品至多 100，目标至多 10000，逐个试选不选要 2^N。把菜按输入顺序编号，状态是处理过的菜中刚好花 j 元的子集数。</p><p>处理一件菜时，要么不点，要么从旧 j−价格接上它。倒序可保证读到旧值。上面的同价例子就是手算验证。</p>
+<p>可靠性：题面承诺最终答案落在 32 位有符号整数范围，未必对每个中间状态承诺；使用 long long 加法后把每格截到 2147483647。</p><p>因为后续只有非负加法，截断与“先精确相加再截断”同效，不会改变范围内的最终答案。时间 O(NM)，空间 O(M)。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;vector&gt;
+using namespace std;
+int main() {
+    int n, m; cin &gt;&gt; n &gt;&gt; m;
+    const long long CAP = 2147483647LL;
+    vector&lt;long long&gt; ways(m + 1, 0);
+    ways[0] = 1; // 什么都不点，恰好花 0 元
+    for (int i = 0; i &lt; n; ++i) {
+        int cost; cin &gt;&gt; cost;
+        for (int j = m; j &gt;= cost; --j) {
+            // 倒序读上一轮，同一道菜不会被选两次
+            ways[j] = min(CAP, ways[j] + ways[j - cost]);
+        }
+    }
+    cout &lt;&lt; ways[m] &lt;&lt; &#x27;\n&#x27;;
+}</code></pre></div>
+<p>自检：2 元菜买不起时不能更新；两道不同的 2 元菜，目标 4 时恰有 1 种；样例为自行构造，不冒充官方样例。</p>
+<section class="v3-practice" id="K046-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：只判断能不能拼出来</b></p><p>盒中只有一块长 2 和一块长 4 的积木。拼成长度 3、6 分别可行吗？</p><details><summary>做过再看：建模提示与核对</summary><p>用可达状态，只将已有长度加上当前积木，每块用一次。3 不行，6 可以。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：把不同硬币组合计数</b></p><p>无限枚 1 元和 2 元硬币，凑 4 元有几组？只看各面额用了几枚，不计投币顺序。</p><details><summary>做过再看：建模提示与核对</summary><p>先枚举面额，金额正序累加；否则 1、2、1 会因顺序重复计算。答案 3。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：带正负号的方案数</b></p><p>给数 1、1、2，每个数都要取一个正号或负号。算式结果为 0 的选法有几种？两枚 1 按位置区分。</p><details><summary>做过再看：建模提示与核对</summary><p>设取正号的数和为 S，则 2S−4＝0，只要数和为 2 的子集，就是单个 2 或两个 1，答案 2。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>先做 · 从熟悉的规则入手</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc251/tasks/abc251_b">《At Most 3 (Judge ver.)》</a> <span class="v3-source">AtCoder ABC 251 B</span><p>最多拿三块砝码得到的重量</p><details><summary>卡住时看一条提示</summary><p>不同砝码各用一次，最多选三块；对达到的重量做去重，避免多种组合重复计答案。</p></details></li><li><a href="https://atcoder.jp/contests/dp/tasks/dp_h">《Grid 1》</a> <span class="v3-source">AtCoder Educational DP Contest H</span><p>带障碍的向下向右路径</p><details><summary>卡住时看一条提示</summary><p>能到当前格的最后一步只能来自上方或左方；墙直接为 0，起点需单独放入一条空路径。</p></details></li></ol><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc118/tasks/abc118_d?lang=en">《Match Matching》</a> <span class="v3-source">AtCoder ABC 118 D</span><p>相同数字可反复选择，但火柴恰好用完</p><details><summary>卡住时看一条提示</summary><p>先用可达状态求指定火柴数能做的最多位数。重建时每位从 9 往下试，检查剩余火柴能否完成剩余长度。</p></details></li><li><a href="https://atcoder.jp/contests/abc204/tasks/abc204_d?lang=en">《Cooking》</a> <span class="v3-source">AtCoder ABC 204 D</span><p>两台烤箱怎么分菜</p><details><summary>卡住时看一条提示</summary><p>一台选多道菜，其中每道只能用一次；找可达到、最接近总时间一半的负载。</p></details></li></ol><details class="v3-more"><summary>本档还有 3 道选做赛题</summary><ol class="v3-reals" start="3"><li><a href="https://atcoder.jp/contests/abc240/tasks/abc240_c?lang=en">《Jumping Takahashi》</a> <span class="v3-source">AtCoder ABC 240 C</span><p>每一跳二选一</p><details><summary>卡住时看一条提示</summary><p>每一步是一组，必须选组内两个距离之一；从旧集合产生新集合，不能跳过整组。</p></details></li><li><a href="https://atcoder.jp/contests/abc286/tasks/abc286_d">《Money in Hand》</a> <span class="v3-source">AtCoder ABC 286 D</span><p>各种硬币数量有限的恰好付款</p><details><summary>卡住时看一条提示</summary><p>每种金额有库存上限；先画纸表枚举使用几枚，再比较二进制拆分后的 01 背包怎样保留库存约束。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P11229">《小木棍》</a> <span class="v3-source">2024 CSP-J 第二轮 第 3 题</span><p>最少位数与字典序分开；可用可行性/最短长度 DP 后构造</p><details><summary>卡住时看一条提示</summary><p>给出前导零反例、无解例与一题变式。</p></details></li></ol></details><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li><a href="https://www.luogu.com.cn/problem/P11230">《接龙》</a> <span class="v3-source">2024 CSP-J 第二轮 第 4 题</span><p>按轮数维护可达；最后人物不能与前一轮相同；窗口加速</p><details><summary>卡住时看一条提示</summary><p>先按轮穷举，再证明每个结尾保留哪些不同人物即可。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P14360">《多边形》</a> <span class="v3-source">2025 CSP-J 第二轮 第 4 题</span><p>按最大边归类，结合背包式子集计数</p><details><summary>卡住时看一条提示</summary><p>先手算最大边重复和等号；不同下标的同长木棒要按题目计。</p></details></li></ol></section><p class="jumps lesson-next"><a href="#course-nav">回到课程目录</a> · <a href="T05.html#T05">下一节：背包模型辨析与迁移</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-50">返回目录</a><a rel="prev" href="K045.html">← 上一节</a><a rel="next" href="T05.html">下一节 →</a></nav></div><script src="../assets/js-da5d0ec2778f.js" defer></script></body></html>

@@ -1,0 +1,83 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>网格DP与方案数 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-1fa8cd79d320.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K041">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 44 / 144 节 · K041</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-44">返回目录</a><a rel="prev" href="K040.html">← 上一节</a><a rel="next" href="T04.html">下一节 →</a></nav><main><article id="K041" aria-labelledby="K041-heading">
+<h2 id="K041-heading">K041 · 网格 DP 与方案数</h2><section class="v2" id="K041-v2" aria-labelledby="K041-v2-head">
+<p class="v2-badge">新版 · 一步一步学</p><h3 id="K041-v2-head">网格DP与方案数</h3><p class="v2-scene">机器人在方格校园里只能向右或向下，要算走到终点的路线数，某些格不能踩。</p>
+<p class="v2-pre">卡在前面的做法，可回看：<a href="K010.html">K010 二维数组与网格模拟</a>、<a href="K036.html">K036 模运算与快速幂</a>、<a href="K037.html">K037 DP入门与记忆化搜索</a>。</p>
+<section id="K041-think"><h4>1. 先用纸笔试</h4><p>2×2 无障碍时，从左上到右下有几条？</p><details><summary>写完再核对</summary><p>两条：右下、下右。</p></details></section>
+<section id="K041-reason"><h4>2. 沿着同一个问题再想一步</h4><p>一个格子只从上方和左方来，如果它是障碍还要相加吗？</p><details><summary>试过再看理由</summary><p>不要；这个格子没有可行路线，为 0。</p></details></section>
+<figure class="v3-diagram"><figcaption>只能向右或下时，路径从两侧汇入</figcaption><ol><li><span>网格（两行三列）</span><strong>S . . / . . E</strong></li><li><span>首行计数</span><strong>1 1 1；最左列也全为 1</strong></li><li><span>第二行中间</span><strong>上 1 + 左 1 = 2</strong></li><li><span>终点</span><strong>上 1 + 左 2 = 3</strong></li></ol><p>若第二行中间是墙，该格填 0，终点仍能从上方到，答案变 1。</p></figure><section id="K041-transfer"><h4>3. 不看解答，再做一个</h4><p>2×3 的格子，中间顶格封住，起点左上，终点右下，还有几条路线？</p><details><summary>做完看结果与回补</summary><p>1 条；先下，然后右、右。</p><p>卡在名词或做法：先对照第 1 步的核对；卡在计算或顺序：重新手推第 2 步，不先看代码。 <a href="#K041-think">回到第 1 步</a> · <a href="#K041-reason">回到第 2 步</a></p></details></section>
+</section><p class="v3-quick"><a href="#K041-models">跳到课末建模与选做题 ↓</a></p><h3 class="v2-next">继续：程序、练习和课末题</h3>
+<p class="jumps" aria-label="本课跳转"><a href="#K041-offline-v5">独立过关</a> · <a href="#K041-s6">核对与回补</a> · <a href="#K041-s7">课末题</a></p>
+<p class="goal">建议 75–90 分钟。能根据移动方向确定填表顺序，区分“不可达”“方案数为零”和“合法最优值”。先修 K010、K036、K037。</p>
+<h3 id="K041-s1">1. 快测：最后一步来自哪里？</h3>
+<p>只准向右、向下，从左上走到右下。到达内部格 (r,c) 的最后一步，只和哪两个格子有关？若允许向上，原来的按行填表还可靠吗？</p>
+<details>
+<summary>核对</summary>
+<p>上方 (r−1,c) 或左侧 (r,c−1)。若允许向上，就可能存在循环依赖，不能仅按行依次填表。</p>
+</details>
+<section class="v5main" id="K041-reason-v5"><h3>先做一道小题，再看公式</h3><p>把“到第 i 级”换成“到第 r 行第 c 列”。前一课的两个下标表示两份前缀；现在它们表示同一张地图上的行与列。 <a href="K037.html#K037-s1">卡住时回看前置知识</a></p><p>给 2×3 图的第一行写 S # .，第二行写 . . E。先填首行的路线数，再填第二行；首行最右格为何不能写 1？</p><details><summary>写完再核对</summary><p>首行为 1、0、0；次行为 1、1、1。首行只能从左边到，墙把后面的格子截断。</p></details></section><h3 id="K041-s2">2. 同一张网格，可问不同的问题</h3>
+<p>计数状态 ways[r][c] 是到达该格的路线数，来自上方和左侧的路线按最后一步分组，互不相交，所以相加。可走起点赋 1，阻塞格为 0。按从上到下、每行从左到右的顺序填，保证前驱已知。</p>
+<p>若问最少代价，状态改为到该格的最小花费，不能直接沿用“0 表示不可达”作为代价，因为真的可能要花 0。需单独标记或使用足够大的 INF。若模数下的计数结果是 0，也无法反推出真实路线不存在。</p>
+<h3 id="K041-s3">3. 先猜再跑：被挡的一格</h3>
+<p>输入 n、m（1–1000），n 行 . 或 #（障碍），可从左上向右或向下，求路径数模 1000000007。起点终点可以被堵。2×3 网格第一行 .#.，第二行 ...，只有下、右、右一条路。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+using namespace std;
+int main() {
+    int n,m;
+    cin &gt;&gt; n &gt;&gt; m;
+    const int MOD=1000000007;
+    vector&lt;vector&lt;int&gt;&gt; ways(n+1,vector&lt;int&gt;(m+1,0));
+    for (int r=1;r&lt;=n;++r) {
+        string row;
+        cin &gt;&gt; row;
+        for (int c=1;c&lt;=m;++c) {
+            if (row[c-1]==&#x27;#&#x27;) continue;  // 先拦障碍，堵住的起点也不得赋 1。
+            if (r==1 &amp;&amp; c==1) ways[r][c]=1;
+            else ways[r][c]=(ways[r-1][c]+ways[r][c-1])%MOD;
+        }
+    }
+    cout &lt;&lt; ways[n][m] &lt;&lt; &#x27;\n&#x27;;
+    return 0;
+}</code></pre></div>
+<p>1×1 的 . 得 1，# 得 0。第 0 行/列只当边界，始终为 0。时间和空间 O(nm)。</p>
+<h3 id="K041-s4">4. 补一处，再改一处</h3>
+<p>在 2×2 上，若每格代价都是 0、四格都可走，有几种最便宜路径？被堵时为什么不能用“代价等于 0”来识别？</p>
+<details>
+<summary>核对</summary>
+<p>共两种：右下、下右。它们代价都为 0。只有在两个前驱能走且总代价打平时，才应累加最优路径数；较贵的前驱不能贡献。</p>
+</details>
+<aside class="quiz"><form data-correct="2" data-good="正确，只统计达到最优费用 3 的前驱。" data-bad="先比较费用，再比较是否要相加。"><fieldset><legend>点一下自测：两个前驱的最小费用分别是 3 和 5，路线数为 2 和 4。当前格费用为 0。当前最优路线数？</legend><label><input required type="radio" name="answer" value="0"> 6</label><label><input required type="radio" name="answer" value="1"> 4</label><label><input required type="radio" name="answer" value="2"> 2</label></fieldset><button type="submit">检查我的判断</button><p class="feedback" id="K041-feedback" role="status"></p></form></aside>
+<section class="v5main" id="K041-offline-v5"><h3>独立过关：不用打开洛谷</h3><p>仓库网格第一行 S..，第二行 .#.，第三行 ..E。只能向右或向下。先数原图路线，再把第二行最左格也封住，重填受影响的格子。</p><details><summary>做完再看结果与错因</summary><p>原图为 2 条，新增墙后为 1 条。起点可走才填 1，不能无条件把整条首列写成 1。 若得到 3 条或更多，用笔沿相加的来源倒追，看哪条穿过墙。</p></details><p><a href="#K041-reason-v5">卡住时回看本节推导</a> · <a rel="next" href="T04.html">过关后继续下一节</a></p></section><h3 id="K041-s5">5. 洛谷上机实践（先完成离线过关）</h3><p>先读原题，自己写出输入、输出和一道边界样例。用 Dev-C++ 按 C++14 编写，跑过样例再提交。</p><ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P1002">P1002《过河卒》</a><p class="v4-meta">NOIP 2002 普及组 · 洛谷评级：普及- <a href="https://www.noi.cn/zxzy/lnzl/">赛事档案</a></p><details><summary>卡住再看：从哪一步入手</summary><p>先标出不能进入的格子，再从可到达的上一格累加方案。检查起点与马的位置。</p></details></li></ol><h3 id="K041-s6">6. 核对与回补</h3><p>先用手算对照一个最小例和一个边界例。若样例过了但评测未通过，回看本课最小例，找出程序出现不同结果的第一步，再提交。</p><p>暂时不能联网，可先完成课末三个不看答案的建模小例，联网后再补交。手算通过不等于通过原题评测。</p><p>这道题可能在原课末解析中再出现。请先独立提交，再看下面的解析。</p><h3 id="K041-s7">7. 真题解析：NOIP 2002 普及组《过河卒》</h3>
+<p><a href="https://www.luogu.com.cn/problem/P1002" rel="noopener noreferrer">洛谷 P1002 · 过河卒</a>。给终点 (n,m) 和固定的马坐标 (a,b)，n,m≤20。从 (0,0) 仅向坐标递增两方向走。不能踏到马所在点或马一步可跳到的点，输出路线总数，不取模。马不移动。</p>
+<details>
+<summary>推导、正确性与程序</summary>
+<p>先把九个可能控制点标到边界内，再填二维路径数表。和 K025 的马不同，这里马只是定义哪些位置不能走，卒的移动仍只有两种。状态从左、上转移，按最后一步分组计数。</p><p>无任何障碍的 20×20 点差矩形至多 C(40,20) 条，约 1.38×10^11，long long 足够。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;iostream&gt;
+using namespace std;
+int main() {
+    int n,m,a,b;
+    cin &gt;&gt; n &gt;&gt; m &gt;&gt; a &gt;&gt; b;
+    bool bad[21][21]={};
+    long long f[21][21]={};
+    int dr[9]={0,1,1,-1,-1,2,2,-2,-2};
+    int dc[9]={0,2,-2,2,-2,1,-1,1,-1};
+    for (int i=0;i&lt;9;++i) {
+        int x=a+dr[i],y=b+dc[i];
+        if (x&gt;=0 &amp;&amp; x&lt;=n &amp;&amp; y&gt;=0 &amp;&amp; y&lt;=m) bad[x][y]=true;
+    }
+    for (int r=0;r&lt;=n;++r) for (int c=0;c&lt;=m;++c) {
+        if (bad[r][c]) continue;  // 含马本身；控制格保持方案数为 0。
+        if (r==0 &amp;&amp; c==0) f[r][c]=1;
+        else {
+            if (r&gt;0) f[r][c]+=f[r-1][c];
+            if (c&gt;0) f[r][c]+=f[r][c-1];
+        }
+    }
+    cout &lt;&lt; f[n][m] &lt;&lt; &#x27;\n&#x27;;
+    return 0;
+}</code></pre></div>
+<p>输入 <code>2 2 2 2</code>→0（终点恰为马）；<code>2 2 20 20</code>→6（马的控制范围不在小矩形内）。时间、空间均与棋盘格数成正比。</p>
+</details>
+<section class="v3-practice" id="K041-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：障碍格路径计数</b></p><p>教室到图书角要在 3×3 格上从左上走到右下，只能向右或向下，正中一格被桌子挡住。有几条路？</p><details><summary>做过再看：建模提示与核对</summary><p>每格只从上方、左方接收走法，挡住处填 0，起点填 1。答案 2。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：格上最大收益</b></p><p>采集表为首行 1、2，次行 4、3。从左上走到右下，只能向右或向下，每经过一格都可领表上分数。最高多少？</p><details><summary>做过再看：建模提示与核对</summary><p>每格取两个来路中分数较高的，再加本格分数。答案 8，走下再右。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：最优路径也要计数</b></p><p>2×3 格的每格分数都为 1。仍从左上走到右下、只向右或向下。问最高分和达到最高分的路数。</p><details><summary>做过再看：建模提示与核对</summary><p>每格记最高分和对应路数。只有前驱同分才相加路数。答案最高 4 分、3 条。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>先做 · 从熟悉的规则入手</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/dp/tasks/dp_h">《Grid 1》</a> <span class="v3-source">AtCoder Educational DP Contest H</span><p>带障碍的向下向右路径</p><details><summary>卡住时看一条提示</summary><p>能到当前格的最后一步只能来自上方或左方；墙直接为 0，起点需单独放入一条空路径。</p></details></li></ol><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc129/tasks/abc129_e">《Sum Equals Xor》</a> <span class="v3-source">AtCoder ABC 129 E</span><p>按位计数且不进位</p><details><summary>卡住时看一条提示</summary><p>每位决定两个数的 0/1；不能同时为 1，同时跟踪二进制和的前缀是否达到上界。</p></details></li></ol><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li><a href="https://www.luogu.com.cn/problem/P11230">《接龙》</a> <span class="v3-source">2024 CSP-J 第二轮 第 4 题</span><p>按轮数维护可达；最后人物不能与前一轮相同；窗口加速</p><details><summary>卡住时看一条提示</summary><p>先按轮穷举，再证明每个结尾保留哪些不同人物即可。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P8816">《上升点列》</a> <span class="v3-source">2022 CSP-J 第二轮 第 4 题</span><p>排序后做点之间的 DP；额外插点是资源维度</p><details><summary>卡住时看一条提示</summary><p>先做小实例，解释两点间最少补几个点、如何花预算。</p></details></li></ol><details class="v3-more"><summary>本档还有 2 道选做赛题</summary><ol class="v3-reals" start="3"><li><a href="https://www.luogu.com.cn/problem/P8865">《种花》</a> <span class="v3-source">2022 NOIP 第 1 题</span><p>网格枚举向后缀计数、按形状和约束统计贡献</p><details><summary>卡住时看一条提示</summary><p>先画低维小网格，确定形状交点与上、下、右贡献。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P9870">《双序列拓展》</a> <span class="v3-source">2023 NOIP 第 3 题</span><p>序列二维可达、局部条件与动态修改后的优化</p><details><summary>卡住时看一条提示</summary><p>能写小矩阵和单次判定即可先做部分分训练。</p></details></li></ol></details></section><p class="jumps lesson-next"><a href="K040.html#K040">上一节：LCS与排列位置映射</a> · <a href="#course-nav">回到课程目录</a> · <a href="T04.html#T04">下一节：DP状态定义专项</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-44">返回目录</a><a rel="prev" href="K040.html">← 上一节</a><a rel="next" href="T04.html">下一节 →</a></nav></div><script src="../assets/js-e759e8764b72.js" defer></script></body></html>

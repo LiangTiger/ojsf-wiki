@@ -1,0 +1,99 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FHQ-Treap与分裂合并 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K087">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 99 / 144 节 · K087</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-99">返回目录</a><a rel="prev" href="K086.html">← 上一节</a><a rel="next" href="K088.html">下一节 →</a></nav><main><article id="K087" aria-labelledby="K087-heading">
+<h2 id="K087-heading">99 · K087 FHQ-Treap 与分裂合并</h2><section class="v2" id="K087-v2" aria-labelledby="K087-v2-head">
+<p class="v2-badge">新版 · 一步一步学</p><h3 id="K087-v2-head">FHQ-Treap与分裂合并</h3><p class="v2-scene">书架按编号排好，要把编号小于 5 和不小于 5 的书暂时分开，改完再拼回去。</p>
+<p class="v2-pre">卡在前面的做法，可回看：<a href="K086.html">K086 二叉搜索树与平衡思想</a>。</p>
+<section id="K087-think"><h4>1. 先用纸笔试</h4><p>编号 2、5、5、8，以「小于 5」分，左右各是什么？</p><details><summary>写完再核对</summary><p>左边只有 2；右边是 5、5、8。</p></details></section>
+<section id="K087-reason"><h4>2. 沿着同一个问题再想一步</h4><p>要只删一个 5，能把所有 5 都扔掉吗？</p><details><summary>试过再看理由</summary><p>不能；隔离等于 5 的部分，再把计数减一或只删一个节点。</p></details></section>
+<section id="K087-transfer"><h4>3. 不看解答，再做一个</h4><p>序列 1、4、4、7，删一个 4 后拼回，结果是什么？</p><details><summary>做完看结果与回补</summary><p>1、4、7。</p><p>卡在名词或做法：先对照第 1 步的核对；卡在计算或顺序：重新手推第 2 步，不先看代码。 <a href="#K087-think">回到第 1 步</a> · <a href="#K087-reason">回到第 2 步</a></p></details></section>
+</section><p class="v3-quick"><a href="#K087-models">跳到课末建模与选做题 ↓</a></p><h3 class="v2-next">继续：程序、练习和课末题</h3>
+<p class="jumps" aria-label="本课跳转"><a href="#K087-offline-v5">独立过关</a> · <a href="#K087-s6">核对与回补</a> · <a href="#K087-s7">课末题</a></p>
+<p class="goal">105 分钟。先验证分裂的两半，再验证合并的前提。随机优先级只决定形状，不能替代 BST 的键序，也不能许诺单次最坏 O(log n)。</p>
+<h3 id="K087-s1">1. 先修自查</h3>
+<p>同一棵 Treap 同时维护两条约束：键按 BST 排，优先级按堆排。它的中序按键而非按优先级。回第 98 节区分 cnt（本键份数）与 size（整子树元素数）。</p>
+<section class="v5main" id="K087-reason-v5"><h3>先做一道小题，再看公式</h3><p>搜索树的左右约束没有变。分裂只递归处理跨着分界的一侧；已经完全在一侧的子树不用拆散。 <a href="K086.html#K086-s2">卡住时回看前置知识</a></p><p>有序键 1、2、2、4、7，按“严格小于 2”切，两半是什么？若改取“小于等于 2”呢？</p><details><summary>写完再核对</summary><p>严格切是 [1] 与 [2,2,4,7]；非严格切是 [1,2,2] 与 [4,7]。</p></details></section><h3 id="K087-s2">2. 切分后再拼回</h3>
+<p>split(u,x,false) 得到所有键 &lt;x、所有键 ≥x；true 则切成 ≤x、&gt;x。若根属于左半，只需继续把右子树切开，把其左半接回根右侧；反之切左子树。</p><p>merge(A,B) 的前提是 A 的全部键都小于 B 的全部键，选优先级较大的根，再递归拼邻近的子树，最后 pull 重算大小。</p>
+<p>用两次分裂隔离键 x，得到 &lt;x、=x、&gt;x。相同值压在一个节点 cnt 里。插入使 cnt 加 1 或建新节点；删除 cnt 减 1，为 0 才丢节点。</p><p>查询可以只读，不一定要拆树。用 &lt;/≤ 两种判断避免 x−1 在最小整数处溢出。</p>
+<h3 id="K087-s3">3. 跟做：只删重复值的一份</h3>
+<p>当前多重集 [1,3,3,7]，按 x=3 分三段：[1]、[3,3]、[7]。删一次 3，让中段 cnt 从 2 变 1，再合并为 [1,3,7]。</p><p>网页演示同一组段；纸上把两侧暂时圈开，再问「中间段变空时合并哪两段」。</p>
+<aside class="quiz walkthrough" data-kind="treap"><h4>FHQ：隔离一个键，但只删一份</h4><p>先猜哪些键进中段，再看 cnt 改动以及合并结果。</p><pre class="walk-state" aria-label="当前步骤数据"></pre><p class="walk-feedback feedback" role="status"></p><button class="walk-back" type="button">上一步</button> <button class="walk-next" type="button">下一步</button> <button class="walk-reset" type="button">重新开始</button></aside>
+<h3 id="K087-s4">4. 改一条规则：查询不该悄悄改变集合</h3>
+<p>闭区间 [l,r] 的元素数是 count(≤r)−count(&lt;l)，读两条路径即可。若选择用 split 查，也必须 merge 回原有所有区段并更新根；</p><p>否则连续两次同样的查询就可能得出不同结果。merge 两棵键值交错的树没有定义，不能拿它当任意集合并集。</p>
+<section class="v5main" id="K087-offline-v5"><h3>独立过关：不用打开洛谷</h3><p>要在有序集合 1、3、3、5、8 里只删除一份 3。先按小于 3 和 ≤3 两次划界，写 3 段，再写删后合并结果。</p><details><summary>做完再看结果与错因</summary><p>三段 [1]、[3,3]、[5,8]；删后为 [1,3,5,8]。 若先后两个分界都用严格小于 3，中段会是空的；若两段键域交错不能直接 merge。</p></details><p><a href="#K087-reason-v5">卡住时回看本节推导</a> · <a rel="next" href="K088.html">过关后继续下一节</a></p></section><h3 id="K087-s5">5. 洛谷上机实践（先完成离线过关）</h3><p>先读原题，自己写出输入、输出和一道边界样例。用 Dev-C++ 按 C++14 编写，跑过样例再提交。</p><ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P2234">P2234《营业额统计》</a><p class="v4-meta">HNOI 2002 </p><details><summary>卡住再看：从哪一步入手</summary><p>把已有值按输入的当前值分裂，分别检查左边最大与右边最小。复测两天数值相同的情况。</p></details></li></ol><h3 id="K087-s6">6. 核对与回补</h3><p>先用手算对照一个最小例和一个边界例。若样例过了但评测未通过，回看本课最小例，找出程序出现不同结果的第一步，再提交。</p><p>暂时不能联网，可先完成课末三个不看答案的建模小例，联网后再补交。手算通过不等于通过原题评测。</p><p>这道题可能在原课末解析中再出现。请先独立提交，再看下面的解析。</p><h3 id="K087-s7">7. 真题解析：<a href="https://www.luogu.com.cn/problem/P2234" rel="noopener noreferrer">HNOI 2002 营业额统计 · 洛谷 P2234</a></h3>
+<p>n≤32767，数值可负。先在此前数值中找与 x 差最小的候选，再插入当天值；否则每次都会找到自己，结果大多误为 0。最近值只可能是严格前驱或第一个 ≥x 的数；</p><p>有相等就贡献 0。第 1 天贡献是原值本身，不取绝对值。例 [5,1,2,5,4,6] 得 5+4+1+0+1+1=12。此题也可用标准库 set；</p><p>这里用于实战练 split/merge 的维护。期望 O(n log(n+1)) 时间、O(n) 空间。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;utility&gt;
+#include &lt;vector&gt;
+#include &lt;random&gt;
+using namespace std;
+class FHQ {
+    struct Node {long long key;unsigned long long pri;int l,r,cnt,sz;};
+    vector&lt;Node&gt; t{{0,0,0,0,0,0}};
+    mt19937_64 gen{20261204ULL};
+    int rt=0;
+    void pull(int u) {t[u].sz=t[t[u].l].sz+t[t[u].r].sz+t[u].cnt;}
+    pair&lt;int,int&gt; split(int u,long long x,bool eq) {
+        if (!u) return {0,0};
+        if (t[u].key&lt;x || (eq &amp;&amp; t[u].key==x)) {
+            auto p=split(t[u].r,x,eq);
+            t[u].r=p.first;pull(u);return {u,p.second};
+        }
+        auto p=split(t[u].l,x,eq);
+        t[u].l=p.second;pull(u);return {p.first,u}; // 只更改跨过分界的一侧
+    }
+    int merge(int u,int v) {
+        if (!u || !v) return u?u:v;
+        if (t[u].pri&gt;=t[v].pri) {
+            t[u].r=merge(t[u].r,v);pull(u);return u;
+        }
+        t[v].l=merge(u,t[v].l);pull(v);return v;
+    }
+public:
+    void alter(long long x,int add) {
+        auto left=split(rt,x,false);
+        auto mid=split(left.second,x,true); // &lt;x、=x、&gt;x 三段
+        if (mid.first) {
+            t[mid.first].cnt+=add;pull(mid.first);
+            if (!t[mid.first].cnt) mid.first=0; // 每个不同键只建一个节点
+        } else if (add&gt;0) {
+            t.push_back({x,gen(),0,0,1,1});mid.first=static_cast&lt;int&gt;(t.size())-1;
+        }
+        rt=merge(merge(left.first,mid.first),mid.second); // 恢复所有未修改的块
+    }
+    int size() const {return t[rt].sz;}
+    int count(long long x,bool eq) const {
+        int u=rt,ans=0;
+        while (u) {
+            if (t[u].key&lt;x || (eq &amp;&amp; t[u].key==x)) {
+                ans+=t[t[u].l].sz+t[u].cnt;u=t[u].r;
+            } else u=t[u].l;
+        }
+        return ans;
+    }
+    long long kth(int k) const {
+        int u=rt;
+        while (u) {
+            int s=t[t[u].l].sz;
+            if (k&lt;=s) u=t[u].l;
+            else if (k&lt;=s+t[u].cnt) return t[u].key;
+            else {k-=s+t[u].cnt;u=t[u].r;}
+        }
+        return 0; // 调用前校验名次
+    }
+};
+int main() {
+    ios::sync_with_stdio(false);cin.tie(nullptr);
+    int n;cin&gt;&gt;n;FHQ t;
+    long long x;cin&gt;&gt;x;long long total=x;t.alter(x,1);
+    for (int i=1;i&lt;n;++i) {
+        cin&gt;&gt;x;
+        int k=t.count(x,false);
+        long long best=1LL&lt;&lt;60;
+        if (k&gt;0) best=min(best,x-t.kth(k));
+        if (k&lt;t.size()) best=min(best,t.kth(k+1)-x);
+        total+=best;t.alter(x,1); // 先比较以前的日期，再加入今天
+    }
+    cout&lt;&lt;total&lt;&lt;&#x27;\n&#x27;;
+}</code></pre></div>
+<section class="v3-practice" id="K087-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：按门槛把有序集合拆两半</b></p><p>集合含 1、4、4、7。把小于等于 4 的键放到 A，其余放 B，各有哪些？</p><details><summary>做过再看：建模提示与核对</summary><p>分裂时把等号固定归一边；A 为 1、4、4，B 为 7。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：用两次分裂取出闭区间</b></p><p>集合 {1,2,3,4,6} 要删除 [2,4] 内的键，怎么切再合？</p><details><summary>做过再看：建模提示与核对</summary><p>依次以 &lt;2、≤4 为界分出三块，丢中间、合两头；余 {1,6}。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：合并后按大小取指定名次</b></p><p>左右两棵树键分别为 {1,2,2} 与 {5,9}。合并后第 4 小是多少？为什么不能把 {1,8} 和 {3} 照此直接合并？</p><details><summary>做过再看：建模提示与核对</summary><p>合并要求左侧所有键都不大于右侧；依子树大小数到第 4 小为 5；后一组键值交错不满足前提。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc356/tasks/abc356_f?lang=en">《Distance Component Size Query》</a> <span class="v3-source">AtCoder ABC 356 F</span><p>动态点集形成的距离连通段</p><details><summary>卡住时看一条提示</summary><p>坐标排序后，超过 K 的相邻间距就是段边界；插入删除只改附近边界。若用增广有序树，可用两端秩之差求一段点数。</p></details></li></ol></section><p class="jumps lesson-next"><a href="K086.html#K086">上一节：二叉搜索树与平衡思想</a> · <a href="#course-nav">回到课程目录</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-99">返回目录</a><a rel="prev" href="K086.html">← 上一节</a><a rel="next" href="K088.html">下一节 →</a></nav></div><script src="../assets/js-c1e3f9435fed.js" defer></script></body></html>

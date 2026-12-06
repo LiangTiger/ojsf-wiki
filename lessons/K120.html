@@ -1,0 +1,76 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>扫描线与坐标事件 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K120">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 137 / 144 节 · K120</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-137">返回目录</a><a rel="prev" href="K119.html">← 上一节</a><a rel="next" href="T18.html">下一节 →</a></nav><main><article id="K120" aria-labelledby="K120-heading">
+<h2 id="K120-heading">第 137 节｜K120 扫描线与坐标事件</h2><section class="v2" id="K120-v2" aria-labelledby="K120-v2-head">
+<p class="v2-badge">新版 · 一步一步学</p><h3 id="K120-v2-head">扫描线与坐标事件</h3><p class="v2-scene">操场贴了很多矩形彩纸，有些会叠在一起。你想求地面被盖住多少，不重复算叠住的地方。</p>
+<p class="v2-pre">卡在前面的做法，可回看：<a href="K119.html">K119 向量与几何基础</a>、<a href="K049.html">K049 离散化与有序集合</a>、<a href="K078.html">K078 区间修改与懒标记</a>。</p>
+<section id="K120-think"><h4>1. 先用纸笔试</h4><p>两张纸压在一起，面积能直接相加吗？</p><details><summary>写完再核对</summary><p>不能；重叠区只算一次。</p></details></section>
+<section id="K120-reason"><h4>2. 沿着同一个问题再想一步</h4><p>从左往右扫，在两条事件线之间，为什么只需知道此时盖住了多长的竖线？</p><details class="v2-hint"><summary>卡住时先看一条提示</summary><p>画两条相邻的竖线，把没有边界变化的竖条圈出来，先数这条竖线被盖住多长。</p></details><details><summary>试过再看理由</summary><p>这一段内没有新纸边进入或离开，覆盖的竖向长度不变；长乘宽就是这条带的面积。</p></details></section>
+<figure class="v3-diagram"><figcaption>宽度乘当前被盖的高度，逐条把面积加起来</figcaption><ol><li><span>两块纸</span><strong>x∈[0,2] 的高度区间 [0,2]；x∈[1,3] 的高度区间 [1,3]</strong></li><li><span>0→1</span><strong>合并高度 2，面积 2</strong></li><li><span>1→2</span><strong>同时活跃，合并高度 3 而不是 4，面积 3</strong></li><li><span>2→3</span><strong>合并高度 2，面积 2；合计 7</strong></li></ol><p>两张纸在重叠部分只能计一次。横坐标分段后，宽要用原坐标差，不能用格号差。</p></figure><section id="K120-transfer"><h4>3. 不看解答，再做一个</h4><p>纸片分别盖 x 范围 [0,2]、[1,3]，纵向高度都为 1，面积多少？</p><details><summary>做完看结果与回补</summary><p>3；三个宽 1 的条带各盖高 1，不把中间算两遍。</p><p>卡在名词或做法：先对照第 1 步的核对；卡在计算或顺序：重新手推第 2 步，不先看代码。 <a href="#K120-think">回到第 1 步</a> · <a href="#K120-reason">回到第 2 步</a></p></details></section>
+</section><p class="v3-quick"><a href="#K120-models">跳到课末建模与选做题 ↓</a></p><h3 class="v2-next">继续：程序、练习和课末题</h3>
+<p class="jumps" aria-label="本课跳转"><a href="#K120-offline-v5">独立过关</a> · <a href="#K120-s6">核对与回补</a> · <a href="#K120-s7">课末题</a></p>
+<p class="goal">目标：把长度/面积分拆成“相邻事件坐标的差”，并设计维护覆盖长度的线段树。建议 90 分钟。</p>
+<h3 id="K120-s1">1. 起点检查（8 分钟）</h3>
+<p>半开区间 [1,3) 与 [3,5) 相接但不重叠。它们并集长度是 4，不是 5；坐标端点不是单位小格数量。</p>
+<section class="v5main" id="K120-reason-v5"><h3>先做一道小题，再看公式</h3><p>横着扫地面，遇到矩形左边才加入，右边才退出。两道边界之间覆盖高度不变，面积就是宽乘去重后的高度。 <a href="K078.html#K078-s2">卡住时回看前置知识</a></p><p>两个展板横坐标都为 [0,2)，高度区间 [0,3)、[2,5)。覆盖高度是 6 还是 5，面积呢？</p><details><summary>写完再核对</summary><p>覆盖高度 5，面积 10。重合的 [2,3) 只数一次。</p></details></section><h3 id="K120-s2">2. 面积为什么能乘（20 分钟）</h3>
+<p>每个矩形在 x1 加入 y 区间 [y1,y2)，在 x2 移除；两道相邻 x 事件之间，有效 y 集合不变，贡献是横向宽度×当前 y 覆盖长度。</p><p>到 x 时先结算左侧旧宽段，再处理该 x 的所有事件；同一坐标没有正宽度，不记录中间的暂时覆盖峰值。面积只来自有正宽度的条带；</p><p>如果同 x 先加后减，零宽时刻也不能算成覆盖长度。</p>
+<p>把 y 去重排序。树的叶子是 [Y[i],Y[i+1])，不是“编号 i”本身。</p><p>每个节点存 cover（完整覆盖此段且停在本节点的活跃区间份数）与 len（这段实际覆盖长度）。若 cover&gt;0，len 取整个真实段长；</p><p>否则内点取左右之和，叶子取 0。子树仍要正常维护，因为之后父节点的 cover 可能减到 0。</p><p>区间用 [lower(y1),lower(y2))，不把最后一个端点变成多余叶子。</p>
+<h3 id="K120-s3">3. 手推（12 分钟）</h3>
+<p>矩形 A=[0,2)×[0,2)，B=[1,3)×[1,3)。x=0 后覆盖长度 2，x=1 后长度 3，x=2 后长度 2，x=3 后 0；</p><p>三道有宽条带面积 2+3+2=7。把 y 改成 0、10、100 三个事件坐标时，两片叶子长度是 10、90，不是各 1。</p>
+<aside class="quiz walkthrough new-walk" data-kind="sweep"><h4>交互手推 · 先预测，再点下一步</h4><pre class="walk-state" aria-label="当前步骤数据"></pre><p class="walk-feedback" role="status"></p><button type="button" class="walk-back" disabled>上一步</button> <button type="button" class="walk-next">下一步</button> <button type="button" class="walk-reset" disabled>重新开始</button><noscript>脚本未运行，仍可按本节第 3 部分在纸上演算。</noscript></aside>
+<h3 id="K120-s4">4. 改一点再做（8 分钟）</h3>
+<p>只统计一维区间时，不必上树。把每个 l 加一、r 减一，排序后仅维护当前覆盖次数。在 [last,x) 上判断是否被覆盖，或是否恰好覆盖一次。遇到 l=r 忽略，保证不产生任何长度。</p>
+<section class="v5main" id="K120-offline-v5"><h3>独立过关：不用打开洛谷</h3><p>两个矩形 [0,2)×[0,2)、[1,3)×[1,3)。按横向切成三片，分别求各片面积与总覆盖面积。</p><details><summary>做完再看结果与错因</summary><p>三片分别 2、3、2，总面积 7。 若得 8，把中间片的相交部分描一遍，查询的是覆盖长度，不是所有区间长度之和。</p></details><p><a href="#K120-reason-v5">卡住时回看本节推导</a> · <a rel="next" href="T18.html">过关后继续下一节</a></p></section><h3 id="K120-s5">5. 洛谷上机实践（先完成离线过关）</h3><p>先读原题，自己写出输入、输出和一道边界样例。用 Dev-C++ 按 C++14 编写，跑过样例再提交。</p><ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P5490">P5490《【模板】扫描线》</a><p class="v4-meta">洛谷模板题 </p><details><summary>卡住再看：从哪一步入手</summary><p>用事件更新被覆盖的 y 长度，乘的是原坐标差。相同 x 的事件放在一起处理。</p></details></li></ol><h3 id="K120-s6">6. 核对与回补</h3><p>先用手算对照一个最小例和一个边界例。若样例过了但评测未通过，回看本课最小例，找出程序出现不同结果的第一步，再提交。</p><p>暂时不能联网，可先完成课末三个不看答案的建模小例，联网后再补交。手算通过不等于通过原题评测。</p><p>这道题可能在原课末解析中再出现。请先独立提交，再看下面的解析。</p><h3 id="K120-s7">7. 真题解析｜P5490 扫描线</h3>
+<p><a href="https://www.luogu.com.cn/problem/P5490" rel="noopener noreferrer">题面</a>。n≤10^5，0≤x1&lt;x2≤10^9、0≤y1&lt;y2≤10^9。读矩形后输出并集总面积。y 端点压缩维护覆盖长度，扫描 x 分组。</p><p>上界面积≤10^18，长度乘宽与累加都用 long long。时间 O(n log n)，空间 O(n)。第 3 节两个矩形输出 7。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;vector&gt;
+using namespace std;
+struct Event{long long x,y1,y2;int delta;};
+class Seg{
+    const vector&lt;long long&gt;&amp; y;
+    vector&lt;long long&gt; len;
+    vector&lt;int&gt; cover;
+    void change(int p,int l,int r,int L,int R,int delta){
+        if(L&lt;=l &amp;&amp; r&lt;=R) cover[p]+=delta;
+        else{
+            int m=(l+r)/2;
+            if(L&lt;m) change(p*2,l,m,L,R,delta);
+            if(R&gt;m) change(p*2+1,m,r,L,R,delta);
+        }
+        if(cover[p]&gt;0) len[p]=y[r]-y[l]; // 坐标差，不是下标差。
+        else len[p]=(r-l==1)?0:len[p*2]+len[p*2+1];
+    }
+public:
+    explicit Seg(const vector&lt;long long&gt;&amp; lines):y(lines),len(4*lines.size()),cover(4*lines.size()){}
+    void update(long long a,long long b,int d){
+        int l=static_cast&lt;int&gt;(lower_bound(y.begin(),y.end(),a)-y.begin());
+        int r=static_cast&lt;int&gt;(lower_bound(y.begin(),y.end(),b)-y.begin());
+        change(1,0,static_cast&lt;int&gt;(y.size())-1,l,r,d);
+    }
+    long long length() const{return len[1];}
+};
+int main(){
+    ios::sync_with_stdio(false);cin.tie(nullptr);
+    int n;
+    if(!(cin&gt;&gt;n)) return 0;
+    vector&lt;long long&gt; y;
+    vector&lt;Event&gt; e;
+    for(int i=0;i&lt;n;++i){
+        long long a,b,c,d;cin&gt;&gt;a&gt;&gt;b&gt;&gt;c&gt;&gt;d;
+        e.push_back({a,b,d,1});e.push_back({c,b,d,-1});
+        y.push_back(b);y.push_back(d);
+    }
+    sort(y.begin(),y.end());y.erase(unique(y.begin(),y.end()),y.end());
+    sort(e.begin(),e.end(),[](const Event&amp; a,const Event&amp; b){return a.x&lt;b.x;});
+    Seg tree(y);
+    long long prev=e.front().x,ans=0;
+    for(size_t i=0;i&lt;e.size();){
+        long long x=e[i].x;
+        ans+=(x-prev)*tree.length(); // 先结算左侧旧覆盖。
+        do{tree.update(e[i].y1,e[i].y2,e[i].delta);++i;}
+        while(i&lt;e.size() &amp;&amp; e[i].x==x);
+        prev=x;
+    }
+    cout&lt;&lt;ans&lt;&lt;&#x27;\n&#x27;;
+}</code></pre></div>
+<section class="v3-practice" id="K120-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：同时在馆内的最大人数</b></p><p>参观登记时间段 [1,4)、[2,5)、[4,6)，最多几人同时在馆？</p><details><summary>做过再看：建模提示与核对</summary><p>到达 +1，离开 −1；同一刻先处理离开（或整批合并），最多 2 人。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：重叠的区间只量一次</b></p><p>展板遮住横轴 [1,4] 和 [3,6]，总遮长度多少？</p><details><summary>做过再看：建模提示与核对</summary><p>事件排序后只累加覆盖次数大于 0 的相邻区间；合并到 [1,6]，长 5。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：把重叠矩形变成一条条竖带</b></p><p>两块展板分别覆盖 [0,2]×[0,2] 和 [1,3]×[1,3]。它们合起来覆盖面积？</p><details><summary>做过再看：建模提示与核对</summary><p>按 x=0/1/2/3 分竖带，每带只量 y 的并长 2/3/2，面积 7。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>先做 · 从熟悉的规则入手</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc221/tasks/abc221_d?lang=en">《Online games》</a> <span class="v3-source">AtCoder ABC 221 D</span><p>每种并发人数持续几天</p><details><summary>卡住时看一条提示</summary><p>开始日 +1，到期退出日 −1；下一个事件日减当前日，就是当前人数持续的天数。</p></details></li></ol><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc183/tasks/abc183_d">《Water Heater》</a> <span class="v3-source">AtCoder ABC 183 D</span><p>随时间的总热水需求</p><details><summary>卡住时看一条提示</summary><p>每人用水区间记起止变化量；同一时刻先汇总变化，再与容量上限比较。</p></details></li><li><a href="https://atcoder.jp/contests/abc256/tasks/abc256_d?lang=en">《Union of Interval》</a> <span class="v3-source">AtCoder ABC 256 D</span><p>并拢所有被盖住的区间</p><details><summary>卡住时看一条提示</summary><p>端点是事件；同坐标有起点和终点先合并净变化量，再判断覆盖是否真的降到零。</p></details></li></ol></section><p class="jumps lesson-next"><a href="K119.html#K119">上一节：向量与几何基础</a> · <a href="#course-nav">回到课程目录</a> · <a href="T18.html#T18">下一节：数学与提高专题验收</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-137">返回目录</a><a rel="prev" href="K119.html">← 上一节</a><a rel="next" href="T18.html">下一节 →</a></nav></div><script src="../assets/js-49bbc1534465.js" defer></script></body></html>

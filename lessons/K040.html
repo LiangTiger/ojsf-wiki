@@ -1,0 +1,79 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LCS与排列位置映射 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-1fa8cd79d320.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K040">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 43 / 144 节 · K040</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-43">返回目录</a><a rel="prev" href="K039.html">← 上一节</a><a rel="next" href="K041.html">下一节 →</a></nav><main><article id="K040" aria-labelledby="K040-heading">
+<h2 id="K040-heading">K040 · LCS 与排列位置映射</h2><section class="v2" id="K040-v2" aria-labelledby="K040-v2-head">
+<p class="v2-badge">新版 · 一步一步学</p><h3 id="K040-v2-head">LCS与排列位置映射</h3><p class="v2-scene">两个人把读过的漫画按时间列出来，想找两张表都出现、顺序也相同的一串书。</p>
+<p class="v2-pre">卡在前面的做法，可回看：<a href="K039.html">K039 LIS与单调优化</a>。</p>
+<section id="K040-think"><h4>1. 先用纸笔试</h4><p>A、B、C 和 B、A、C 的共同最长长度是多少？</p><details><summary>写完再核对</summary><p>2，比如 A、C。不能把顺序任意调换。</p></details></section>
+<section id="K040-reason"><h4>2. 沿着同一个问题再想一步</h4><p>最后两本不一样时，要试扔掉哪边的最后一本？</p><details><summary>试过再看理由</summary><p>两边都试，取较大结果；不能只按哪一边更长决定。</p></details></section>
+<section id="K040-transfer"><h4>3. 不看解答，再做一个</h4><p>A、A、B 与 A、B、A 为何不能用单个位置表直接代替？</p><details><summary>做完看结果与回补</summary><p>A 重复，一个位置对不上所有可能；可用基本 DP，最长 2。</p><p>卡在名词或做法：先对照第 1 步的核对；卡在计算或顺序：重新手推第 2 步，不先看代码。 <a href="#K040-think">回到第 1 步</a> · <a href="#K040-reason">回到第 2 步</a></p></details></section>
+</section><p class="v3-quick"><a href="#K040-models">跳到课末建模与选做题 ↓</a></p><h3 class="v2-next">继续：程序、练习和课末题</h3>
+<p class="jumps" aria-label="本课跳转"><a href="#K040-offline-v5">独立过关</a> · <a href="#K040-s6">核对与回补</a> · <a href="#K040-s7">课末题</a></p>
+<p class="goal">建议 80–95 分钟，先二维表，再做排列映射。知道何时可转 LIS、何时不能。先修 K039。</p>
+<h3 id="K040-s1">1. 快测：公共不等于都出现</h3>
+<p>AB 与 BA 的最长公共子序列长几？AA 与 AA 呢？为什么“共同字符的集合大小”不能代替答案？</p>
+<details>
+<summary>核对</summary>
+<p>依次 1、2。公共子序列保留双方相对次序；在一个串中出现两次的字符也可能被匹配两次。</p>
+</details>
+<section class="v5main" id="K040-reason-v5"><h3>先做一道小题，再看公式</h3><p>上一课只顾一张成绩表的先后。这节先分别画出两张书单各取到的位置；一个公共顺序必须同时尊重两边。 <a href="K039.html#K039-s2">卡住时回看前置知识</a></p><p>A 书单为 A、B、C；B 书单为 B、A、C。画出两种长度为 2 的公共序列，为什么不能接成 3 本？</p><details><summary>写完再核对</summary><p>A、C 和 B、C 都可以；A、B 在两张表里的相对次序相反，不能都选。</p></details></section><h3 id="K040-s2">2. 两个前缀是两个坐标</h3>
+<p>F(i,j) 是 A 前 i 项和 B 前 j 项的 LCS 长度。任一前缀空则为 0。</p><p>末项相同，可以让一组最优匹配在这对末项结束：若已经用到其中一个末项，把它匹配的另一侧位置换成相同末项不会使前序位置倒退；若两边末项都没用，则还能接一对。</p><p>于是 F(i,j)=F(i−1,j−1)+1。末项不同，就不能同时作为同一对末项匹配；两者也不能各与另一个更靠前的位置匹配而不交叉。</p><p>因此至少有一个不参与，取上方、左方较大值。相等的判断不是“相同数出现过就加 1”。</p>
+<h3 id="K040-s3">3. 先猜再跑：AB 与 BA</h3>
+<p>输入两个非空大写词（每词长度≤1000）。请先填 AB、BA 的四个非空前缀格：F(1,1)、F(1,2)、F(2,1)、F(2,2)。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+int main() {
+    string a,b;
+    cin &gt;&gt; a &gt;&gt; b;
+    int n=static_cast&lt;int&gt;(a.size()),m=static_cast&lt;int&gt;(b.size());
+    vector&lt;vector&lt;int&gt;&gt; f(n+1,vector&lt;int&gt;(m+1,0));
+    for (int i=1;i&lt;=n;++i) for (int j=1;j&lt;=m;++j) {
+        // i、j 是前缀长度；a[i-1]、b[j-1] 才是当前末字符。
+        if (a[i-1]==b[j-1]) f[i][j]=f[i-1][j-1]+1;
+        else f[i][j]=max(f[i-1][j],f[i][j-1]);
+    }
+    cout &lt;&lt; f[n][m] &lt;&lt; &#x27;\n&#x27;;
+    return 0;
+}</code></pre></div>
+<p>四格为 0、1、1、1。程序输入 <code>AB BA</code>→1，<code>AAA AA</code>→2。</p>
+<h3 id="K040-s4">4. 补一处，再改一处</h3>
+<p>当两边恰好是同一批互异元素，把 B 的每项换成它在 A 的位置。A=[3,1,4,2]，B=[1,2,3,4] 映射是什么？若 A 中有重复值，仍能只记一个位置吗？</p>
+<details>
+<summary>核对</summary>
+<p>映射 [2,4,1,3]，LIS 长 2。重复值不能只记一处：A、B 都是 [1,1]，LCS 长 2；单一位置映成两个相同编号，严格 LIS 却只能选 1。</p>
+</details>
+<section class="v5main" id="K040-offline-v5"><h3>独立过关：不用打开洛谷</h3><p>两次演出的动作顺序为 AABA 与 BAAA。允许各自删掉若干动作。求能保留的最长共同顺序，写长度和一个例子，再解释能不能用“一个字母对应一个下标”的转化。</p><details><summary>做完再看结果与错因</summary><p>最长长度 3，例 AAA。两串不相同，不可能保留 4 项。重复的 A 有多个位置，不能随意固定一个下标。 若答 2，重画前缀表，允许同一个字母在不同下标匹配多次。</p></details><p><a href="#K040-reason-v5">卡住时回看本节推导</a> · <a rel="next" href="K041.html">过关后继续下一节</a></p></section><h3 id="K040-s5">5. 洛谷上机实践（先完成离线过关）</h3><p>先读原题，自己写出输入、输出和一道边界样例。用 Dev-C++ 按 C++14 编写，跑过样例再提交。</p><ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P1439">P1439《【模板】最长公共子序列》</a><p class="v4-meta">洛谷模板题 </p><details><summary>卡住再看：从哪一步入手</summary><p>题目给的是排列，可以用位置映射。先在纸上完成一次映射，再判断映射所得序列里要找什么。</p></details></li></ol><h3 id="K040-s6">6. 核对与回补</h3><p>先用手算对照一个最小例和一个边界例。若样例过了但评测未通过，回看本课最小例，找出程序出现不同结果的第一步，再提交。</p><p>暂时不能联网，可先完成课末三个不看答案的建模小例，联网后再补交。手算通过不等于通过原题评测。</p><p>这道题可能在原课末解析中再出现。请先独立提交，再看下面的解析。</p><h3 id="K040-s7">7. 经典训练题解析：两个排列的 LCS</h3>
+<p><a href="https://www.luogu.com.cn/problem/P1439" rel="noopener noreferrer">洛谷 P1439 · 两个排列的最长公共子序列</a>。给 1…n 的两个排列，n≤100000，输出 LCS 长度。例 <code>4 3 1 4 2 1 2 3 4</code>→2。</p>
+<details>
+<summary>推导、正确性与程序</summary>
+<p>二维表最坏 10^10 格。两个排列互异，每个值在 A 只有一个位置。按 B 的输入顺序扫描，位置序列中一条严格上升子序列表示：在 B 按当前顺序选，到了 A 也按原顺序选。</p><p>反过来，任意公共子序列必给出一条这样的上升位置序列，因此长度相同。样例位置 [2,4,1,3]，最长 2。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n;
+    cin &gt;&gt; n;
+    vector&lt;int&gt; pos(n+1),tail;
+    for (int i=1;i&lt;=n;++i) {
+        int x;
+        cin &gt;&gt; x;
+        pos[x]=i;  // 在第一个排列中的位置，而不是数值排序。
+    }
+    for (int i=0;i&lt;n;++i) {
+        int x;
+        cin &gt;&gt; x;
+        int where=pos[x];
+        auto it=lower_bound(tail.begin(),tail.end(),where);
+        if (it==tail.end()) tail.push_back(where); else *it=where;
+    }
+    cout &lt;&lt; tail.size() &lt;&lt; &#x27;\n&#x27;;
+    return 0;
+}</code></pre></div>
+<p>时间 O(n log(n+1))，空间 O(n)。同排列得 n，完全逆序得 1；遇到重复值回二维 LCS，不能直接复用位置表。</p><p>双向证明缺一不可：LIS 能还原成一条公共子序列；每条公共子序列又一定对应一条严格递增的位置序列。</p>
+</details>
+<section class="v3-practice" id="K040-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：给两份不同记录找共同顺序</b></p><p>长度 3 的排列 ABC 与 BAC，保留相同顺序的一串字母，最长几个？</p><details><summary>做过再看：建模提示与核对</summary><p>不要求相邻；举 AC 或 BC，长度 2。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：用共同序列计算删改数</b></p><p>把 ACD 和 ABCD 分别删一些字母成为同一串，最少一共删几次？</p><details><summary>做过再看：建模提示与核对</summary><p>两边保留一个最长公共子序列 ACD；删另一份的 B，共 1 次。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：将唯一标签换成位置序列</b></p><p>一张课表顺序 C、A、B，另一张 A、C、B，三门课都只出现一次。怎么用递增找共同顺序？</p><details><summary>做过再看：建模提示与核对</summary><p>按第二份替换为位置，第一份变 2、1、3，最长递增长度 2。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/dp/tasks/dp_f">《LCS》</a> <span class="v3-source">AtCoder Educational DP Contest F</span><p>恢复最长公共子序列</p><details><summary>卡住时看一条提示</summary><p>状态表示两个前缀，求到长度后沿决策倒着回走；没有选中的字符不要写进答案。</p></details></li></ol></section><p class="jumps lesson-next"><a href="K039.html#K039">上一节：LIS与单调优化</a> · <a href="#course-nav">回到课程目录</a> · <a href="K041.html#K041">下一节：网格DP与方案数</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-43">返回目录</a><a rel="prev" href="K039.html">← 上一节</a><a rel="next" href="K041.html">下一节 →</a></nav></div><script src="../assets/js-e759e8764b72.js" defer></script></body></html>

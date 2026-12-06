@@ -1,0 +1,64 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>整数类型与运算表达式 · V5 自学版</title><link rel="stylesheet" href="../assets/css-efd5b33c86ee.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K003">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 3 / 144 节 · K003</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-3">返回目录</a><a rel="prev" href="K002.html">← 上一节</a><a rel="next" href="K004.html">下一节 →</a></nav><main><article id="K003" aria-labelledby="K003-heading">
+<h2 id="K003-heading">K003 整数类型与运算表达式</h2><div class="v5main">
+<section id="K003-v2" aria-labelledby="K003-v2-head"><h3 id="K003-v2-head" class="v5label">V5 · 自学正文</h3><p class="v5lead">科技节要印 50,000 张贴纸，每张有 50,000 个像素点。手算是 25 亿。为什么电脑按同一个乘法写，有时却不对？</p><p><strong>先修自查：</strong>能按 K002 的顺序读数、计算、输出，并用纸笔估算乘积。 <a href="K002.html#K002-s4">回上一节做自查</a></p></section>
+<section id="K003-think"><h3 id="K003-s1">1. 先估算最大结果</h3>
+<p>变量像一张计数牌。普通的 <code>int</code> 牌能放的数有限。在本课使用的常见 Dev-C++（GCC）环境中，int 最大约 21 亿；25 亿超过了它。</p><p><code>long long</code> 能存更大的整数：有符号 long long 至少能存到约 9 × 10¹⁸，够装下本节的数据。超过它的上限也一样不能硬算。选类型时不只看输入，还要看路上算出来的数。</p>
+<p><strong>先想一想：</strong>两个 50,000 都能放进 int，乘积也一定能吗？</p><details><summary>答完再看</summary><p>不能。输入放得下，乘出来的 2,500,000,000 仍超过常见 32 位 int 上限。</p></details>
+</section>
+<section id="K003-reason"><h3 id="K003-s2">2. 让乘法用更大的整数类型</h3>
+<figure><pre>int × int → 先按 int 乘 → 再存进 long long（太晚）
+long long × long long → 按 long long 乘 → 存进 long long</pre><figcaption>先看乘法怎么做，再看结果放哪。</figcaption></figure><p>别运行故意溢出的版本，它没有可靠的答案。把读入变量就声明为 <code>long long</code>。</p><pre><code class="language-cpp">#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    long long sheets, pixels;
+    cin &gt;&gt; sheets &gt;&gt; pixels;
+    // 乘号两边都是 long long，乘法本身就按更宽的整数类型算。
+    long long total = sheets * pixels;
+    cout &lt;&lt; total &lt;&lt; &#x27;\n&#x27;;
+    return 0;
+}
+</code></pre>
+<p><strong>先想一想：</strong>只把接收结果的变量改为 long long，够不够？</p><details><summary>答完再看</summary><p>不够。若乘号两边仍是 int，危险在乘法那一步就发生了。</p></details>
+</section>
+<section id="K003-transfer"><h3 id="K003-s3">3. 用括号说清先算哪一步</h3>
+<p>有 2 个相同的盒子，每盒都装 3 张蓝卡和 5 张红卡，<code>2 * (3 + 5)</code> 是先求一套有多少张，再乘 2。</p><p>不写括号的 <code>2 * 3 + 5</code> 则先乘再加。写括号不是为了好看，是为了告诉电脑哪一步先做。</p>
+<p><strong>先想一想：</strong>两个式子各是多少？</p><details><summary>答完再看</summary><p>有括号是 16，没有括号是 11。</p></details>
+</section>
+<aside class="quiz"><form data-correct="2" data-good="对。第一步就有 long long 参与，乘积不先在 int 中算。" data-bad="再看第一个乘法的两个操作数。如果那一步已经是 int 相乘，最后再扩宽就晚了。"><fieldset><legend>点一下自测：a 和 b 都是 int，分别是 50000。哪一种写法能保证乘积先按 long long 计算？</legend><label><input required type="radio" name="answer" value="0"> long long ans = a * b;</label><label><input required type="radio" name="answer" value="1"> long long ans = a * b * 1LL;</label><label><input required type="radio" name="answer" value="2"> long long ans = 1LL * a * b;</label></fieldset><button type="submit">检查答案</button><p class="feedback" id="K003-feedback" role="status"></p></form></aside>
+<section id="K003-s4"><h3>4. 独立过关：订阅卡片总数</h3>
+<p>每箱装 <code>a</code> 张蓝卡和 <code>b</code> 张红卡，共 <code>c</code> 箱。读入 <code>a b c</code>，每个数在 0 到 1,000,000 之间。输出总张数。先写算式，再估计最大值。</p><p><strong>样例输入</strong></p><pre>40000 20000 50000</pre><p><strong>样例输出</strong></p><pre>3000000000</pre>
+<details><summary>想了两分钟仍卡住：看一条提示</summary><p>先算一箱，再乘箱数。再用 0 0 1000000 和 1000000 1000000 1000000 检查两端。</p></details></section>
+<section id="K003-s5"><h3>5. 运行后自查</h3><p>先在 Dev-C++ 用 C++14 编译运行，再试下面的输入。做过才展开，别把示例代码当自己的答案。</p><p><strong>加测：</strong>0 0 1000000</p>
+<details><summary>运行后看预期结果</summary><p>0；输入三个 1000000，输出 2000000000000。</p></details></section>
+<section id="K003-s6"><h3>6. 卡住时查哪一步？</h3><dl id="K003-repair">
+<dt><strong>小数值对，大数值错</strong></dt><dd>回第 2 步。检查求和与相乘两边的变量类型，不只看接收结果的类型。 <a href="#K003-s2">回第 2 步</a></dd>
+<dt><strong>两种颜色没有一起乘</strong></dt><dd>回第 3 步，给一箱的红卡数和蓝卡数加括号。 <a href="#K003-s3">回第 3 步</a></dd>
+</dl><p><strong>下一节：</strong>到这里，每次运行都按同样的步骤。下一节，让程序根据条件选择不同的步骤。 <a rel="next" href="K004.html">接着学</a></p></section>
+</div><section class="v5supp" aria-label="正式作业与经典解析"><h3>选做 · 到洛谷提交正式题</h3><p>先做完第 4–5 步的离线过关。下面是外站作业；若同页有详解，它只算跟练，不算独立过关题。</p>
+<ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/B3863">B3863《买文具》</a><p class="v4-meta">GESP 2023.09 一级 <a href="https://gesp.ccf.org.cn/101/1010/index.html">赛事档案</a></p><details><summary>卡住再看：从哪一步入手</summary><p>先把每种物品的数量与单价对应起来，再算总支出和剩余；钱的单位统一，按题面要求输出。</p></details></li></ol>
+<details class="v5classic"><summary>看课末经典题解析（先独立试做）</summary>
+<h3 id="K003-s7">7. 真题解析：<a href="https://www.luogu.com.cn/problem/P3954" rel="noopener noreferrer">NOIP 2017 普及组 T1《成绩》P3954</a></h3>
+<p><strong>读题：</strong> 三项成绩分别乘 20%、30%、50% 后加总。原题三项成绩都在 0–100，且是 10 的倍数，所以结果为整数。不要把这个整除条件随意推广到别的题。</p>
+<p><strong>从直觉到建模：</strong> 可以用小数乘权重，但本题可直接算精确整数。将权重换成 2/10、3/10、5/10，先算总分子，再除以 10。</p><p>若写成 2/10 先算，整数除法会先得到 0；若少括号，也会只把某一项除以 10。</p>
+<p><strong>手算和类型：</strong> 用 60、90、80，分子为 120+270+400=790，结果 79。</p><p>满分输入 100 100 100 时分子最大 1000，此题 32 位 int 足够，不因上一题用了 long long 就机械照搬。</p>
+<details>
+<summary>核对标准 C++14 参考解</summary>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;iostream&gt;
+using namespace std; // 直接使用标准库里的 cin、cout 等名字。
+
+int main() {
+    int homework = 0, quiz = 0, finalExam = 0;
+    cin &gt;&gt; homework &gt;&gt; quiz &gt;&gt; finalExam;
+    // 权重统一写成十分之几，先累加分子，避免提前做整数除法。
+    int weightedSum = 2 * homework + 3 * quiz + 5 * finalExam;
+    // 题目保证原始分数为 10 的倍数，最终除法不会遗漏小数部分。
+    cout &lt;&lt; weightedSum / 10 &lt;&lt; &#x27;\n&#x27;;
+    return 0;
+}</code></pre></div>
+<p>时间与额外空间均为 O(1)。测试「0 0 0」应输出 0，「100 100 100」应输出 100。只让考试成绩非零的「0 0 80」应输出 40，可用于分辨权重或读入次序是否弄反。</p>
+</details>
+
+</details></section>
+<section class="v3-practice" id="K003-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：整组与余料</b></p><p>18 块饼干，4 块装一袋，装满几袋，剩几块？</p><details><summary>做过再看：建模提示与核对</summary><p>整除与取余各得一个数：4 袋、2 块。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：向上取整容量</b></p><p>18 人坐车，每车 4 人，最少几车？</p><details><summary>做过再看：建模提示与核对</summary><p>先算整车，再看余数；余 2 人要再派一车，答案 5。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：选择足够大的整数</b></p><p>打印店一季度卖 70000 份，每份 60000 厘，收入多少厘？为什么结果变量够大还不一定安全？</p><details><summary>做过再看：建模提示与核对</summary><p>乘法前把至少一个乘数放进 long long；答案 4200000000 厘。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>先做 · 从熟悉的规则入手</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc170/tasks/abc170_a">《Five Variables》</a> <span class="v3-source">AtCoder ABC 170 A</span><p>找到唯一的零</p><details><summary>卡住时看一条提示</summary><p>输入顺序不是答案本身；先找零所在的下标，再把下标换成题目从 1 开始的位置。</p></details></li><li><a href="https://atcoder.jp/contests/abc176/tasks/abc176_a">《Takoyaki》</a> <span class="v3-source">AtCoder ABC 176 A</span><p>容量固定的一批要开火几次</p><details><summary>卡住时看一条提示</summary><p>每批最多做 X 个，所需批数是向上取整的 N/X；再乘每批耗时 T。先用 N=7、X=3 画出三批。</p></details></li></ol><details class="v3-more"><summary>本档还有 4 道选做赛题</summary><ol class="v3-reals" start="3"><li><a href="https://www.luogu.com.cn/problem/P17827">《旅游》</a> <span class="v3-source">2026 CSP-J 第二轮 第 1 题</span><p>拆座位号、按过道位置分类、坐标/编号换算</p><details><summary>卡住时看一条提示</summary><p>手算两侧边界和排号变化。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P7909">《分糖果》</a> <span class="v3-source">2021 CSP-J 第二轮 第 1 题</span><p>整除取模；用同一余数周期判断能不能达到最大余数</p><details><summary>卡住时看一条提示</summary><p>卡整周期边界，写出 L=R 的反例。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P8813">《乘方》</a> <span class="v3-source">2022 CSP-J 第二轮 第 1 题</span><p>带上界的幂；乘之前先限制，避开乘法溢出</p><details><summary>卡住时看一条提示</summary><p>快速幂模板不等于安全乘法，测恰好等于界值。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P9748">《小苹果》</a> <span class="v3-source">2023 CSP-J 第二轮 第 1 题</span><p>把一次次拿苹果改写为每轮人数变化</p><details><summary>卡住时看一条提示</summary><p>先手推几轮，检查最后一个苹果在哪轮拿走。</p></details></li></ol></details><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li><a href="https://www.luogu.com.cn/problem/P14358">《座位》</a> <span class="v3-source">2025 CSP-J 第二轮 第 2 题</span><p>数比本人分高的人得到名次，再映射到奇偶列上下反转的蛇形座位</p><details><summary>卡住时看一条提示</summary><p>用列末与下列首位核对，输出顺序是列、行。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P8814">《解密》</a> <span class="v3-source">2022 CSP-J 第二轮 第 2 题</span><p>把条件推到两数和与积；用方程、整数根或单调边界检查</p><details><summary>卡住时看一条提示</summary><p>补整数判别式/整数根，验证和、积都满足题面。</p></details></li></ol><details class="v3-more"><summary>本档还有 2 道选做赛题</summary><ol class="v3-reals" start="3"><li><a href="https://www.luogu.com.cn/problem/P9749">《公路》</a> <span class="v3-source">2023 CSP-J 第二轮 第 2 题</span><p>前缀最低价、路程累计与整升购买</p><details><summary>卡住时看一条提示</summary><p>用两组样例分开验向上取整及剩余油量。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P9750">《一元二次方程》</a> <span class="v3-source">2023 CSP-J 第二轮 第 3 题</span><p>整数判别式、提取平方因子、分数约分、严格格式</p><details><summary>卡住时看一条提示</summary><p>先分根的类型，再做输出；不可只用浮点串代替精确表达。</p></details></li></ol></details><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li><a href="https://www.luogu.com.cn/problem/P11232">《超速检测》</a> <span class="v3-source">2024 CSP-S 第二轮 第 2 题</span><p>条件转成离散有效区间，再做区间选点</p><details><summary>卡住时看一条提示</summary><p>区间选点与最多不相交区间单独对比；测端点与乘法类型。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P18115">《和弦》</a> <span class="v3-source">2026 NOIP 第 1 题</span><p>同时平移保留差值，把 gcd 化成枚举差值因子；最小平移</p><details><summary>卡住时看一条提示</summary><p>用 4 和 13 两数算出 18；a=b、乘积范围、时间另测。</p></details></li></ol></section><p class="jumps lesson-next"><a href="K002.html#K002">上一节：输入输出与顺序结构</a> · <a href="#course-nav">回到课程目录</a> · <a href="K004.html#K004">下一节：分支结构与分类讨论</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-3">返回目录</a><a rel="prev" href="K002.html">← 上一节</a><a rel="next" href="K004.html">下一节 →</a></nav></div><script src="../assets/js-08e89142476a.js" defer></script></body></html>

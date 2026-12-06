@@ -1,0 +1,72 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>欧拉路与边遍历 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K069">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 78 / 144 节 · K069</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-78">返回目录</a><a rel="prev" href="K068.html">← 上一节</a><a rel="next" href="T10.html">下一节 →</a></nav><main><article id="K069" aria-labelledby="K069-heading">
+<h2 id="K069-heading">78 · K069 欧拉路与边遍历</h2><section class="v2" id="K069-v2" aria-labelledby="K069-v2-head">
+<p class="v2-badge">新版 · 一步一步学</p><h3 id="K069-v2-head">欧拉路与边遍历</h3><p class="v2-scene">操场上画了几条线，要一笔画完。每条线只走一次，交点可以多次经过。</p>
+<p class="v2-pre">卡在前面的做法，可回看：<a href="K017.html">K017 栈与队列基础应用</a>、<a href="K055.html">K055 图的存储与连通遍历</a>。</p>
+<section id="K069-think"><h4>1. 先用纸笔试</h4><p>中途到一个点，每用一条线进去，需要怎样继续？</p><details><summary>写完再核对</summary><p>再用另一条没走过的线出去；中间点的线应能成对。</p></details></section>
+<section id="K069-reason"><h4>2. 沿着同一个问题再想一步</h4><p>两个分开的圆，各点度数都偶数，能否一笔画完？</p><details><summary>试过再看理由</summary><p>不能；两块有边的部分断开。</p></details></section>
+<section id="K069-transfer"><h4>3. 不看解答，再做一个</h4><p>只有 A—B 和 B—C 两条线，应从哪里开始？</p><details><summary>做完看结果与回补</summary><p>从 A 或 C，这两个端点是奇度点。</p><p>卡在名词或做法：先对照第 1 步的核对；卡在计算或顺序：重新手推第 2 步，不先看代码。 <a href="#K069-think">回到第 1 步</a> · <a href="#K069-reason">回到第 2 步</a></p></details></section>
+<details class="v2-history"><summary>想知道这方法从哪来？</summary><p>欧拉把哥尼斯堡的陆地和桥画成点和边，不再关心桥有多长。这样，能不能每座桥只走一次，变成了每个点如何进出的问题。先用本课的小图试一试：经过中间的点时，进去和出来为何要配对？ <a href="https://scholarlycommons.pacific.edu/euler-works/53/" rel="noopener noreferrer">欧拉原文档案 E53</a></p></details></section><p class="v3-quick"><a href="#K069-models">跳到课末建模与选做题 ↓</a></p><h3 class="v2-next">继续：程序、练习和课末题</h3>
+<p class="jumps" aria-label="本课跳转"><a href="#K069-offline-v5">独立过关</a> · <a href="#K069-s6">核对与回补</a> · <a href="#K069-s7">课末题</a></p>
+<p class="goal">100 分钟。从“一笔画，每条边恰好一次”建模，亲手反转一次退栈序。判断时要检查奇度与非孤立点的连通性，不是访问每个顶点一次。</p>
+<h3 id="K069-s1">1. 先修自查</h3>
+<p>找经过所有<strong>边</strong>一次的路线，不禁重复顶点。圆环 1—2—3—1 可以一笔画，顶点 1 重复出现。若两条路都连 1、2，仍是两条独立边，不能只用 visited[1][2] 标一次。</p>
+<section class="v5main" id="K069-reason-v5"><h3>先做一道小题，再看公式</h3><p>普通遍历记走过哪些点；巡路任务要每条路恰走一次，经过某点多次并不犯规。 <a href="K055.html#K055-s2">卡住时回看前置知识</a></p><p>边 AB、BC、CA、CD。圈出奇度点，它们要当起终点还是可以留在中间？</p><details><summary>写完再核对</summary><p>C 度 3、D 度 1，是起终点。A、B 都为 2；中间每次进入应有一条离开配对。</p></details></section><h3 id="K069-s2">2. 起点与退栈</h3>
+<p>无向图中，一个经过但不是起终端的点，每进一次就出一次，度数必偶。因此有 2 个奇度点时它们必做首尾；全偶可闭合；其他奇度数不行。非孤立点必须同属一个连通块。孤点不阻碍任何边被访问。</p>
+<p>构造用 Hierholzer：沿未用边入栈，按边 ID 标记两方向；到了没有剩边的点，把该点加入退栈序。可理解为先找到一条路线，回头把相交的回路拼进去。</p><p>把全部退栈点反过来，才得到路线。最后验证点数是 m+1；否则有边留在别的连通块。无向自环给同一顶点的度加 2，只能使用一次。</p>
+<h3 id="K069-s3">3. 跟做：贪心走到底不是贪心输出</h3>
+<p>无向边 1—2、1—3、3—4、4—1。1 与 2 为奇点，从 1 开始。若先走编号最小的邻居 2，会立刻没路可走，先把 2 退栈；回到 1 仍有三角回路。</p><p>完整退栈序 2,1,4,3,1，反转是 1,3,4,1,2。纸上把“栈内当前路线”和“最终答案的倒序”分别记，别混成一条线。</p><p>最小字母是起点规则，不代表可以一步边走一步输出；本例先摸到 2，却必须最后输出它。</p>
+<h3 id="K069-s4">4. 改一条规则：隔离边与有向边</h3>
+<p>两个彼此不相连的三角形都是偶度，但不可能一笔跨两个分量，长度检查会失败。</p><p>若改为有向图，度条件应看出度−入度，开放路起点 +1、终点 −1，其他为 0，同时边涉及的顶点须在忽略方向时连通。本课程序只处理无向图，不能把度条件原封搬过去。</p>
+<aside class="quiz"><form data-correct="1" data-good="对，还要检查所有有边的点在一个连通块。" data-bad="从一个三角形无法到达另一个。"><fieldset><legend>点一下自测：两个互不连通的三角形，所有顶点度数为偶数。能一笔画吗？</legend><label><input required type="radio" name="answer" value="0"> 能</label><label><input required type="radio" name="answer" value="1"> 不能</label></fieldset><button type="submit">检查我的判断</button><p class="feedback" id="K069-feedback" role="status"></p></form></aside>
+<section class="v5main" id="K069-offline-v5"><h3>独立过关：不用打开洛谷</h3><p>巡检有两条不同的 A—B 平行通道，另外 B—C 与 C—A 各一条。写一条每条边用一次的路线和首尾。</p><details><summary>做完再看结果与错因</summary><p>A→B→C→A→B，首尾 A、B；A 到 B 的两段分别走不同编号的边。 若你只按端点标已走，会错误地把两条平行通道一起标掉；用边编号核销。</p></details><p><a href="#K069-reason-v5">卡住时回看本节推导</a> · <a rel="next" href="T10.html">过关后继续下一节</a></p></section><h3 id="K069-s5">5. 洛谷上机实践（先完成离线过关）</h3><p>先读原题，自己写出输入、输出和一道边界样例。用 Dev-C++ 按 C++14 编写，跑过样例再提交。</p><ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P1341">P1341《无序字母对》</a><p class="v4-meta">洛谷欧拉路题 </p><details><summary>卡住再看：从哪一步入手</summary><p>每个字母对是一条边，不能把重复经过一个点当成重复走边。核对题面还要求怎样选输出顺序。</p></details></li></ol><h3 id="K069-s6">6. 核对与回补</h3><p>先用手算对照一个最小例和一个边界例。若样例过了但评测未通过，回看本课最小例，找出程序出现不同结果的第一步，再提交。</p><p>暂时不能联网，可先完成课末三个不看答案的建模小例，联网后再补交。手算通过不等于通过原题评测。</p><p>这道题可能在原课末解析中再出现。请先独立提交，再看下面的解析。</p><h3 id="K069-s7">7. 真题解析：<a href="https://www.luogu.com.cn/problem/P1341" rel="noopener noreferrer">洛谷 P1341 无序字母对</a></h3>
+<p>每个字母是点，相邻字母对是一条无向边。字符串长 n+1 只有 n 个相邻位置，给定 n 个不同字母对都要出现，因此一条边必须恰好使用一次。</p><p>先按奇度选最小合法起点，再按邻字母 ASCII 升序使用边，并在退栈时倒序输出。理解排序与退栈的配合：小邻居若能接续，会先进入前缀；</p><p>若先走它会在当前还有未用边时进入不能返回的尾段，那段只能放在后面，退栈恰好推迟它。可返回的回路依尝试顺序拼到前缀。这不是现场每步打印最小邻居。</p><p>用 AB、AC、CD、DA 演示：按 B 先试却不能先打印，正确字典序为 ACDAB。空白写成两字母或紧排都可由 char 提取。复杂度同第 6 区，字母顶点数很小。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;utility&gt;
+#include &lt;vector&gt;
+using namespace std;
+using Link=pair&lt;int,int&gt;;
+vector&lt;int&gt; trail(vector&lt;vector&lt;Link&gt;&gt;&amp; g,int m,int emptyStart) {
+    int start=-1;
+    vector&lt;int&gt; odd;
+    for (int u=0;u&lt;static_cast&lt;int&gt;(g.size());++u) {
+        if (!g[u].empty() &amp;&amp; start==-1) start=u;
+        if (g[u].size()%2) odd.push_back(u);
+        sort(g[u].begin(),g[u].end()); // 邻点优先，同邻点按边号
+    }
+    if (!odd.empty() &amp;&amp; odd.size()!=2) return {};
+    if (odd.size()==2) start=odd[0];
+    if (start==-1) return {emptyStart};
+    vector&lt;size_t&gt; next(g.size(),0);
+    vector&lt;char&gt; used(m,false);
+    vector&lt;int&gt; stk(1,start),out;
+    while (!stk.empty()) {
+        int u=stk.back();
+        auto &amp;i=next[u];
+        while (i&lt;g[u].size() &amp;&amp; used[g[u][i].second]) ++i;
+        if (i==g[u].size()) {
+            out.push_back(u);stk.pop_back(); // 输出候选先记在倒序表
+        } else {
+            Link e=g[u][i++];
+            used[e.second]=true;stk.push_back(e.first);
+        }
+    }
+    if (static_cast&lt;int&gt;(out.size())!=m+1) return {}; // 非孤立点没有全连通
+    reverse(out.begin(),out.end());
+    return out;
+}
+int main() {
+    int m;cin&gt;&gt;m;
+    vector&lt;vector&lt;Link&gt;&gt; g(128);
+    for (int i=0;i&lt;m;++i) {
+        char a,b;cin&gt;&gt;a&gt;&gt;b;
+        int u=a,v=b; // 字母用 ASCII 大小比较
+        g[u].push_back({v,i});g[v].push_back({u,i});
+    }
+    auto ans=trail(g,m,&#x27;A&#x27;);
+    if (ans.empty()) {cout&lt;&lt;&quot;No Solution\n&quot;;return 0;}
+    for (int u:ans) cout&lt;&lt;static_cast&lt;char&gt;(u);
+    cout&lt;&lt;&#x27;\n&#x27;;
+}</code></pre></div>
+<section class="v3-practice" id="K069-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：每条小路只走一次</b></p><p>图有 A—B、B—C、C—A、C—D。想一笔画完且每条边恰一次，从哪开始、在哪结束？</p><details><summary>做过再看：建模提示与核对</summary><p>连通且正好 C、D 两点是奇度点；可以从 D 开始、C 结束，例如 D C A B C。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：保证单行任务的接续</b></p><p>单向路为 A→B、B→A、A→C。要求每条边用一次。选哪个起点终点？</p><details><summary>做过再看：建模提示与核对</summary><p>有向图看出度减入度；A 多出 1，C 多入 1。路线为 A B A C。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：把文字拼接变成走边</b></p><p>拼三张双字卡 AB、BA、AC，相邻卡要求前一张末字等于后一张首字。能否全用一次拼成一个串？</p><details><summary>做过再看：建模提示与核对</summary><p>把字母当点，每张卡当有向边；按欧拉路决定卡顺序。答案能，拼出 ABAC。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc286/tasks/abc286_g?lang=en">《Unique Walk》</a> <span class="v3-source">AtCoder ABC 286 G</span><p>指定边各走一次，其他边可以重复</p><details><summary>卡住时看一条提示</summary><p>不受次数限制的边先并成连通块；指定边构造成收缩图，查其非孤立部分的连通性和奇度点数。</p></details></li><li><a href="https://codeforces.com/problemset/problem/508/D?locale=en">《Tanya and Password》</a> <span class="v3-source">Codeforces Round 288 Div. 2 D</span><p>把给定的三字符片段全部恰好用一次，恢复一条拼接顺序</p><details><summary>卡住时看一条提示</summary><p>每个片段是从前两字符到后两字符的一条有向边；同样的片段也各是一条边。检查度差，并验证最终用了所有边。</p></details></li></ol></section><p class="jumps lesson-next"><a href="K068.html#K068">上一节：二分图匹配与增广路</a> · <a href="#course-nav">回到课程目录</a> · <a href="T10.html#T10">下一节：生成树与特殊图训练</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-78">返回目录</a><a rel="prev" href="K068.html">← 上一节</a><a rel="next" href="T10.html">下一节 →</a></nav></div><script src="../assets/js-0c5172b91d4e.js" defer></script></body></html>

@@ -1,0 +1,86 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>点双与边双连通分量 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K073">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 83 / 144 节 · K073</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-83">返回目录</a><a rel="prev" href="K072.html">← 上一节</a><a rel="next" href="T11.html">下一节 →</a></nav><main><article id="K073" aria-labelledby="K073-heading">
+<h2 id="K073-heading">83 · K073 点双与边双连通分量</h2><section class="v2" id="K073-v2" aria-labelledby="K073-v2-head">
+<p class="v2-badge">新版 · 一步一步学</p><h3 id="K073-v2-head">点双与边双连通分量</h3><p class="v2-scene">两个三角形共用一个校门。封一条路和封一个校门，影响一样吗？</p>
+<p class="v2-pre">卡在前面的做法，可回看：<a href="K072.html">K072 割点与桥的判定</a>、<a href="K071.html">K071 缩点与DAG应用</a>。</p>
+<section id="K073-think"><h4>1. 先用纸笔试</h4><p>每个三角形都有绕路，删任意一条边还能全连吗？</p><details><summary>写完再核对</summary><p>能；不存在单条必须保留的桥。</p></details></section>
+<section id="K073-reason"><h4>2. 沿着同一个问题再想一步</h4><p>封掉共用校门会怎样？</p><details><summary>试过再看理由</summary><p>两团断开；这个门是割点，点双分量可在它那里重叠。</p></details></section>
+<section id="K073-transfer"><h4>3. 不看解答，再做一个</h4><p>两个三角形改用一条独立道路连起来，那条路是什么？</p><details><summary>做完看结果与回补</summary><p>桥；切掉后得到两个边双连通部分。</p><p>卡在名词或做法：先对照第 1 步的核对；卡在计算或顺序：重新手推第 2 步，不先看代码。 <a href="#K073-think">回到第 1 步</a> · <a href="#K073-reason">回到第 2 步</a></p></details></section>
+</section><p class="v3-quick"><a href="#K073-models">跳到课末建模与选做题 ↓</a></p><h3 class="v2-next">继续：程序、练习和课末题</h3>
+<p class="jumps" aria-label="本课跳转"><a href="#K073-offline-v5">独立过关</a> · <a href="#K073-s6">核对与回补</a> · <a href="#K073-s7">课末题</a></p>
+<p class="goal">105 分钟。能从“坏一个点”与“坏一条边”选择模型，知道点双之间可以共享割点，边双对顶点则是划分。</p>
+<h3 id="K073-s1">1. 先修自查</h3>
+<p>两个三角形 1—2—3—1、3—4—5—3，共享点 3。任意一条边失效，各三角还能绕行；只删点 3 就断成两块。没有桥不等于没有割点。</p>
+<section class="v5main" id="K073-reason-v5"><h3>先做一道小题，再看公式</h3><p>删桥后按点分组；但点双允许两个小组共用关节点。分边还是分点，决定一个编号能不能出现两次。 <a href="K072.html#K072-s2">卡住时回看前置知识</a></p><p>三角形 ABC 与 CDE 共用 C。边双在删桥后有几个？两个点双能不能都包含 C？</p><details><summary>写完再核对</summary><p>边双一个，因为没有桥且连通；两个点双都包含 C。</p></details></section><h3 id="K073-s2">2. 为什么不能拿一个 id 表示两种分量</h3>
+<p>边双：删掉所有桥后，对余图按普通连通做划分；桥两端在不同边双。若两点跨桥，删这条桥会断；</p><p>若在同块，任何单边都不能把它们分开：原图中非桥边在环上，而环不会包含桥，删桥不会消掉这些替代路径。每点只属于一个边双，桥缩成的块图在每个原连通分量内是一棵树。</p>
+<p>点双按“连通且无割点”的极大子图定义。在常见题目约定下，一条桥的两端形成一个两点块，孤点形成单点块。</p><p>回溯树边 u—v 时若 low[v]≥dfn[u]，弹出边栈直到这条树边，这些边组成一个块。因为子树不能绕过 u 到更早祖先，跨过去拼点只会把 u 弄成割点。</p><p>回边只从后代一侧压栈一次。割点可在多份块名单内重复出现。</p>
+<h3 id="K073-s3">3. 跟做：蝴蝶图</h3>
+<p>第 1 区图是一个边双 {1,2,3,4,5}，两个点双 {1,2,3} 与 {3,4,5}。若再加边 5—6，则边双多出 {6}，点双多出 {5,6}。</p><p>手算 DFS 回到 3 时，先弹右三角上的边；此时 3 仍可以出现在左块。</p>
+<p>在第 6 区输入 5 6，边 1 2、2 3、3 1、3 4、4 5、5 3。输出第 1 行 2，接着 3 1 2 3 与 3 3 4 5。</p>
+<h3 id="K073-s4">4. 改一条规则：重边和自环</h3>
+<p>平行边不应误判成桥。自环不影响两点间绕行；边双题里只有自环的顶点仍单独一块。若扩展到含自环的点双，先匹配题目对自环和单点块的约定；下面自编点双练习明确不含自环，避免把一种约定强套给别的题。</p>
+<section class="v5main" id="K073-offline-v5"><h3>独立过关：不用打开洛谷</h3><p>三角形 ABC 和 CDE 共用 C，另有 E—F。写删桥后的各组，并给两个含 C 的点双组。</p><details><summary>做完再看结果与错因</summary><p>删桥 EF 后得到 {A,B,C,D,E} 与 {F}；点双包含 {A,B,C} 与 {C,D,E}，桥 EF 还可按教材约定自成点双。 若两个点双把 C 强行只放一边，删 C 看图会分开成哪些块。</p></details><p><a href="#K073-reason-v5">卡住时回看本节推导</a> · <a rel="next" href="T11.html">过关后继续下一节</a></p></section><h3 id="K073-s5">5. 洛谷上机实践（先完成离线过关）</h3><p>先读原题，自己写出输入、输出和一道边界样例。用 Dev-C++ 按 C++14 编写，跑过样例再提交。</p><ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P8436">P8436《【模板】边双连通分量》</a><p class="v4-meta">洛谷模板题 </p><details><summary>卡住再看：从哪一步入手</summary><p>先找出桥，删去后分组。用两条平行边检查不能把它们一起当作父边跳过。</p></details></li></ol><h3 id="K073-s6">6. 核对与回补</h3><p>先用手算对照一个最小例和一个边界例。若样例过了但评测未通过，回看本课最小例，找出程序出现不同结果的第一步，再提交。</p><p>暂时不能联网，可先完成课末三个不看答案的建模小例，联网后再补交。手算通过不等于通过原题评测。</p><p>这道题可能在原课末解析中再出现。请先独立提交，再看下面的解析。</p><h3 id="K073-s7">7. 真题解析：<a href="https://www.luogu.com.cn/problem/P8436" rel="noopener noreferrer">洛谷 P8436 边双连通分量</a></h3>
+<p>n≤5×10^5，m≤2×10^6，允许重边和自环。邻接表＋边编号，先用第 82 节的桥判定，再略过桥遍历整图，孤点也要输出。不要用点双的边栈弹块代替“删桥后划分”。</p><p>用第 3 区加 5—6 的例子，两个分量大小为 5 与 1。时间和空间 O(n+m)；显式栈避免大数据栈溢出。原题允许任意输出次序，下面按扫描起点顺序。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;utility&gt;
+#include &lt;vector&gt;
+using namespace std;
+using Link=pair&lt;int,int&gt;; // (邻点,无向边编号)
+void inspect(const vector&lt;vector&lt;Link&gt;&gt;&amp; g,vector&lt;char&gt;&amp; cut,vector&lt;char&gt;&amp; bridge) {
+    int n=static_cast&lt;int&gt;(g.size())-1,clk=0;
+    vector&lt;int&gt; dfn(n+1),low(n+1),parent(n+1),via(n+1,-1),children(n+1),st;
+    vector&lt;size_t&gt; next(n+1);
+    for (int s=1;s&lt;=n;++s) if (!dfn[s]) {
+        st.push_back(s);dfn[s]=low[s]=++clk;
+        while (!st.empty()) {
+            int u=st.back();
+            if (next[u]&lt;g[u].size()) {
+                auto e=g[u][next[u]++];
+                int v=e.first,edge=e.second;
+                if (edge==via[u]) continue; // 只跳过走来的同一条边，而非父节点
+                if (!dfn[v]) {
+                    parent[v]=u;via[v]=edge;++children[u];
+                    dfn[v]=low[v]=++clk;st.push_back(v);
+                } else low[u]=min(low[u],dfn[v]);
+            } else {
+                st.pop_back();
+                int p=parent[u];
+                if (p) {
+                    if (low[u]&gt;dfn[p]) bridge[via[u]]=true;
+                    if (parent[p] &amp;&amp; low[u]&gt;=dfn[p]) cut[p]=true; // p 非根
+                    low[p]=min(low[p],low[u]);
+                } else if (children[u]&gt;=2) cut[u]=true; // 每棵 DFS 树分别算根
+            }
+        }
+    }
+}
+int main() {
+    ios::sync_with_stdio(false);cin.tie(nullptr);
+    int n,m;cin&gt;&gt;n&gt;&gt;m;
+    vector&lt;vector&lt;Link&gt;&gt; g(n+1);
+    for (int i=0;i&lt;m;++i) {
+        int u,v;cin&gt;&gt;u&gt;&gt;v;g[u].push_back({v,i});g[v].push_back({u,i});
+    }
+    vector&lt;char&gt; cut(n+1,false),bridge(m,false);
+    inspect(g,cut,bridge);
+    vector&lt;int&gt; id(n+1,0);
+    vector&lt;vector&lt;int&gt;&gt; blocks(1);
+    vector&lt;int&gt; todo;
+    for (int s=1;s&lt;=n;++s) if (!id[s]) {
+        int c=static_cast&lt;int&gt;(blocks.size());
+        blocks.push_back({});
+        id[s]=c;todo.push_back(s);
+        while (!todo.empty()) {
+            int u=todo.back();todo.pop_back();blocks[c].push_back(u);
+            for (auto e:g[u]) if (!bridge[e.second] &amp;&amp; !id[e.first]) {
+                id[e.first]=c;todo.push_back(e.first); // 只沿非桥前进
+            }
+        }
+    }
+    cout&lt;&lt;blocks.size()-1&lt;&lt;&#x27;\n&#x27;;
+    for (size_t i=1;i&lt;blocks.size();++i) {
+        cout&lt;&lt;blocks[i].size();for (int v:blocks[i]) cout&lt;&lt;&#x27; &#x27;&lt;&lt;v;cout&lt;&lt;&#x27;\n&#x27;;
+    }
+}</code></pre></div>
+<section class="v3-practice" id="K073-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：把桥两端分成不同区域</b></p><p>两个三角形 A-B-C-A 和 D-E-F-D，用 C—D 连起来。桥断后剩下哪些边双连通分量？</p><details><summary>做过再看：建模提示与核对</summary><p>删掉所有桥后找连通块。只删 C—D，分成 {A,B,C} 和 {D,E,F}。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：同一地点可在两个区域</b></p><p>两个三角形 A-B-C-A 和 C-D-E-C 只共用 C。它们能否放进同一个点双连通分量？C 属哪里？</p><details><summary>做过再看：建模提示与核对</summary><p>C 一关就断，不是同一个点双；C 同时归两个分量。这里无桥，所以边双仍是一个整体。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：加一条路让每条单独坏也能到</b></p><p>链 A—B—C—D。若只能增添一条无向路，怎样保证拆任意一条边后仍全连通？</p><details><summary>做过再看：建模提示与核对</summary><p>把链的两端叶子 A 与 D 接起来，所有边都进入一个环；新、旧任意一条边单独断开仍连通。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li><a href="https://www.luogu.com.cn/problem/P8867">《建造军营》</a> <span class="v3-source">2022 NOIP 第 3 题</span><p>桥/边双缩点成树后做方案计数</p><details><summary>卡住时看一条提示</summary><p>先单测重边、再验证缩点权值和树上分类。</p></details></li></ol></section><p class="jumps lesson-next"><a href="K072.html#K072">上一节：割点与桥的判定</a> · <a href="#course-nav">回到课程目录</a> · <a href="T11.html#T11">下一节：连通性与缩点建模</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-83">返回目录</a><a rel="prev" href="K072.html">← 上一节</a><a rel="next" href="T11.html">下一节 →</a></nav></div><script src="../assets/js-177c484bb610.js" defer></script></body></html>

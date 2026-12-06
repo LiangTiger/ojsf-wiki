@@ -1,0 +1,91 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>二分查找与边界定位 · V5 自学版</title><link rel="stylesheet" href="../assets/css-efd5b33c86ee.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K026">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 27 / 144 节 · K026</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-27">返回目录</a><a rel="prev" href="K025.html">← 上一节</a><a rel="next" href="K027.html">下一节 →</a></nav><main><article id="K026" aria-labelledby="K026-heading">
+<h2 id="K026-heading">K026 · 二分查找与边界定位</h2><div class="v5main">
+<section id="K026-v2" aria-labelledby="K026-v2-head"><h3 id="K026-v2-head" class="v5label">V5 · 自学正文</h3><p class="v5lead">书已经按借阅编号从小到大摆放。借阅员想跳到第一本编号至少是 30 的书。三个 30 都在一起，看到中间那个 30 为什么还不能停？</p><p><strong>先修自查：</strong>会用下标取数组元素，知道 K023 的 [l,r) 不包含右端。 <a href="K025.html#K025-s4">回上一节做自查</a></p></section>
+<section id="K026-think"><h3 id="K026-s1">1. 从找一个数，改成找分界线</h3>
+<p>对每个编号问‘是否至少为 x’。排序后，答案只会从否变成是，不会再变回去。找到第一个是，就得到所求位置。</p><figure><pre>下标：0  1  2  3  4
+编号：7 20 30 30 51
+≥30： 否 否 是 是 是
+              ↑ 第一个是：下标 2</pre><figcaption>碰到相等不能直接交卷，还要看看左边。</figcaption></figure>
+<p><strong>先想一想：</strong>如果 x=99，所有位置都是否，分界线记在哪？</p><details><summary>答完再看</summary><p>记在末尾之后，也就是 n。它不是书的下标。</p></details>
+</section>
+<section id="K026-reason"><h3 id="K026-s2">2. 用中间位置把一边排掉</h3>
+<p>起初 l=0、r=n。<code>[l,r)</code> 内还没有判断，r 以及它右边的位置若有元素，已确定满足条件，l 左边已确定不满足。如果中间元素达标，把它留作已经知道的右边界，令 r=mid；否则 mid 和它左边都太小，令 l=mid+1。演示读 n、目标值和 n 个有序编号，输出从 0 开始的边界。</p><pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+using namespace std;
+int main() {
+    int n, target;
+    cin &gt;&gt; n &gt;&gt; target;
+    vector&lt;int&gt; a(n);
+    for (int &amp;x : a) cin &gt;&gt; x;
+    int l = 0, r = n;
+    while (l &lt; r) {
+        int mid = l + (r - l) / 2;
+        // 达标时保留 mid 当候选边界，而不是丢弃它。
+        if (a[mid] &gt;= target) r = mid;
+        else l = mid + 1;
+    }
+    // 输出边界；等于 n 代表没有达标位置。
+    cout &lt;&lt; l &lt;&lt; &#x27;\n&#x27;;
+}
+</code></pre>
+<p><strong>先想一想：</strong>数组只有 30，目标也是 30。第一次判断后 l、r 分别是多少？</p><details><summary>答完再看</summary><p>都是 0。循环停在首位，没必要再读下一项。</p></details>
+</section>
+<section id="K026-transfer"><h3 id="K026-s3">3. 先检查是不是末尾之外</h3>
+<p>循环结束后 l==r。若题目还要求精确查找，要先判断 <code>l &lt; n</code>，再判断 <code>a[l] == x</code>。若问‘大于 x 的第一项’，就把判定从至少改成严格大于。</p>
+<p><strong>先想一想：</strong>[10,30,30,50] 中，严格大于 30 的第一项在哪里？</p><details><summary>答完再看</summary><p>下标 3，为 50。至少 30 的第一项在下标 1。</p></details>
+</section>
+<section id="K026-s4"><h3>4. 独立过关：报名编号出现了几次</h3>
+<p>输入 n（0 至 100000）和查询编号 x，再输入 n 个非降序编号，编号和 x 均为 1 至 10 亿。用两次二分输出 x 出现的次数。</p><p><strong>样例输入</strong></p><pre>6 4
+2 4 4 4 6 9</pre><p><strong>样例输出</strong></p><pre>3</pre>
+<details><summary>想了两分钟仍卡住：看一条提示</summary><p>找左端的‘至少 x’和右端的‘严格大于 x’，数两个位置之间有几个下标。</p></details></section>
+<section id="K026-s5"><h3>5. 运行后自查</h3><p>先在 Dev-C++ 用 C++14 编译运行，再试下面的输入。做过才展开，别把示例代码当自己的答案。</p><p><strong>加测：</strong>0 4；4 4 后接 4 4 4 4；3 4 后接 5 6 9</p>
+<details><summary>运行后看预期结果</summary><p>依次输出 0、4、0。</p></details></section>
+<section id="K026-s6"><h3>6. 卡住时查哪一步？</h3><dl id="K026-feedback">
+<dt><strong>找到了中间某个相等值</strong></dt><dd>回第 2 步，相等时仍然要把右边界往左收。 <a href="#K026-s2">回第 2 步</a></dd>
+<dt><strong>编号不存在时崩溃或数成负数</strong></dt><dd>回第 3 步，用 n 或相同的两个边界表示空范围。 <a href="#K026-s3">回第 3 步</a></dd>
+</dl><p><strong>下一节：</strong>二分不一定查数组。下一节对每一个猜测答案问能不能办到，再找第一次能办到的位置。 <a rel="next" href="K027.html">接着学</a></p></section>
+</div><section class="v5supp" aria-label="正式作业与经典解析"><h3>选做 · 到洛谷提交正式题</h3><p>先做完第 4–5 步的离线过关。下面是外站作业；若同页有详解，它只算跟练，不算独立过关题。</p>
+<ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P2249">P2249《【模板】二分查找》</a><p class="v4-meta">洛谷模板题 </p><details><summary>卡住再看：从哪一步入手</summary><p>题目问第一次出现的位置。用有多个相等元素和根本找不到的样例区分边界。</p></details></li></ol>
+<details class="v5classic"><summary>看课末经典题解析（先独立试做）</summary>
+<h3 id="K026-s7">7. 经典训练题解析：查找第一次出现的位置</h3>
+<p><a href="https://www.luogu.com.cn/problem/P2249" rel="noopener noreferrer">洛谷 P2249 · 查找</a>。给 n≤10^6 个非降序数和 q≤10^5 次查询，数值范围 0–10^9。求每个查询值第一次出现的 1 起编号，不存在返回 -1；</p><p>全部答案同一行。例数组 1、2、2、3，问 2、4、1，输出 <code>2 -1 1</code>。</p>
+<details>
+<summary>尝试后看：边界和等值是两件事</summary>
+<p>每问扫一遍能找到首项，但总计 O(nq)。先定位第一个 ≥x 的位置 p：它左边都小于 x；若 p 对应的值恰好为 x，p 就是第一次出现。</p><p>若 p=n，或值大于 x，数组没有 x。例查询 4，虚位置 n 不能读；查询 0，位置 0 的值 1 不等于 0。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+using namespace std;
+int firstAtLeast(const vector&lt;int&gt;&amp; a,int x) {
+    int l=0,r=static_cast&lt;int&gt;(a.size());
+    while (l&lt;r) {
+        int mid=l+(r-l)/2;
+        if (a[mid]&gt;=x) r=mid;
+        else l=mid+1;
+    }
+    return l;
+}
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n,q;
+    cin &gt;&gt; n &gt;&gt; q;
+    vector&lt;int&gt; a(n);
+    for (int&amp; x:a) cin &gt;&gt; x;
+    for (int i=0;i&lt;q;++i) {
+        int x;
+        cin &gt;&gt; x;
+        int p=firstAtLeast(a,x);
+        if (i) cout &lt;&lt; &#x27; &#x27;;
+        // 确认没走到 n 再访问，最后把真下标换成 1 起编号。
+        if (p&lt;n &amp;&amp; a[p]==x) cout &lt;&lt; p+1;
+        else cout &lt;&lt; -1;
+    }
+    cout &lt;&lt; &#x27;\n&#x27;;
+    return 0;
+}</code></pre></div>
+<p>时间 O(n+q log(n+1))，空间 O(n)。用“小于所有项”“大于所有项”“首项重复”三组查询区分典型错法。标准库 lower_bound 正是同一种边界，但先会手推再记函数名。</p>
+</details>
+
+</details></section>
+<section class="v3-practice" id="K026-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：查找值第一次出现</b></p><p>升序票号 2、4、4、4、7，找第一个 4，从 1 数。</p><details><summary>做过再看：建模提示与核对</summary><p>找第一张不小于 4 的票，再核对值；答案第 2 张。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：求应插入的位置</b></p><p>升序书号 2、4、8，插入编号 6 后保持有序。放第几个位置？</p><details><summary>做过再看：建模提示与核对</summary><p>寻找第一个大于等于 6 的旧编号，插在前面；答案第 3 个。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：由两条边界求数量</b></p><p>升序排列 1、2、2、4、6，落在闭区间 [2,4] 的数有几个？</p><details><summary>做过再看：建模提示与核对</summary><p>第一处不小于 2 与第一处大于 4 的下标相减；答案 3。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>先做 · 从熟悉的规则入手</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc231/tasks/abc231_c?lang=en">《Counting 2》</a> <span class="v3-source">AtCoder ABC 231 C</span><p>统计大于等于询问值的个数</p><details><summary>卡住时看一条提示</summary><p>先排序，再找第一个达到 x 的位置；它的后面全部符合。</p></details></li></ol><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li><a href="https://www.luogu.com.cn/problem/P7910">《插入排序》</a> <span class="v3-source">2021 CSP-J 第二轮 第 2 题</span><p>相同值按初始位置保序；单点改值后问排名</p><details><summary>卡住时看一条提示</summary><p>先写稳定比较，再做改值后的名次查询。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P8814">《解密》</a> <span class="v3-source">2022 CSP-J 第二轮 第 2 题</span><p>把条件推到两数和与积；用方程、整数根或单调边界检查</p><details><summary>卡住时看一条提示</summary><p>补整数判别式/整数根，验证和、积都满足题面。</p></details></li></ol><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li><a href="https://www.luogu.com.cn/problem/P11232">《超速检测》</a> <span class="v3-source">2024 CSP-S 第二轮 第 2 题</span><p>条件转成离散有效区间，再做区间选点</p><details><summary>卡住时看一条提示</summary><p>区间选点与最多不相交区间单独对比；测端点与乘法类型。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P9870">《双序列拓展》</a> <span class="v3-source">2023 NOIP 第 3 题</span><p>序列二维可达、局部条件与动态修改后的优化</p><details><summary>卡住时看一条提示</summary><p>能写小矩阵和单次判定即可先做部分分训练。</p></details></li></ol></section><p class="jumps lesson-next"><a href="K025.html#K025">上一节：BFS与等权最短步数</a> · <a href="#course-nav">回到课程目录</a> · <a href="K027.html#K027">下一节：二分答案与判定设计</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-27">返回目录</a><a rel="prev" href="K025.html">← 上一节</a><a rel="next" href="K027.html">下一节 →</a></nav></div><script src="../assets/js-08e89142476a.js" defer></script></body></html>

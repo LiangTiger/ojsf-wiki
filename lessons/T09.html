@@ -1,0 +1,64 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>最短路模型综合 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#T09">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 73 / 144 节 · T09</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-73">返回目录</a><a rel="prev" href="K064.html">← 上一节</a><a rel="next" href="K065.html">下一节 →</a></nav><main><article id="T09" aria-labelledby="T09-heading">
+<h2 id="T09-heading">73 · T09 最短路模型综合</h2><section class="v5main" id="T09-offline-v5"><h3>独立过关：不用打开洛谷</h3><p>S→A(2)、A→T(7)、S→B(3)、B→T(4)、S→T(8)。求最短和严格次短费用。先列路线，解释应不应该用普通 BFS。</p><details><summary>做完再看结果与错因</summary><p>最短 7，次短 8。每条边费用不同，边数不能代表总价，不能直接用普通 BFS。 若把直达 8 当最短，只看了一条边；按费用比较，而不是按经过几段路。</p></details><p><a href="#T09-reason-v5">卡住时回看本节推导</a> · <a rel="next" href="K065.html">过关后继续下一节</a></p></section><section class="v5main" id="T09-reason-v5"><h3>回补后复测：换一个条件</h3><p>独立题不用券时只按地点记状态。加上一张券后重新想：近处省钱是否会让远处更贵？ <a href="K063.html#K063-s2">卡住时回看前置知识</a></p><p>保持原图，增加一张券，可免一段。最短费用是多少？如果券不能用于 S→T 的直达边呢？</p><details><summary>写完再核对</summary><p>可用于直达时为 0；禁用直达后，免 A→T 的 7 元，只付 2。</p></details></section><section class="v2" id="T09-v2" aria-labelledby="T09-v2-head">
+<p class="v2-badge">新版 · 这节先做什么</p><h3 id="T09-v2-head">最短路模型综合</h3><p class="v2-scene">三张路线卡分别写「每段同样久」「时间不同但不返还」「优惠券限一次」。</p>
+<p class="v2-pre">卡在前面的做法，可回看：<a href="K064.html">K064 次短路与多距离维护</a>。</p>
+<section id="T09-think"><h4>1. 先用纸笔试</h4><p>前两张优先用什么？</p><details><summary>写完再核对</summary><p>等权用 BFS，非负不同权重用 Dijkstra。</p></details></section>
+<section id="T09-reason"><h4>2. 写一条可以检查的理由</h4><p>第三张为什么先改图，而不是只挑一个最快算法？</p><details><summary>试过再看理由</summary><p>优惠券改变后续机会，先把剩余资格写进状态。</p></details></section>
+<figure class="v3-diagram"><figcaption>同一道地图里，“最短”可能问不同东西</figcaption><ol><li><span>线路</span><strong>A 直达 C 要 10 分钟；A→B、B→C 各 3 分钟</strong></li><li><span>问最少走几段</span><strong>A→C，1 段</strong></li><li><span>问最少多少分钟</span><strong>A→B→C，6 分钟</strong></li><li><span>再加一张免时券</span><strong>若可免任意一段，直接 A→C，0 分钟</strong></li></ol><p>同一个地名是否必须分成多个状态？先确认路径上的额外资源会不会影响后面的选择。</p></figure><section id="T09-transfer"><h4>3. 不看解答，再做一个</h4><p>改成某段可返积分，让你从普通 Dijkstra 改判，为什么？</p><details><summary>做完看结果与回补</summary><p>出现负权，已确认点以后仍可能变小；要看是否有负环，另选算法。</p><p>如果没想出来，回看第 1 步先定目标，第 2 步再写一条能检查的理由。 <a href="#T09-think">回到第 1 步</a> · <a href="#T09-reason">回到第 2 步</a></p></details></section>
+</section><p class="v3-quick"><a href="#T09-models">跳到课末建模与选做题 ↓</a></p><h3 class="v2-next">继续：打开本节原训练材料</h3>
+<p class="jumps" aria-label="本课跳转"><a href="#T09-s5">独立过关</a> · <a href="#T09-s6">核对与回补</a> · <a href="#T09-s7">课末题</a></p>
+<p class="goal">55 分钟独立作答＋30 分钟订正。先只看 1–3 区。80 分以上且 C 能写清新增状态及合法转移，才算通过。</p>
+<h3 id="T09-s1">1. 正式训练：按由易到难提交</h3><p>先不打开题解。每题先写模型，再挑一组能手算的输入。建议先做第一题，其余题从小数据起步。</p><ol class="v4-tasks"><li><b>任务 A：</b><a href="https://www.luogu.com.cn/problem/B3647">B3647《【模板】Floyd》</a><p class="v4-meta">洛谷模板题 · 洛谷评级：普及 </p><details><summary>卡住再看：从哪一步入手</summary><p>中转点要放在最外层；相同端点之间有多条边时，初始化只保留最短的一条。</p></details></li><li><b>任务 B：</b><a href="https://www.luogu.com.cn/problem/P4779">P4779《【模板】单源最短路径（标准版）》</a><p class="v4-meta">洛谷模板题 </p><details><summary>卡住再看：从哪一步入手</summary><p>用邻接表和小根堆；同一节点的旧距离再次弹出时，先判断是否已过时。</p></details></li><li><b>任务 C：</b><a href="https://www.luogu.com.cn/problem/P9751">P9751《旅游巴士》</a><p class="v4-meta">CSP-J 2023 <a href="https://www.noi.cn/zxzy/lnzl/">赛事档案</a></p><details><summary>卡住再看：从哪一步入手</summary><p>先模拟小图，说明两次同站不一定是同状态。</p></details></li></ol><p>交卷后记录：通过哪一题、哪一步卡住、用哪个最小样例复现。原题有子任务时按原题计分，不再沿用自编卷分值。</p><p>下面的建模小例用于自查，不是正式提交题，离线也能做。</p><span id="T09-s2"></span><span id="T09-s3"></span><span id="T09-s4"></span><span id="T09-s5"></span><span id="T09-s6"></span><h3 id="T09-s7">7. 经典题解析：<a href="https://www.luogu.com.cn/problem/P1462" rel="noopener noreferrer">洛谷 P1462 通往奥格瑞玛的道路</a></h3>
+<details>
+<summary>交卷后看：费用是瓶颈，边的损耗才相加</summary>
+<p>题目限制边损耗总和≤b，目标是路径上（含两端）最大的单站费尽量小。给阈值 F，只让 f[u]≤F 的城市通过；跑一次 Dijkstra，最短损耗≤b 则合法。</p><p>阈值增大只会放开点，可以二分。例费 [1,8,4]，边 1—2(1)、2—3(1)、1—3(7)，b=2，阈值 4 不行，8 刚好可行。</p><p>阈值最大还不可达则输出 AFK。n≤10^4、m≤5×10^4，复杂度 O((n+(m+1)log(m+2))log(Fmax+2))，空间 O(n+m)。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;algorithm&gt;
+#include &lt;functional&gt;
+#include &lt;iostream&gt;
+#include &lt;queue&gt;
+#include &lt;utility&gt;
+#include &lt;vector&gt;
+using namespace std;
+struct Edge {int v,w;};
+int main() {
+    ios::sync_with_stdio(false);cin.tie(nullptr);
+    int n,m;long long budget;cin&gt;&gt;n&gt;&gt;m&gt;&gt;budget;
+    vector&lt;int&gt; fee(n+1);
+    for (int i=1;i&lt;=n;++i) cin&gt;&gt;fee[i];
+    vector&lt;vector&lt;Edge&gt;&gt; g(n+1);
+    while (m--) {
+        int u,v,w;cin&gt;&gt;u&gt;&gt;v&gt;&gt;w;
+        g[u].push_back({v,w});g[v].push_back({u,w});
+    }
+    auto can=[&amp;](int lim) {
+        if (fee[1]&gt;lim || fee[n]&gt;lim) return false; // 起终点也收费
+        vector&lt;long long&gt; d(n+1,1LL&lt;&lt;60);
+        using Item=pair&lt;long long,int&gt;;
+        priority_queue&lt;Item,vector&lt;Item&gt;,greater&lt;Item&gt;&gt; q;
+        d[1]=0;q.push({0,1});
+        while (!q.empty()) {
+            auto p=q.top();q.pop();
+            int u=p.second;
+            if (p.first!=d[u]) continue;
+            if (u==n) return true; // 只保留预算内的标签
+            for (const auto &amp;e:g[u]) {
+                long long cand=p.first+e.w;
+                if (fee[e.v]&lt;=lim &amp;&amp; cand&lt;=budget &amp;&amp; cand&lt;d[e.v]) {
+                    d[e.v]=cand;q.push({cand,e.v});
+                }
+            }
+        }
+        return false;
+    };
+    int l=0,r=*max_element(fee.begin(),fee.end());
+    if (!can(r)) {cout&lt;&lt;&quot;AFK\n&quot;;return 0;}
+    while (l&lt;r) {
+        int mid=l+(r-l)/2;
+        if (can(mid)) r=mid;
+        else l=mid+1;
+    }
+    cout&lt;&lt;l&lt;&lt;&#x27;\n&#x27;;
+}</code></pre></div>
+</details>
+<section class="v3-practice" id="T09-models"><h2>赛后建模小例（手算自查，不用提交）</h2><p>先完成原训练，交卷或复盘后再做下列变式。原卷仍不附答案。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：小图对照不同问法</b></p><p>A→B 3、B→C 4、A→C 9。分别问最少路段数和最低费用。</p><details><summary>做过再看：建模提示与核对</summary><p>问路段数时边等权，用 BFS 得 1；问钱时用非负最短路得 7。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：分路况处理是否有负边</b></p><p>A→B 4、A→C 2、B→C −3，分别模拟“先把 C 定死”和反复松弛。正确最低费用？</p><details><summary>做过再看：建模提示与核对</summary><p>先定死 C 会错成 2，负边可能稍后给出更优值。从 B 返现走到 C，最低是 1。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：多个目标的最短路径条件</b></p><p>路 A→B 2、B→C 2、A→C 5；两种选择：不停车或只在 B 停一次累计休息优惠 2。最低费用？</p><details><summary>做过再看：建模提示与核对</summary><p>把是否使用过停车优惠编码进状态，不能未经允许在边上直接普遍减价。经 B，用一次优惠后费用 2。</p></details></div></section><p class="jumps lesson-next"><a href="K064.html#K064">上一节：次短路与多距离维护</a> · <a href="#course-nav">回到课程目录</a> · <a href="K065.html#K065">下一节：Kruskal与最小生成树</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-73">返回目录</a><a rel="prev" href="K064.html">← 上一节</a><a rel="next" href="K065.html">下一节 →</a></nav></div><script src="../assets/js-0c5172b91d4e.js" defer></script></body></html>

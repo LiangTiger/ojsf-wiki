@@ -1,0 +1,67 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>线段树基础 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K077">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 88 / 144 节 · K077</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-88">返回目录</a><a rel="prev" href="K076.html">← 上一节</a><a rel="next" href="K078.html">下一节 →</a></nav><main><article id="K077" aria-labelledby="K077-heading">
+<h2 id="K077-heading">88 · K077 线段树基础</h2><section class="v2" id="K077-v2" aria-labelledby="K077-v2-head">
+<p class="v2-badge">新版 · 一步一步学</p><h3 id="K077-v2-head">线段树基础</h3><p class="v2-scene">教室分区保管图书，每次改一架的册数，也常查相邻几架的总数。</p>
+<p class="v2-pre">卡在前面的做法，可回看：<a href="K022.html">K022 递归与调用栈</a>、<a href="K029.html">K029 一维前缀和与区间统计</a>。</p>
+<section id="K077-think"><h4>1. 先用纸笔试</h4><p>四架各 1、3、2、4 册，若根管全段，它记多少？</p><details><summary>写完再核对</summary><p>10；两个孩子管左右两半，记 4 和 6。</p></details></section>
+<section id="K077-reason"><h4>2. 沿着同一个问题再想一步</h4><p>只改第 2 架，右半的和也要重算吗？</p><details><summary>试过再看理由</summary><p>不用；只有覆盖第 2 架的节点要更新。</p></details></section>
+<figure class="v3-diagram"><figcaption>把四格分成两半，更新后只重算一条链</figcaption><ol><li><span>原叶</span><strong>第 1 到 4 格是 [2] [1] [5] [3]</strong></li><li><span>中间层</span><strong>[1,2] 的和 3；[3,4] 的和 8</strong></li><li><span>根 [1,4]</span><strong>和 11</strong></li><li><span>第 2 格改 4</span><strong>左块变 6，根变 14，右块仍 8</strong></li></ol><p>若问第 2 到 3 格，选叶子 2 和 3 即可；不能把两个整半区间都加进去。</p></figure><section id="K077-transfer"><h4>3. 不看解答，再做一个</h4><p>把第 2 架从 3 改 5，问第 2–4 架共几册？</p><details><summary>做完看结果与回补</summary><p>11。查询拆成完整覆盖的小段相加。</p><p>卡在名词或做法：先对照第 1 步的核对；卡在计算或顺序：重新手推第 2 步，不先看代码。 <a href="#K077-think">回到第 1 步</a> · <a href="#K077-reason">回到第 2 步</a></p></details></section>
+</section><p class="v3-quick"><a href="#K077-models">跳到课末建模与选做题 ↓</a></p><h3 class="v2-next">继续：程序、练习和课末题</h3>
+<p class="jumps" aria-label="本课跳转"><a href="#K077-offline-v5">独立过关</a> · <a href="#K077-s6">核对与回补</a> · <a href="#K077-s7">课末题</a></p>
+<p class="goal">100 分钟。先画出区间怎样二分，再分别写建树、单点修改、区间查询。只动一个叶子时，不需要懒标记。</p>
+<h3 id="K077-s1">1. 先修自查</h3>
+<p>数组 [4,1,7,3,2] 切成 [1,3] 和 [4,5]。改第 3 格，只影响包含它的区间。不修改时 ST 表能快速查最大；一旦插入修改，重建整表通常不合适。</p>
+<section class="v5main" id="K077-reason-v5"><h3>先做一道小题，再看公式</h3><p>树状数组的块由下标决定；线段树把每段明确分两半，查询由多个相邻且不重叠的块组成。 <a href="K075.html#K075-s2">卡住时回看前置知识</a></p><p>根管 [1,5]，左右孩子管哪里？查 [3,5] 时，哪块能整段返回，哪块要继续切？</p><details><summary>写完再核对</summary><p>左右是 [1,3]、[4,5]。右块能直接返回，左块继续找只包含 3 的子段。</p></details></section><h3 id="K077-s2">2. 树上每个节点回答一个区间</h3>
+<p>节点 p 管闭区间 [l,r]，mid=l+(r−l)/2，两个孩子 p*2、p*2+1 分管 [l,mid] 与 [mid+1,r]。</p><p>同一个模板可以存和、最大值、最小值；父节点用相同的合并运算。初始化只给叶写值，再向上合并。</p>
+<p>修改沿唯一包含下标 x 的根叶路径，回来重算祖先。查询遇完全覆盖就直接读；否则只下到相交的孩子；左右都相交就合并。</p><p>若统一处理不相交区间，和返回 0、最大值应返回负无穷（不是 0）。这里用分支避免无交集。</p>
+<h3 id="K077-s3">3. 跟做：画出一条受影响的路径</h3>
+<p>数组 [4,1,7,3,2]。查询 [2,4] 最大是 7；将 a[3] 赋为 −2，修改路径 [1,5]→[1,3]→[3,3]，新查询 [2,4] 最大变 3。</p><p>第 6 区输入 5 3 / 4 1 7 3 2 / 2 2 4 / 1 3 -2 / 2 2 4，输出 7、3。只给叶赋值、不回溯合并时，[1,5] 会保留旧值。</p><p>把全区间查询再单独跑一次，正确的新根值是 4；只查被改的单点不能抓到漏回拉。</p>
+<h3 id="K077-s4">4. 改一条规则：加法不是赋值</h3>
+<p>当前 a[3]=7，操作「加 −2」得 5；操作「改成 −2」得 −2。即使树形完全相同，修改叶值的语句必须按题面写。若改为全区间加，逐点修改会太慢，第 89 节处理整段懒标记。</p>
+<section class="v5main" id="K077-offline-v5"><h3>独立过关：不用打开洛谷</h3><p>数组 3、1、4、1、5。先求 [2,4] 和，再把第 3 项改为 −2。写修改后 [2,4] 和与根节点和。</p><details><summary>做完再看结果与错因</summary><p>原来 6，之后 0，根节点 8。 若根仍是 14，忘了从改变的叶子向上重算父节点；若一直输出中间项，区分查询与更新。</p></details><p><a href="#K077-reason-v5">卡住时回看本节推导</a> · <a rel="next" href="K078.html">过关后继续下一节</a></p></section><h3 id="K077-s5">5. 洛谷上机实践（先完成离线过关）</h3><p>先读原题，自己写出输入、输出和一道边界样例。用 Dev-C++ 按 C++14 编写，跑过样例再提交。</p><ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P2068">P2068《统计和》</a><p class="v4-meta">洛谷区间查询题 </p><details><summary>卡住再看：从哪一步入手</summary><p>严格区分增加某个位置与读取一段和；本课推荐练线段树，不把能用其他结构视为错误。</p></details></li></ol><h3 id="K077-s6">6. 核对与回补</h3><p>先用手算对照一个最小例和一个边界例。若样例过了但评测未通过，回看本课最小例，找出程序出现不同结果的第一步，再提交。</p><p>暂时不能联网，可先完成课末三个不看答案的建模小例，联网后再补交。手算通过不等于通过原题评测。</p><p>这道题可能在原课末解析中再出现。请先独立提交，再看下面的解析。</p><h3 id="K077-s7">7. 经典题解析：<a href="https://www.luogu.com.cn/problem/P2068" rel="noopener noreferrer">洛谷 P2068 统计和</a></h3>
+<p>最多 10^5 个初始为 0 的数与 2×10^5 次操作，允许单点增加和查询区间和。区间和可由不重叠两孩子的和得到；</p><p>叶使用 +=，父用加法，整棵初始为零无需递归建树。例 5 / 4 / x 3 7 / x 3 2 / y 2 4 / y 1 2，输出 9、0。题面允许 n=0；</p><p>合法下标约束下不会有任何操作。边界和可超过 int，使用 long long。修改与查询 O(log(n+1))，空间 O(n)。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;vector&gt;
+using namespace std;
+class Seg {
+    int n;
+    vector&lt;long long&gt; t;
+    static long long merge(long long a,long long b) {return a+b;}
+    void init(int p,int l,int r,const vector&lt;long long&gt;&amp; a) {
+        if (l==r) {t[p]=a[l];return;}
+        int m=l+(r-l)/2;
+        init(2*p,l,m,a);init(2*p+1,m+1,r,a);
+        t[p]=merge(t[2*p],t[2*p+1]);
+    }
+    void update(int p,int l,int r,int x,long long v) {
+        if (l==r) {t[p] += v;return;} // 只在叶上改原值
+        int m=l+(r-l)/2;
+        if (x&lt;=m) update(2*p,l,m,x,v);
+        else update(2*p+1,m+1,r,x,v);
+        t[p]=merge(t[2*p],t[2*p+1]); // 子区间变动后重算父区间
+    }
+    long long query(int p,int l,int r,int x,int y) const {
+        if (x&lt;=l &amp;&amp; r&lt;=y) return t[p];
+        int m=l+(r-l)/2;
+        if (y&lt;=m) return query(2*p,l,m,x,y);
+        if (x&gt;m) return query(2*p+1,m+1,r,x,y);
+        return merge(query(2*p,l,m,x,y),query(2*p+1,m+1,r,x,y));
+    }
+public:
+    explicit Seg(int n):n(n),t(4*n+4) {}
+    void init(const vector&lt;long long&gt;&amp; a) {init(1,1,n,a);}
+    void update(int x,long long v) {update(1,1,n,x,v);}
+    long long query(int x,int y) const {return query(1,1,n,x,y);}
+};
+int main() {
+    ios::sync_with_stdio(false);cin.tie(nullptr);
+    int n,q;cin&gt;&gt;n&gt;&gt;q;
+    Seg seg(n); // 全零，不额外建树
+    while (q--) {
+        char op;int x;cin&gt;&gt;op&gt;&gt;x;
+        if (op==&#x27;x&#x27;) {long long add;cin&gt;&gt;add;seg.update(x,add);}
+        else {int r;cin&gt;&gt;r;cout&lt;&lt;seg.query(x,r)&lt;&lt;&#x27;\n&#x27;;}
+    }
+}</code></pre></div>
+<section class="v3-practice" id="K077-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：分数可被更正的区间最大值</b></p><p>分数 [2,6,1,4]，把第二项更正为 3，问区间 [2,4] 的最大分。</p><details><summary>做过再看：建模提示与核对</summary><p>只重算包含第二项的节点；查询时合并所覆盖块的最大值。答案 4。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：维护一段的多个统计量</b></p><p>货架 [2,3,6,5]，把 3 改为 4。问前 3 个位置的总和和偶数个数。</p><details><summary>做过再看：建模提示与核对</summary><p>每节点同时记总和与偶数个数，两项分别相加合并。答案 12 和 3 个。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：按活着的编号排名找位置</b></p><p>还有编号 1、3、5、6 没被划掉。删编号 3 后，第 2 个未划掉的编号是多少？</p><details><summary>做过再看：建模提示与核对</summary><p>叶子记录 0/1，按左儿子人数决定走向，去右时减掉左边的活着人数。答案 5。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li><a href="https://www.luogu.com.cn/problem/P7963">《棋局》</a> <span class="v3-source">2021 NOIP 第 4 题</span><p>动态连通与合并集合上的信息，线段树合并等进阶实现</p><details><summary>卡住时看一条提示</summary><p>并查集会找根只是前置；先练集合信息随合并更新。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P8868">《比赛》</a> <span class="v3-source">2022 NOIP 第 4 题</span><p>把朴素配对计数改成贡献维护与数据结构优化</p><details><summary>卡住时看一条提示</summary><p>先做小数据按定义对拍，不承诺模板直接覆盖。</p></details></li></ol></section><p class="jumps lesson-next"><a href="K076.html#K076">上一节：树状数组变形与逆序对</a> · <a href="#course-nav">回到课程目录</a> · <a href="K078.html#K078">下一节：区间修改与懒标记</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-88">返回目录</a><a rel="prev" href="K076.html">← 上一节</a><a rel="next" href="K078.html">下一节 →</a></nav></div><script src="../assets/js-177c484bb610.js" defer></script></body></html>

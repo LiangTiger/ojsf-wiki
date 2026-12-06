@@ -1,0 +1,82 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>多重背包与二进制拆分 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-1fa8cd79d320.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K044">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 48 / 144 节 · K044</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-48">返回目录</a><a rel="prev" href="K043.html">← 上一节</a><a rel="next" href="K045.html">下一节 →</a></nav><main><article id="K044" aria-labelledby="K044-heading">
+<h2 id="K044-heading">K044 · 多重背包与二进制拆分</h2><section class="v2" id="K044-v2" aria-labelledby="K044-v2-head">
+<p class="v2-badge">新版 · 一步一步学</p><h3 id="K044-v2-head">多重背包与二进制拆分</h3><p class="v2-scene">班里可以买同款奖品，但店里只剩 7 份。你不想把每一份都重复算一遍。</p>
+<p class="v2-pre">卡在前面的做法，可回看：<a href="K042.html">K042 0-1背包与空间压缩</a>、<a href="K043.html">K043 完全背包与循环顺序</a>、<a href="K033.html">K033 位运算与集合编码</a>。</p>
+<section id="K044-think"><h4>1. 先用纸笔试</h4><p>按 1、2、4 份打包，能选出 6 份吗？</p><details><summary>写完再核对</summary><p>能，选 2 加 4；能凑出 0 至 7。</p></details></section>
+<section id="K044-reason"><h4>2. 沿着同一个问题再想一步</h4><p>库存 6 份，能直接拆 1、2、4 吗？</p><details><summary>试过再看理由</summary><p>不行，一共成了 7；后面一包应截成 3。</p></details></section>
+<section id="K044-transfer"><h4>3. 不看解答，再做一个</h4><p>把 5 份拆为 1、2、2，能买 4 份吗？</p><details><summary>做完看结果与回补</summary><p>可以，两包 2 可以分别选，各只用一次。</p><p>卡在名词或做法：先对照第 1 步的核对；卡在计算或顺序：重新手推第 2 步，不先看代码。 <a href="#K044-think">回到第 1 步</a> · <a href="#K044-reason">回到第 2 步</a></p></details></section>
+</section><p class="v3-quick"><a href="#K044-models">跳到课末建模与选做题 ↓</a></p><h3 class="v2-next">继续：程序、练习和课末题</h3>
+<p class="jumps" aria-label="本课跳转"><a href="#K044-offline-v5">独立过关</a> · <a href="#K044-s6">核对与回补</a> · <a href="#K044-s7">课末题</a></p>
+<p class="goal">建议 80–90 分钟。每种库存有限，先做按数量枚举，再证二进制分包保持可选数量。先修 K042、K043、K033。</p>
+<h3 id="K044-s1">1. 快测：有限库存介于两者之间</h3>
+<p>容量 10，每件重量 2、价值 3；库存 3 件。按 0-1、完全和本题规则分别得多少？</p>
+<details>
+<summary>核对</summary>
+<p>只允许一件是 3；不限量是 15；库存 3 件是 9。题目给有限库存时，不能用完全背包正序直接替代。</p>
+</details>
+<section class="v5main" id="K044-reason-v5"><h3>先做一道小题，再看公式</h3><p>不限量的同款改为只剩几件。一个数用二进制表示和把库存分成可选包是两回事：包的总数不能超过库存。 <a href="K043.html#K043-s3">卡住时回看前置知识</a></p><p>库存 10，先拿 1、2、4 打包，剩 3 该怎样放？选 6 件时举出两个不同分包表示。</p><details><summary>写完再核对</summary><p>拆成 1、2、4、3；6 可用 2+4 或 1+2+3。两种表示同一用量，不影响求最优，但不能直接拿来数原方案。</p></details></section><h3 id="K044-s2">2. 数量也是一种选择</h3>
+<p>对一种物品，选 t 件必须满足 0≤t≤库存且 t×w≤容量；全部候选从上一行取。直接枚举 O(nV·最大库存)。</p><p>库存很大时，先截成 min(库存,V/w)，然后从 1、2、4…分包，剩下不足下一包时单独作末包。以 13 件为例拆成 1、2、4、6：前 3 包覆盖 0–7；</p><p>末包可把范围扩到 6–13，两段重叠，故不漏。一般地，已有包能凑出 0…S，新包大小 b≤S+1，则能连续覆盖到 S+b；总包量等于有效库存，所以不会多选。</p>
+<h3 id="K044-s3">3. 先猜再跑：小规模数量枚举</h3>
+<p>输入 n、V（0≤n,V≤100），接 n 行 w、v、k，分别为重量、价值和数量（1≤w≤1000，0≤v,k≤100）。求不超过容量的最大收益。这份慢程序可做小数据对拍。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+int main() {
+    int n,V;
+    cin &gt;&gt; n &gt;&gt; V;
+    vector&lt;int&gt; prev(V+1,0),next(V+1,0);
+    for (int i=0;i&lt;n;++i) {
+        int w,v,k;
+        cin &gt;&gt; w &gt;&gt; v &gt;&gt; k;
+        next=prev;
+        for (int c=0;c&lt;=V;++c) {
+            for (int t=1;t&lt;=k &amp;&amp; t&lt;=c/w;++t)
+                next[c]=max(next[c],prev[c-t*w]+t*v);  // 一次确定该类件数，只读旧行。
+        }
+        prev.swap(next);
+    }
+    cout &lt;&lt; prev[V] &lt;&lt; &#x27;\n&#x27;;
+    return 0;
+}</code></pre></div>
+<p>输入 <code>1 10 2 3 3</code>→9；<code>2 8 2 3 2 4 8 1</code>→14。</p>
+<h3 id="K044-s4">4. 补一处，再改一处</h3>
+<p>把 6 件拆成 1、2、___。要取 5 件，选哪些包？把拆得的包当完全背包物品，会发生什么？</p>
+<details>
+<summary>核对</summary>
+<p>末包 3，取 2+3。每包只能选一次；正序可能重复拿某包，使选出的原物品数超过库存。剩余包即使和前一个大小相同，也必须作为独立的包处理。</p>
+</details>
+<section class="v5main" id="K044-offline-v5"><h3>独立过关：不用打开洛谷</h3><p>商店甲款重 2 值 5、库存 2，乙款重 3 值 8、库存 3，限重 8。写最大值和用量；若乙库存改为 1，再算一次。</p><details><summary>做完再看结果与错因</summary><p>原来甲 1、乙 2，值 21；改后甲 2、乙 1，值 18。 若计算时出现超库存，先列用量上界，再看是否错误读了本组新表。</p></details><p><a href="#K044-reason-v5">卡住时回看本节推导</a> · <a rel="next" href="K045.html">过关后继续下一节</a></p></section><h3 id="K044-s5">5. 洛谷上机实践（先完成离线过关）</h3><p>先读原题，自己写出输入、输出和一道边界样例。用 Dev-C++ 按 C++14 编写，跑过样例再提交。</p><ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P1776">P1776《宝物筛选》</a><p class="v4-meta">洛谷多重背包题 </p><details><summary>卡住再看：从哪一步入手</summary><p>同一种宝物有明确库存。先手推怎样用少数几包覆盖 0 到库存件数，再做 0-1 转移。</p></details></li></ol><h3 id="K044-s6">6. 核对与回补</h3><p>先用手算对照一个最小例和一个边界例。若样例过了但评测未通过，回看本课最小例，找出程序出现不同结果的第一步，再提交。</p><p>暂时不能联网，可先完成课末三个不看答案的建模小例，联网后再补交。手算通过不等于通过原题评测。</p><p>这道题可能在原课末解析中再出现。请先独立提交，再看下面的解析。</p><h3 id="K044-s7">7. 经典训练题解析：宝物筛选</h3>
+<p><a href="https://www.luogu.com.cn/problem/P1776" rel="noopener noreferrer">洛谷 P1776 · 宝物筛选</a>。原题首行 n、W，后续每行是 <strong>价值 v、重量 w、件数 m</strong>，与上题的字段顺序不同。n≤100，W≤40000，v≤1000，库存总和≤10^5，求不超载的最大价值。</p>
+<details>
+<summary>推导、正确性与程序</summary>
+<p>把库存逐件拆成 0-1 物品会接近 4×10^9 次更新。用第 2 节的包表示每种可取数量 0…h，每个包相当于取对应件数，重量和价值也成倍。</p><p>两种建模得到的所有合法总重量和总价值相同，原问题的最优值不变。例 <code>2 8 3 2 2 8 4 1</code>→14，特别先核对输入是 v 再 w。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n,W;
+    cin &gt;&gt; n &gt;&gt; W;
+    vector&lt;long long&gt; f(W+1,0);
+    for (int i=0;i&lt;n;++i) {
+        int w,m;
+        long long v;
+        cin &gt;&gt; v &gt;&gt; w &gt;&gt; m;  // 原题先价值，再重量，再件数。
+        int left=min(m,W/w);
+        for (int p=1;left&gt;0;p*=2) {
+            int q=min(p,left), weight=q*w;
+            long long value=q*v;
+            for (int j=W;j&gt;=weight;--j) f[j]=max(f[j],f[j-weight]+value);
+            left-=q;
+        }
+    }
+    cout &lt;&lt; f[W] &lt;&lt; &#x27;\n&#x27;;
+    return 0;
+}</code></pre></div>
+<p>用容量 0、恰取库存上限、尾包不是 2 的幂组成三种反例。复杂度同上。</p>
+</details>
+<section class="v3-practice" id="K044-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：按库存限量购买</b></p><p>书签重 2、值 3，库存 2；钥匙扣重 3、值 5，库存 1。容量 7 时最大价值多少？</p><details><summary>做过再看：建模提示与核对</summary><p>每种枚举使用件数，不超过库存。两枚书签和一枚钥匙扣刚好装下，得 11。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：库存打包减少操作</b></p><p>同款文具库存 13 件。打成 1、2、4、6 件四包，每包最多选一次。能否恰好拿 11 件、13 件？</p><details><summary>做过再看：建模提示与核对</summary><p>每一包都变成一件 01 背包物品。11＝1＋4＋6，13 是四包全选；连续可凑范围依次到 1、3、7、13。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：按重量余数维护最优</b></p><p>零食重量 2、价值 3，每种最多买 2 件，只有这一种。容量 5 的最好值是多少？容量 4 会用到哪几个旧状态？</p><details><summary>做过再看：建模提示与核对</summary><p>容量按除以 2 的余数成列，同一列只允许往前看至多 2 步。容量 4 看旧容量 4、2、0；容量 5 最优 6。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc286/tasks/abc286_d">《Money in Hand》</a> <span class="v3-source">AtCoder ABC 286 D</span><p>各种硬币数量有限的恰好付款</p><details><summary>卡住时看一条提示</summary><p>每种金额有库存上限；先画纸表枚举使用几枚，再比较二进制拆分后的 01 背包怎样保留库存约束。</p></details></li></ol></section><p class="jumps lesson-next"><a href="K043.html#K043">上一节：完全背包与循环顺序</a> · <a href="#course-nav">回到课程目录</a> · <a href="K045.html#K045">下一节：分组与依赖背包</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-48">返回目录</a><a rel="prev" href="K043.html">← 上一节</a><a rel="next" href="K045.html">下一节 →</a></nav></div><script src="../assets/js-e759e8764b72.js" defer></script></body></html>

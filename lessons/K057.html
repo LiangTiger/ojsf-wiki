@@ -1,0 +1,82 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>带权并查集与关系约束 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K057">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 64 / 144 节 · K057</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-64">返回目录</a><a rel="prev" href="K056.html">← 上一节</a><a rel="next" href="K058.html">下一节 →</a></nav><main><article id="K057" aria-labelledby="K057-heading">
+<h2 id="K057-heading">64 · K057 带权并查集与关系约束</h2><section class="v2" id="K057-v2" aria-labelledby="K057-v2-head">
+<p class="v2-badge">新版 · 一步一步学</p><h3 id="K057-v2-head">带权并查集与关系约束</h3><p class="v2-scene">运动会有三种队色，颜色关系按红、蓝、绿循环。只问两人相差几步，不一定知道绝对颜色。</p>
+<p class="v2-pre">卡在前面的做法，可回看：<a href="K056.html">K056 并查集与集合合并</a>、<a href="K036.html">K036 模运算与快速幂</a>。</p>
+<section id="K057-think"><h4>1. 先用纸笔试</h4><p>按模 3，A−B=1、B−C=1，A−C 是多少？</p><details><summary>写完再核对</summary><p>2。沿两段相加，再对 3 取余。</p></details></section>
+<section id="K057-reason"><h4>2. 沿着同一个问题再想一步</h4><p>把关系改写成 C−A，应怎样算？</p><details><summary>试过再看理由</summary><p>先倒转符号，−2 取 0 至 2 的代表，得到 1。</p></details></section>
+<section id="K057-transfer"><h4>3. 不看解答，再做一个</h4><p>若有人又说 A−C=0，三句话能同时成立吗？</p><details><summary>做完看结果与回补</summary><p>不能；前两句话已推出 A−C=2。</p><p>卡在名词或做法：先对照第 1 步的核对；卡在计算或顺序：重新手推第 2 步，不先看代码。 <a href="#K057-think">回到第 1 步</a> · <a href="#K057-reason">回到第 2 步</a></p></details></section>
+</section><p class="v3-quick"><a href="#K057-models">跳到课末建模与选做题 ↓</a></p><h3 class="v2-next">继续：程序、练习和课末题</h3>
+<p class="jumps" aria-label="本课跳转"><a href="#K057-offline-v5">独立过关</a> · <a href="#K057-s6">核对与回补</a> · <a href="#K057-s7">课末题</a></p>
+<p class="goal">100 分钟。把“同一组”升级为“知道两者差多少”。公式必须从自己定义的方向推出来，不靠背正负号。</p>
+<h3 id="K057-s1">1. 先修自查</h3>
+<p>三个朝向编号 0、1、2，循环计数。2−0≡2，反过来 0−2≡1（模 3）。C++ 的 -2%3 可能是负值，使用 norm(v)=(v%3+3)%3。</p><p>第 63 节的普通并查集只判断组，不保存两点的相对差。</p>
+<section class="v5main" id="K057-reason-v5"><h3>先做一道小题，再看公式</h3><p>同组只说明能比较；知道彼此方向或差值，才可给组成员多记一个相对量。先固定方向，别把 c[x]−c[y] 与反过来混写。 <a href="K056.html#K056-s2">卡住时回看前置知识</a></p><p>在模 3 下，c[2]−c[1]=1，c[3]−c[2]=2。c[3]−c[1] 等于几？再给 c[3]−c[1]=1，应接受吗？</p><details><summary>写完再核对</summary><p>1+2 同余于 0；新条件矛盾，不应改旧关系去硬满足它。</p></details></section><h3 id="K057-s2">2. 向父亲定义差值</h3>
+<p>设隐含状态为 c[x]，权 w[x]=c[x]−c[parent[x]]（模 M）。</p><p>路径压缩时先保存旧父 p、递归更新 p，再把 w[x] 加上更新后的 w[p]，于是 w[x] 变成 c[x]−c[root]。不能先覆盖父亲再找旧边。</p>
+<p>若约束是 c[x]−c[y]=d，找根后令 rx、ry 分别为代表，px=w[x]、py=w[y]。同根：比较 norm(px−py) 与 d。异根若把 rx 挂到 ry：</p>
+<p>c[rx]−c[ry]=(c[x]−px)−(c[y]−py)=d+py−px。若反向挂，根边权取相反数后规范化。只有一致的约束才进入结构；不同根之间的关系原本未知，不等于差值 0。</p>
+<h3 id="K057-s3">3. 跟做：先写 c 的方程，再写程序</h3>
+<div class="table-scroll"><table><thead><tr><th scope="col">输入关系（模 3）</th><th scope="col">可以推出</th></tr></thead>
+<tbody>
+<tr><td>c[1]−c[2]=1</td><td>1 与 2 的差为 1</td></tr>
+<tr><td>c[2]−c[3]=1</td><td>1 与 3 的差为 2</td></tr>
+<tr><td>c[1]−c[3]=1</td><td>矛盾，不录入</td></tr>
+<tr><td>问 c[3]−c[1]</td><td>1，而非 −2</td></tr>
+</tbody></table></div>
+<p>自测第 7 区程序：3 4 / 2 1 2 / 2 2 3 / 2 1 3 / 1 1 1，输出 1。保留了两条真的，第三条假，第四条是合法同类。</p>
+<p>再在纸上单独测试压缩和反挂：模 3 依次加入 (1,2,1)、(3,4,1)、(2,3,1)。</p><p>按程序的等大处理，fa[1]=2、w[1]=1，之后 fa[2]=4、w[2]=2。查询 1 到 4 时，w[1] 变成 (1+2) mod 3=0。</p><p>若再加 (4,5,1)，大组 4 在左，反向挂 5 到 4，w[5]=2。只测模 2 看不出变号错误，所以至少手验一组模 3。</p>
+<h3 id="K057-s4">4. 改一条规则：只问同向或反向</h3>
+<p>取 M=2。差值 0 表示同向，1 表示反向；两次反向推出同向。异根查询不应输出 0。若改成模 4，合并和压缩仍是同一套推导，归一化的模数改变。</p>
+<aside class="quiz"><form data-correct="1" data-good="对，正向差是 2，反向 −2 归一化为 1。" data-bad="先做正向相加，再倒转方向，别把 −2 当成 2。"><fieldset><legend>点一下自测：模 3 下，c[1]−c[2]=1，c[2]−c[3]=1。c[3]−c[1] 是多少？</legend><label><input required type="radio" name="answer" value="0"> 0</label><label><input required type="radio" name="answer" value="1"> 1</label><label><input required type="radio" name="answer" value="2"> 2</label></fieldset><button type="submit">检查我的判断</button><p class="feedback" id="K057-feedback" role="status"></p></form></aside>
+<section class="v5main" id="K057-offline-v5"><h3>独立过关：不用打开洛谷</h3><p>三个物品记录整数刻度差：b−a=4、c−b=−1。询问 a−c 和 c−a，再判断新说法 a−c=3 能否同时成立。</p><details><summary>做完再看结果与错因</summary><p>a−c=−3；c−a=3；新说法不能成立。 若两问同号，给箭头明确方向再相加。路径压缩后保存的是到新父节点的相对量。</p></details><p><a href="#K057-reason-v5">卡住时回看本节推导</a> · <a rel="next" href="K058.html">过关后继续下一节</a></p></section><h3 id="K057-s5">5. 洛谷上机实践（先完成离线过关）</h3><p>先读原题，自己写出输入、输出和一道边界样例。用 Dev-C++ 按 C++14 编写，跑过样例再提交。</p><ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P2024">P2024《食物链》</a><p class="v4-meta">NOI 2001 <a href="https://www.noi.cn/zxzy/lnzl/">赛事档案</a></p><details><summary>卡住再看：从哪一步入手</summary><p>把相对关系编码成模 3 的差。先统一正负方向，再测同一个点的矛盾陈述。</p></details></li></ol><h3 id="K057-s6">6. 核对与回补</h3><p>先用手算对照一个最小例和一个边界例。若样例过了但评测未通过，回看本课最小例，找出程序出现不同结果的第一步，再提交。</p><p>暂时不能联网，可先完成课末三个不看答案的建模小例，联网后再补交。手算通过不等于通过原题评测。</p><p>这道题可能在原课末解析中再出现。请先独立提交，再看下面的解析。</p><h3 id="K057-s7">7. 真题解析：<a href="https://www.luogu.com.cn/problem/P2024" rel="noopener noreferrer">NOI 2001 食物链 · 洛谷 P2024</a></h3>
+<p>n≤5×10^4，句子数≤10^5，不能枚举 3^n 种身份。给 A、B、C 分别编号 0、2、1，这样“x 吃 y”就是 c[x]−c[y]≡1。</p><p>同类差 0，采用第 2 区的根边公式。旧知识图中的路径约束可压为根差值；异根连接总能通过整体平移其中一组来满足新关系，同根不相符才矛盾。第 3 区手算会拒绝第三句。</p><p>编号原始范围可能超 int，先读 long long 再验合法；x 吃 x 会被同根差 0 自动拒绝。不让假话污染后续判断。O((n+q)α(n))、O(n)。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+using namespace std;
+class Relation {
+    int mod;
+    vector&lt;int&gt; fa,w,sz;
+    int norm(int a) const { return (a%mod+mod)%mod; }
+public:
+    Relation(int n,int m):mod(m),fa(n+1),w(n+1),sz(n+1,1) {
+        for (int i=1;i&lt;=n;++i) fa[i]=i;
+    }
+    int find(int x) {
+        if (fa[x]==x) return x;
+        int p=fa[x];                  // 先保留旧父亲的编号
+        int r=find(p);               // w[p] 已更新成 p 到根的差
+        w[x]=norm(w[x]+w[p]); fa[x]=r;
+        return r;
+    }
+    int query(int x,int y) {
+        int rx=find(x);
+        int ry=find(y);
+        return rx==ry ? norm(w[x]-w[y]) : -1;
+    }
+    bool add(int x,int y,int d) {
+        int rx=find(x);
+        int ry=find(y);
+        if (rx==ry) return norm(w[x]-w[y])==d;
+        int z=norm(d+w[y]-w[x]);     // 若 rx 挂到 ry，权为 c[rx]-c[ry]
+        if (sz[rx]&lt;=sz[ry]) {
+            fa[rx]=ry; w[rx]=z; sz[ry]+=sz[rx];
+        } else {
+            fa[ry]=rx; w[ry]=norm(-z); sz[rx]+=sz[ry]; // 反向挂，差值变号
+        }
+        return true;
+    }
+};
+int main() {
+    ios::sync_with_stdio(false); cin.tie(nullptr);
+    int n,q; cin &gt;&gt; n &gt;&gt; q;
+    Relation r(n,3);
+    int lies=0;
+    while (q--) {
+        int d; long long x,y; cin &gt;&gt; d &gt;&gt; x &gt;&gt; y;
+        // 先按原始范围验合法，再转为数组下标
+        if (x&lt;1 || x&gt;n || y&lt;1 || y&gt;n) { ++lies; continue; }
+        if (!r.add(static_cast&lt;int&gt;(x),static_cast&lt;int&gt;(y),d-1)) ++lies;
+    }
+    cout &lt;&lt; lies &lt;&lt; &#x27;\n&#x27;;
+}</code></pre></div>
+<section class="v3-practice" id="K057-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：维护两点数值差</b></p><p>A 比 B 高 3 米、B 比 C 高 2 米。A 比 C 高多少？如果又说 A 比 C 高 4 米会怎样？</p><details><summary>做过再看：建模提示与核对</summary><p>以带符号的高度差沿代表累加，A−C＝3＋2＝5，新说法矛盾。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：两类标签的相同与相反</b></p><p>A、B 要分不同组，B、C 要分不同组。能再要求 A、C 不同组吗？</p><details><summary>做过再看：建模提示与核对</summary><p>记录点与代表的异或关系；不同两次变成相同，所以新要求冲突。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：三种循环身份</b></p><p>游戏有 0、1、2 三类，若 (x−y) 对 3 取余为 1，则 x 克 y。A 克 B、B 克 C 后，A 和 C 谁克谁？</p><details><summary>做过再看：建模提示与核对</summary><p>把差值放到模 3 上，A−C≡2，C−A≡1，所以 C 克 A。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc087/tasks/arc090_b">《People on a Line》</a> <span class="v3-source">AtCoder ABC 087 D</span><p>给每对点指定距离差</p><details><summary>卡住时看一条提示</summary><p>以一个点为零传播相对坐标；再次走到已赋值点时检查差值是否一致。可用邻接表遍历；额外对照带权并查集。</p></details></li></ol><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li><a href="https://www.luogu.com.cn/problem/P9869">《三值逻辑》</a> <span class="v3-source">2023 NOIP 第 2 题</span><p>顺序赋值先做符号压缩，再处理关系图和带反转约束</p><details><summary>卡住时看一条提示</summary><p>补不可把赋值顺序当方程顺序的反例，三态分类独练。</p></details></li></ol></section><p class="jumps lesson-next"><a href="K056.html#K056">上一节：并查集与集合合并</a> · <a href="#course-nav">回到课程目录</a> · <a href="K058.html#K058">下一节：拓扑排序与依赖关系</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-64">返回目录</a><a rel="prev" href="K056.html">← 上一节</a><a rel="next" href="K058.html">下一节 →</a></nav></div><script src="../assets/js-a11ea7e92495.js" defer></script></body></html>

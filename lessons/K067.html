@@ -1,0 +1,56 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>二分图染色与奇环 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K067">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 76 / 144 节 · K067</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-76">返回目录</a><a rel="prev" href="K066.html">← 上一节</a><a rel="next" href="K068.html">下一节 →</a></nav><main><article id="K067" aria-labelledby="K067-heading">
+<h2 id="K067-heading">76 · K067 二分图染色与奇环</h2><section class="v2" id="K067-v2" aria-labelledby="K067-v2-head">
+<p class="v2-badge">新版 · 一步一步学</p><h3 id="K067-v2-head">二分图染色与奇环</h3><p class="v2-scene">安排两组值日：有冲突的同学必须分在不同组。</p>
+<p class="v2-pre">卡在前面的做法，可回看：<a href="K055.html">K055 图的存储与连通遍历</a>、<a href="K025.html">K025 BFS与等权最短步数</a>。</p>
+<section id="K067-think"><h4>1. 先用纸笔试</h4><p>A 与 B 冲突、B 与 C 冲突，A 和 C 应同组还是分组？</p><details><summary>写完再核对</summary><p>应同组；都得跟 B 不同组。</p></details></section>
+<section id="K067-reason"><h4>2. 沿着同一个问题再想一步</h4><p>如果 A 和 C 又互相冲突，会发生什么？</p><details><summary>试过再看理由</summary><p>同组和分组都被强制，三角形不可能用两种颜色。</p></details></section>
+<figure class="v3-diagram"><figcaption>朋友坐对桌，三人绕一圈会冲突</figcaption><ol><li><span>要求</span><strong>每条线两侧不能同组</strong></li><li><span>链 A—B—C</span><strong>A 甲，B 乙，C 甲</strong></li><li><span>闭环加 C—A</span><strong>C 和 A 同组，发生冲突</strong></li></ol><p>如果换成 A—B—C—D—A 共四个点，按甲乙甲乙是否能闭合？</p></figure><section id="K067-transfer"><h4>3. 不看解答，再做一个</h4><p>四人围成四边形，每相邻冲突，可以怎样分？</p><details><summary>做完看结果与回补</summary><p>交替分，A、C 一组，B、D 一组。</p><p>卡在名词或做法：先对照第 1 步的核对；卡在计算或顺序：重新手推第 2 步，不先看代码。 <a href="#K067-think">回到第 1 步</a> · <a href="#K067-reason">回到第 2 步</a></p></details></section>
+</section><p class="v3-quick"><a href="#K067-models">跳到课末建模与选做题 ↓</a></p><h3 class="v2-next">继续：程序、练习和课末题</h3>
+<p class="jumps" aria-label="本课跳转"><a href="#K067-offline-v5">独立过关</a> · <a href="#K067-s6">核对与回补</a> · <a href="#K067-s7">课末题</a></p>
+<p class="goal">90 分钟。判定能否把无向图分成两组，每条边跨组；看到同色冲突知道如何追到一条奇环。</p>
+<h3 id="K067-s1">1. 先修自查</h3>
+<p>1—2—3—4—1 能交替用 0、1 染色；1—2—3—1 走三步回到起点，颜色却要求翻转三次，不可能。先把原图画成无向图，不能只存其中一个方向。</p>
+<section class="v5main" id="K067-reason-v5"><h3>先做一道小题，再看公式</h3><p>BFS 不只可记距离，也能每过一条边换颜色。不相连的地点没被涂到，也要另开一轮。 <a href="K055.html#K055-s2">卡住时回看前置知识</a></p><p>A—B—C—A。A 涂红后，沿 A—B—C 推出 C 该涂什么？边 C—A 会发生什么？</p><details><summary>写完再核对</summary><p>C 红；与 C—A 两端须异色矛盾。经过奇数条边回起点，就会被要求换色。</p></details></section><h3 id="K067-s2">2. 每条边都是异色约束</h3>
+<p>从每个未染节点开始 BFS，种子染 0，沿边把邻居设成 1−color[u]；已染邻居若同色，则不可能二分。为什么能证明有奇环？</p><p>BFS 树路径上每走一边变色，同色两点在树上的路径长度为偶数；再加同色边就闭合成奇环。自环本身是长度 1 的冲突。</p>
+<p>无冲突就给出了符合所有约束的染色。每个连通块可以独立翻色，但同一块内不能任意改单个顶点。检查全图必须遍历孤点和所有分量，不能只从 1 开始。</p><p>若题目要求交回奇环而不是只判 NO，需要另存 BFS 父亲，再沿两个同色点的父链找到公共祖先；本课不把“判定通过”等同于已经输出了奇环。</p>
+<h3 id="K067-s3">3. 跟做：从 1 看不到的奇环</h3>
+<p>边 1—2、3—4、4—5、5—3，另有孤点 6。从 1 看似正常；从 3 开始，3=0，4、5 都是 1，边 4—5 冲突。</p><p>第 6 区输入 6 4 及这些边，输出 NO。删去 5—3 后输出 YES，颜色行可为 0 1 0 1 0 0。</p>
+<h3 id="K067-s4">4. 改一条规则：选最少的异侧顶点覆盖所有边</h3>
+<p>如果要求每边至少一端被选，且相邻两点不能同时被选，就等价于每边<strong>恰好</strong>一端被选。每个非孤连通块必须整块选择一种颜色，且可分别选人数较少的一侧；孤点不用选。</p><p>若去掉“相邻不能同时被选”，就不再是这里的染色选边问题。</p>
+<section class="v5main" id="K067-offline-v5"><h3>独立过关：不用打开洛谷</h3><p>有点 1 至 6，边 1—2、2—3 和 4—5、5—6、6—4。整图能二染吗？删去 6—4 后写一组两色分工。</p><details><summary>做完再看结果与错因</summary><p>原图不能，第二块有三角形；删后可一色 {1,3,4,6}，另一色 {2,5}。 如果只看第一块就判能，遍历每个还未着色的起点。</p></details><p><a href="#K067-reason-v5">卡住时回看本节推导</a> · <a rel="next" href="K068.html">过关后继续下一节</a></p></section><h3 id="K067-s5">5. 洛谷上机实践（先完成离线过关）</h3><p>先读原题，自己写出输入、输出和一道边界样例。用 Dev-C++ 按 C++14 编写，跑过样例再提交。</p><ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P1330">P1330《封锁阳光大学》</a><p class="v4-meta">洛谷二分图题 </p><details><summary>卡住再看：从哪一步入手</summary><p>每块分别染色；若出现同色边，按原题输出不可行，否则按条件选择每块较合适的一边。</p></details></li></ol><h3 id="K067-s6">6. 核对与回补</h3><p>先用手算对照一个最小例和一个边界例。若样例过了但评测未通过，回看本课最小例，找出程序出现不同结果的第一步，再提交。</p><p>暂时不能联网，可先完成课末三个不看答案的建模小例，联网后再补交。手算通过不等于通过原题评测。</p><p>这道题可能在原课末解析中再出现。请先独立提交，再看下面的解析。</p><h3 id="K067-s7">7. 经典题解析：<a href="https://www.luogu.com.cn/problem/P1330" rel="noopener noreferrer">洛谷 P1330 封锁阳光大学</a></h3>
+<p>n≤10^4、m≤10^5。把是否选择一个点作颜色；每边至少一端选且不能两端都选，化成异色约束，枚举所有 2^n 选法变成一次 BFS。</p><p>每个分量的两色数量分别记下来，取较小值再相加，不是全图两色总数取 min。手算两块星型：中心 1 连 2、3、4，中心 9 连 5、6、7、8。</p><p>染色从各块最小编号起，第一块两色 1/3，第二块 4/1，两块各选中心，答案 2 而不是全图 4。加一条会形成三角形的叶间边，应输出 Impossible。</p><p>时间、空间 O(n+m)。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;queue&gt;
+#include &lt;vector&gt;
+using namespace std;
+int main() {
+    ios::sync_with_stdio(false);cin.tie(nullptr);
+    int n,m;cin&gt;&gt;n&gt;&gt;m;
+    vector&lt;vector&lt;int&gt;&gt; g(n+1);
+    while (m--) {
+        int u,v;cin&gt;&gt;u&gt;&gt;v;
+        g[u].push_back(v);g[v].push_back(u); // 异色约束双向生效
+    }
+    vector&lt;int&gt; color(n+1,-1);
+    int ans=0;
+    for (int s=1;s&lt;=n;++s) if (color[s]&lt;0) {
+        queue&lt;int&gt; q;q.push(s);color[s]=0;
+        int count[2]={1,0};
+        while (!q.empty()) {
+            int u=q.front();q.pop();
+            for (int v:g[u]) {
+                if (color[v]&lt;0) {
+                    color[v]=1-color[u];q.push(v); // 染色后再入队
+                    ++count[color[v]];
+                } else if (color[v]==color[u]) {
+                    cout&lt;&lt;&quot;Impossible\n&quot;;return 0; // 同色边即冲突
+                }
+            }
+        }
+        ans+=min(count[0],count[1]);
+    }
+    cout&lt;&lt;ans&lt;&lt;&#x27;\n&#x27;;
+}</code></pre></div>
+<section class="v3-practice" id="K067-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：冲突人员分成两队</b></p><p>A 和 B 不同队，B 和 C 不同队，C 和 A 也不同队。两队够不够？</p><details><summary>做过再看：建模提示与核对</summary><p>从 A 染一种颜色，每条边两端染异色；三人围成奇数环，两队不够。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：较少人数的一组可选谁</b></p><p>冲突关系 A—B、B—C、D—E。每组冲突都要分开，要求红队人数尽量少，最少几人？</p><details><summary>做过再看：建模提示与核对</summary><p>每个连通片可独立翻转两种颜色。第一片选 B 为红，第二片选一人红。答案 2。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：在等级上限下保留两队</b></p><p>冲突 A—B 权 5，B—C 权 4，A—C 权 3。只要求权值严格大于 L 的冲突双方分队。最小的非负整数 L？</p><details><summary>做过再看：建模提示与核对</summary><p>尝试 L 并二分图染色。L=2 时三条都在，失败；取 L=3，剩两条是链，可行。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc282/tasks/abc282_d">《Make Bipartite 2》</a> <span class="v3-source">AtCoder ABC 282 D</span><p>加哪条边仍保持二分图</p><details><summary>卡住时看一条提示</summary><p>先查已有图是否可二染色；同组件只能连不同色，跨组件可各自翻颜色。</p></details></li></ol><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc229/tasks/abc229_f">《Make Bipartite》</a> <span class="v3-source">AtCoder ABC 229 F</span><p>外圈和中心连线的删边成本</p><details><summary>卡住时看一条提示</summary><p>中心颜色固定，再分别假设外圈第一个点的颜色。相同颜色的边必须删：每步计入连中心的边和连前一点的边，末尾再补首尾边。</p></details></li></ol></section><p class="jumps lesson-next"><a href="K066.html#K066">上一节：Prim与生成树算法比较</a> · <a href="#course-nav">回到课程目录</a> · <a href="K068.html#K068">下一节：二分图匹配与增广路</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-76">返回目录</a><a rel="prev" href="K066.html">← 上一节</a><a rel="next" href="K068.html">下一节 →</a></nav></div><script src="../assets/js-0c5172b91d4e.js" defer></script></body></html>

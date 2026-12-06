@@ -1,0 +1,14 @@
+
+.v5main {max-width: 74ch;margin-inline:auto; padding: 0 clamp(0px,2vw,20px);}
+.v5main h3 {margin: 1.65rem 0 .55rem;}
+.v5main h3,.v5main h4 {scroll-margin-top:1rem;}
+.v5main p {margin: .45rem 0 .8rem;}
+.v5main figure {margin: .9rem 0;max-width:100%;}
+.v5main pre {overflow:auto;max-width:100%;margin:.55rem 0;}
+.v5main figcaption {margin:.35rem 0;}
+.v5main details,.v5supp details.v5classic {border:1px solid #7b8499;border-radius:7px;padding:.55rem .75rem;margin:.65rem 0;}
+.v5main summary,.v5supp summary {cursor:pointer;font-weight:600;}
+.v5main .v5lead {border-inline-start:4px solid #317575;padding-inline-start:.75rem;font-size:1.12em;}
+.v5main .v5label {font-weight:700;letter-spacing:.03em;}
+.v5main dl {margin:.5em 0;}
+.v5main dd {margin: 0 0 .4rem 1.1rem;}

@@ -1,0 +1,90 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>二分答案与判定设计 · V5 自学版</title><link rel="stylesheet" href="../assets/css-efd5b33c86ee.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K027">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 28 / 144 节 · K027</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-28">返回目录</a><a rel="prev" href="K026.html">← 上一节</a><a rel="next" href="K028.html">下一节 →</a></nav><main><article id="K027" aria-labelledby="K027-heading">
+<h2 id="K027-heading">K027 · 二分答案与判定设计</h2><div class="v5main">
+<section id="K027-v2" aria-labelledby="K027-v2-head"><h3 id="K027-v2-head" class="v5label">V5 · 自学正文</h3><p class="v5lead">为班级春游订车。每辆车的座位数相同。有 n 辆车，至少要多少座才坐得下所有人？不必把所有座位数都试一遍。</p><p><strong>先修自查：</strong>能在 K026 的表中从一排否、是中找到第一处是。 <a href="K026.html#K026-s4">回上一节做自查</a></p></section>
+<section id="K027-think"><h3 id="K027-s1">1. 先写一句能检查的‘够不够’</h3>
+<p>先猜每辆车的座位数 x。n 辆一共 n×x 个座，若不少于人数就够。这里的 x 是在猜答案，不是数组下标。</p><figure><pre>3 辆车，至少坐 10 人
+x       1  2  3  4  5
+座位    3  6  9 12 15
+够吗    否 否 否 是 是</pre><figcaption>一旦座位够了，再增加座位也不会让它不够。</figcaption></figure>
+<p><strong>先想一想：</strong>能坐 10 人的座位一旦够了，为什么可以丢掉更大的答案？</p><details><summary>答完再看</summary><p>题目问最少；更大虽然也够，却不可能更好。</p></details>
+</section>
+<section id="K027-reason"><h3 id="K027-s2">2. 上界必须是可行的</h3>
+<p>人数为 p，保证至少一辆车。每辆 p 个座肯定够，故从 <code>[1,p]</code> 找最小可行整数。中点可行时缩右端，但保留中点；不可行时左端移到中点后一格。演示读车辆数和人数（均为 1 至 10 亿），输出每辆所需的最少座位。</p><pre><code class="language-cpp">#include &lt;iostream&gt;
+using namespace std;
+int main() {
+    long long buses, people;
+    cin &gt;&gt; buses &gt;&gt; people;
+    long long l = 1, r = people;
+    while (l &lt; r) {
+        long long mid = l + (r - l) / 2;
+        // 可行就保留 mid；人数和车辆数至多十亿，乘积用 long long。
+        if (buses * mid &gt;= people) r = mid;
+        else l = mid + 1;
+    }
+    cout &lt;&lt; l &lt;&lt; &#x27;\n&#x27;;
+}
+</code></pre>
+<p><strong>先想一想：</strong>若 1 辆、12 人，哪个边界就是答案？</p><details><summary>答完再看</summary><p>右端 12，也必须保留。</p></details>
+</section>
+<section id="K027-transfer"><h3 id="K027-s3">3. 换一种问题，先验证方向</h3>
+<p>有时越大越难办到，例如要求木材足够时，锯得越高，获得的木材越少。此时要找最后一个可行值。也有问题真、假来回变，不能二分。</p>
+<p><strong>先想一想：</strong>若能否合格取决于 x 是不是偶数，可以用刚才办法找某个区间里的第一个可行 x 吗？</p><details><summary>答完再看</summary><p>不能套这个办法。是、否会反复变化，中点不够用来排除一整边。</p></details>
+</section>
+<aside class="quiz"><form data-correct="1" data-good="正确。差 1 时上中点是 r，合格就收拢到 r。" data-bad="下中点等于 l，若合格又写 l=mid，区间不会变小。"><fieldset><legend>点一下自测：锯片高度 h 合格，越低越容易。想找合格的最大高度，且 l 和 r 只差 1，该用哪种中点？</legend><label><input required type="radio" name="answer" value="0"> 用下中点，合格时 l=mid</label><label><input required type="radio" name="answer" value="1"> 用上中点，合格时 l=mid</label><label><input required type="radio" name="answer" value="2"> 两个都行</label></fieldset><button type="submit">检查答案</button><p class="feedback" id="K027-feedback" role="status"></p></form></aside>
+<section id="K027-s4"><h3>4. 独立过关：安排装箱：最小统一容量</h3>
+<p>输入 n（1 至 100000）和箱子数 k（1 至 10 亿），再读 n 个物品尺寸（1 至 10 亿）。必须按原顺序连续装，同一件不能拆，最多用 k 箱。输出使所有物品装下的最小单箱容量。</p><p><strong>样例输入</strong></p><pre>5 3
+2 4 1 3 5</pre><p><strong>样例输出</strong></p><pre>6</pre>
+<details><summary>想了两分钟仍卡住：看一条提示</summary><p>先只判断容量 5、6 各需几箱。每箱贪心装最远：第一箱只装更短的一段，只会给后面留下更多物品；下一箱同理。二分下界取最大物品尺寸，上界取总和，用 long long。</p></details></section>
+<section id="K027-s5"><h3>5. 运行后自查</h3><p>先在 Dev-C++ 用 C++14 编译运行，再试下面的输入。做过才展开，别把示例代码当自己的答案。</p><p><strong>加测：</strong>3 1 后接 2 9 4；3 9 后接 2 9 4</p>
+<details><summary>运行后看预期结果</summary><p>依次输出 15、9。</p></details></section>
+<section id="K027-s6"><h3>6. 卡住时查哪一步？</h3><dl id="K027-repair">
+<dt><strong>直接把某个数组位置当成答案</strong></dt><dd>回第 1 步，先说清这个中点代表几单位容量。 <a href="#K027-s1">回第 1 步</a></dd>
+<dt><strong>把上界排除了或大数据变负数</strong></dt><dd>回第 2 步，保留已知可行的右端，总和用 long long。 <a href="#K027-s2">回第 2 步</a></dd>
+</dl><p><strong>下一节：</strong>二分只负责找边界，不替你证明检查步骤；下一节专门练为什么某个眼下的选择不会损失最终答案。 <a rel="next" href="K028.html">接着学</a></p></section>
+</div><section class="v5supp" aria-label="正式作业与经典解析"><h3>选做 · 到洛谷提交正式题</h3><p>先做完第 4–5 步的离线过关。下面是外站作业；若同页有详解，它只算跟练，不算独立过关题。</p>
+<ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P10377">P10377《好斗的牛》</a><p class="v4-meta">GESP 2024.03 六级 <a href="https://gesp.ccf.org.cn/101/1010/index.html">赛事档案</a></p><details><summary>卡住再看：从哪一步入手</summary><p>先固定一个最小间距，问能否安排完；再解释间距更大为什么不会变得更容易。</p></details></li></ol>
+<details class="v5classic"><summary>看课末经典题解析（先独立试做）</summary>
+<h3 id="K027-s7">7. 真题解析：COCI《EKO / 砍树》</h3>
+<p><a href="https://www.luogu.com.cn/problem/P1873" rel="noopener noreferrer">洛谷 P1873 · EKO</a>。给 n≤10^6 棵高度≤400000 的树，需求 M（1–2×10^9），总高度大于 M。锯片高 H，对每棵树只取超过 H 的部分。</p><p>求使得到木材总长至少 M 的最大整数高度。输入 <code>4 7 20 15 10 17</code>→15。</p>
+<details>
+<summary>尝试后看：可行的是左侧</summary>
+<p>逐个试高度，最坏每个高度都扫描所有树。固定 H 可用 Σmax(h−H,0) 检查。H 增加时每项都不会增加，故可行值在左边。</p><p>样例 H=15 得 5+2=7，H=16 只得 4+1=5，15 正是最后真。H=0 保证可行，所有更大的候选只需看到最高树；用上中点将近最后真。</p><p>累计木材可能达 4×10^11，用 long long。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+bool enough(const vector&lt;int&gt;&amp; h,long long need,int level) {
+    long long wood=0;
+    for (int x:h) {
+        if (x&gt;level) wood+=x-level;  // 矮树不贡献，绝不能加负值。
+        if (wood&gt;=need) return true;
+    }
+    return false;
+}
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n;
+    long long need;
+    cin &gt;&gt; n &gt;&gt; need;
+    vector&lt;int&gt; h(n);
+    int l=0,r=0;
+    for (int&amp; x:h) {
+        cin &gt;&gt; x;
+        r=max(r,x);
+    }
+    while (l&lt;r) {
+        int mid=l+(r-l+1)/2;
+        // 最后真：合格则尝试更高，不合格直接排除 mid。
+        if (enough(h,need,mid)) l=mid;
+        else r=mid-1;
+    }
+    cout &lt;&lt; l &lt;&lt; &#x27;\n&#x27;;
+    return 0;
+}</code></pre></div>
+<p>时间 O(n log(Hmax+1))，空间 O(n)。复测单棵树高 10、需求 1，答案 9；大量矮树加一棵高树时，矮树不能拉低已得到的木材。</p>
+</details>
+
+</details></section>
+<section class="v3-practice" id="K027-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：最小可用容量</b></p><p>要用不超过 4 个相同盒子装 13 本书，每本体积一样。一个盒子至少装几本？</p><details><summary>做过再看：建模提示与核对</summary><p>问容量 x 时 4x≥13 是否成立，找到第一次可行；答案 4。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：最大可保留间距</b></p><p>活动点只能放在 0、3、7、10 米，选 3 个。最小相邻间距最大多少？</p><details><summary>做过再看：建模提示与核对</summary><p>测试间距 d 时从左到右尽早放；d=4 最多两个、d=3 可排三个，答案 3。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：工作量上限的判定</b></p><p>按 2、1、4、3 的固定顺序分书，每人须分到连续的一段，最多两人，最小的单人上限是多少？</p><details><summary>做过再看：建模提示与核对</summary><p>给定上限就从左往右装满才换人；上限 6 需三人，7 可分 [2,1,4] 和 [3]。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc174/tasks/abc174_e">《Logs》</a> <span class="v3-source">AtCoder ABC174 E</span><p>最多切 K 次木料，使最长的剩余一段尽量短</p><details><summary>卡住时看一条提示</summary><p>试一个最长长度上限 L。长度 a 的一根最少切 (a−1)/L 次（整数除法），整除不要多算。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P8814">《解密》</a> <span class="v3-source">2022 CSP-J 第二轮 第 2 题</span><p>把条件推到两数和与积；用方程、整数根或单调边界检查</p><details><summary>卡住时看一条提示</summary><p>补整数判别式/整数根，验证和、积都满足题面。</p></details></li></ol><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc227/tasks/abc227_d">《Project Planning》</a> <span class="v3-source">AtCoder ABC 227 D</span><p>最大可组建团队数</p><details><summary>卡住时看一条提示</summary><p>测 X 个团队时，第 i 类成员最多用 min(A_i,X) 人；总供给要至少达到 KX。</p></details></li><li><a href="https://atcoder.jp/contests/abc257/tasks/abc257_d?lang=en">《Jumping Takahashi 2》</a> <span class="v3-source">AtCoder ABC 257 D</span><p>最小起跳能力</p><details><summary>卡住时看一条提示</summary><p>固定候选 S，用曼哈顿距离判出有向可达边；检查是否存在能到达全部点的出发点。</p></details></li></ol><details class="v3-more"><summary>本档还有 4 道选做赛题</summary><ol class="v3-reals" start="3"><li><a href="https://www.luogu.com.cn/problem/P11232">《超速检测》</a> <span class="v3-source">2024 CSP-S 第二轮 第 2 题</span><p>条件转成离散有效区间，再做区间选点</p><details><summary>卡住时看一条提示</summary><p>区间选点与最多不相交区间单独对比；测端点与乘法类型。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P11364">《树上查询》</a> <span class="v3-source">2024 NOIP 第 4 题</span><p>相邻编号 LCA 的区间表示；离线判定与数据结构维护</p><details><summary>卡住时看一条提示</summary><p>先证明区间 LCA 的转换，再训练小规模区间判定。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P17834">《研发基地》</a> <span class="v3-source">2026 CSP-S 第二轮 第 4 题</span><p>树形结构、二分判定和路径覆盖类信息维护</p><details><summary>卡住时看一条提示</summary><p>先练判定的单调性及树上覆盖；独立题解不当普通基础达标项。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P9755">《种树》</a> <span class="v3-source">2023 CSP-S 第二轮 第 4 题</span><p>二分答案与树上期限/调度的组合</p><details><summary>卡住时看一条提示</summary><p>先明确二分判定，分解无树限制的调度小题。</p></details></li></ol></details></section><p class="jumps lesson-next"><a href="K026.html#K026">上一节：二分查找与边界定位</a> · <a href="#course-nav">回到课程目录</a> · <a href="K028.html#K028">下一节：贪心与交换论证</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-28">返回目录</a><a rel="prev" href="K026.html">← 上一节</a><a rel="next" href="K028.html">下一节 →</a></nav></div><script src="../assets/js-08e89142476a.js" defer></script></body></html>

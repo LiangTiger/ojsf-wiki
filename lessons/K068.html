@@ -1,0 +1,61 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>二分图匹配与增广路 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K068">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 77 / 144 节 · K068</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-77">返回目录</a><a rel="prev" href="K067.html">← 上一节</a><a rel="next" href="K069.html">下一节 →</a></nav><main><article id="K068" aria-labelledby="K068-heading">
+<h2 id="K068-heading">77 · K068 二分图匹配与增广路</h2><section class="v2" id="K068-v2" aria-labelledby="K068-v2-head">
+<p class="v2-badge">新版 · 一步一步学</p><h3 id="K068-v2-head">二分图匹配与增广路</h3><p class="v2-scene">两位同学各借一台设备，甲会用 A、B，乙只会用 A。先借出 A 给甲后还能让两人都借到吗？</p>
+<p class="v2-pre">卡在前面的做法，可回看：<a href="K024.html">K024 DFS回溯与剪枝</a>、<a href="K067.html">K067 二分图染色与奇环</a>。</p>
+<section id="K068-think"><h4>1. 先用纸笔试</h4><p>怎样调整能让两人都借到？</p><details><summary>写完再核对</summary><p>甲换到 B，A 给乙。不能只找完全空闲且乙会用的设备。</p></details></section>
+<section id="K068-reason"><h4>2. 沿着同一个问题再想一步</h4><p>为什么这次调整人数真的增加了？</p><details><summary>试过再看理由</summary><p>从未匹配的乙开始，经甲换位，最后用到了空着的 B；没人掉出匹配。</p></details></section>
+<figure class="v3-diagram"><figcaption>把人挪到第二选项，反而可以多配一组</figcaption><ol><li><span>可选</span><strong>甲可借红或蓝；乙只可借红</strong></li><li><span>先分</span><strong>甲拿红；乙没借到</strong></li><li><span>重新安排</span><strong>乙 → 红 → 甲 → 蓝</strong></li><li><span>结果</span><strong>乙红、甲蓝，两个人都借到</strong></li></ol><p>这不是给同一本书两个人，而是沿交替路径把原来的分配改掉。</p></figure><section id="K068-transfer"><h4>3. 不看解答，再做一个</h4><p>甲会 A，乙会 A、B，丙只会 B，最多几人借到？</p><details><summary>做完看结果与回补</summary><p>2 人，只有两台设备；第三人即使调换也没有空设备。</p><p>卡在名词或做法：先对照第 1 步的核对；卡在计算或顺序：重新手推第 2 步，不先看代码。 <a href="#K068-think">回到第 1 步</a> · <a href="#K068-reason">回到第 2 步</a></p></details></section>
+</section><p class="v3-quick"><a href="#K068-models">跳到课末建模与选做题 ↓</a></p><h3 class="v2-next">继续：程序、练习和课末题</h3>
+<p class="jumps" aria-label="本课跳转"><a href="#K068-offline-v5">独立过关</a> · <a href="#K068-s6">核对与回补</a> · <a href="#K068-s7">课末题</a></p>
+<p class="goal">100 分钟。区分“每人只能选一个”与“每个岗位只能录一个”，理解为什么换人后能比直接贪心多配一对。</p>
+<h3 id="K068-s1">1. 先修自查</h3>
+<p>A 可选 1、2，B 只能选 1。若先让 A 选 1、再拒绝 B，只录 1 人；若让 A 换到 2，可录 2 人。“已经匹配”不是永远不能换。</p>
+<section class="v5main" id="K068-reason-v5"><h3>先做一道小题，再看公式</h3><p>二染分的是哪两类；匹配要从这些跨组边中挑互不抢人的配对。眼前座位坐满，不等于无法重新排。 <a href="K067.html#K067-s2">卡住时回看前置知识</a></p><p>甲可选 X 或 Y，乙只能选 X。甲先占 X，怎样让两人都坐下？</p><details><summary>写完再核对</summary><p>让甲改坐闲着的 Y，把 X 让给乙；旧配对撤掉一条，同时建立两条。</p></details></section><h3 id="K068-s2">2. 在交替边上挪位置</h3>
+<p>存左侧到右侧的邻接表，matchR[v] 记录右侧 v 当前配对的左点。对尚未匹配的新左点 u，尝试它的每个右点 v：若 v 空闲，立即配上；</p><p>若被占，让原配对的左点递归找替代。当前一轮增广已试过的右点要标记，防止绕圈。只有递归成功才改当前匹配，沿路翻转会增加一条匹配边。</p>
+<p>为什么找不到增广就最大？把当前匹配与任意更大的匹配进行对照，去掉公共边；剩下每点度数≤2，分成边交替的链、环。环上的数量相同；</p><p>较大匹配至少在一条链上多一条，这条链的两端在当前匹配都空闲，即存在增广路。每加入一个新左点，旧前缀若已最大，最多增加一对；</p><p>若还能加，对旧图不存在的增广路必从这个新左点开始。</p>
+<h3 id="K068-s3">3. 跟做：失败时不能把旧配对擦掉</h3>
+<p>输入左 2、右 2、边 3：1—1、1—2、2—1。第一个左点先配右 1；第二个左点需要右 1，递归挪第一个左点去右 2，成功后右 1 给左 2，结果 2 对。</p><p>网页可逐步显示“尝试右 1、递归挪 1、确认新配对”；纸笔版用两格右点表，先擦掉尝试箭头，再在递归成功后更改右点的配对人。</p><p>试删除 1—2，第二轮挪人失败，原配对还应留下。第 7 区程序输入 2 2 3 及三条边，输出 2。</p>
+<aside class="quiz walkthrough" data-kind="match"><h4>匹配：先确认能换人，再改配对</h4><p>左 1 可以选右 1 或右 2；左 2 只能选右 1。每次点下一步前先预测谁还能挪。</p><pre class="walk-state" aria-label="当前步骤数据"></pre><p class="walk-feedback feedback" role="status"></p><button class="walk-back" type="button">上一步</button> <button class="walk-next" type="button">下一步</button> <button class="walk-reset" type="button">重新开始</button></aside>
+<h3 id="K068-s4">4. 改一条规则：输出配对名单</h3>
+<p>完成后 matchR 数组已经是一份配对，而不是按搜索过程收集所有“曾经成功”的边。照右侧编号打印即可。若要求字典序最小名单，DFS 按邻居排序不一定能在全局最优匹配间给出字典序最小，不能随意加承诺。</p>
+<section class="v5main" id="K068-offline-v5"><h3>独立过关：不用打开洛谷</h3><p>三人甲、乙、丙与三台电脑 X、Y、Z。甲可用 X、Y；乙可用 Y、Z；丙只能 X。甲→X、乙→Y 已有，写出怎样调整，并给最终配对。</p><details><summary>做完再看结果与错因</summary><p>从丙试 X，甲转 Y，乙转空闲 Z。最终丙→X、甲→Y、乙→Z。 若找不到配对，别只找丙直接能占的空机，沿被占电脑继续追到原来的人。</p></details><p><a href="#K068-reason-v5">卡住时回看本节推导</a> · <a rel="next" href="K069.html">过关后继续下一节</a></p></section><h3 id="K068-s5">5. 洛谷上机实践（先完成离线过关）</h3><p>先读原题，自己写出输入、输出和一道边界样例。用 Dev-C++ 按 C++14 编写，跑过样例再提交。</p><ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P3386">P3386《【模板】二分图最大匹配》</a><p class="v4-meta">洛谷模板题 </p><details><summary>卡住再看：从哪一步入手</summary><p>给另一位同学重新安排岗位后，原来的岗位才可能让给当前人；每轮搜索重新维护访问标记。</p></details></li></ol><h3 id="K068-s6">6. 核对与回补</h3><p>先用手算对照一个最小例和一个边界例。若样例过了但评测未通过，回看本课最小例，找出程序出现不同结果的第一步，再提交。</p><p>暂时不能联网，可先完成课末三个不看答案的建模小例，联网后再补交。手算通过不等于通过原题评测。</p><p>这道题可能在原课末解析中再出现。请先独立提交，再看下面的解析。</p><h3 id="K068-s7">7. 经典题解析：<a href="https://www.luogu.com.cn/problem/P3386" rel="noopener noreferrer">洛谷 P3386 二分图最大匹配</a></h3>
+<p>左右至多 500，边至多 50000，可能有重边。用左侧逐次增广，不枚举所有匹配组合。第 3 区解释了“先挪开，再交接”的路径；</p><p>因每轮右点只试一次，重边不会把同一岗位算两次。题目仅输出配对数。时间、空间同第 6 区。注意它不是带权分配（常见 KM 算法的问题），也不是任意图匹配。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+using namespace std;
+class Matching {
+    vector&lt;vector&lt;int&gt;&gt; g;
+    vector&lt;int&gt; mt,seen;
+    int turn=0;
+    bool augment(int u) {
+        for (int v:g[u]) {
+            if (seen[v]==turn) continue;
+            seen[v]=turn; // 同一轮不要重复进这个右点
+            if (mt[v]==0 || augment(mt[v])) {
+                mt[v]=u; // 确定能腾开位置后才修改
+                return true;
+            }
+        }
+        return false;
+    }
+public:
+    Matching(int l,int r):g(l+1),mt(r+1),seen(r+1) {}
+    void add(int u,int v) {g[u].push_back(v);}
+    int run() {
+        int ans=0;
+        for (int u=1;u&lt;static_cast&lt;int&gt;(g.size());++u) {
+            ++turn;if (augment(u)) ++ans;
+        }
+        return ans;
+    }
+    const vector&lt;int&gt;&amp; pairs() const {return mt;}
+};
+int main() {
+    ios::sync_with_stdio(false);cin.tie(nullptr);
+    int l,r,e;cin&gt;&gt;l&gt;&gt;r&gt;&gt;e;
+    Matching a(l,r);
+    while (e--) {int u,v;cin&gt;&gt;u&gt;&gt;v;a.add(u,v);}
+    cout&lt;&lt;a.run()&lt;&lt;&#x27;\n&#x27;;
+}</code></pre></div>
+<section class="v3-practice" id="K068-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：一人一项的最多指派</b></p><p>A 会投影和拍照，B 只会投影，C 只会收表。每人最多负责一项，最多全部安排几项？</p><details><summary>做过再看：建模提示与核对</summary><p>在同学与工作之间连边找配对。让 A 拍照、B 投影、C 收表，三项全有。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：先抢占的人还能改派</b></p><p>座位 1、2，甲可坐两处，乙只可坐 1。甲先坐了 1，怎样让两人都入座？</p><details><summary>做过再看：建模提示与核对</summary><p>从乙试座 1，遇到甲后递归找甲的替代位置 2。这条可重排的路径就是增广路。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：棋盘上最多能盖多少格</b></p><p>2×3 方格，右上角被剪掉，剩下格子用不重叠的 1×2 骨牌覆盖。最多放几块？</p><details><summary>做过再看：建模提示与核对</summary><p>棋盘黑白染色，每对相邻黑白格连一条候选边，匹配数等于骨牌数。能放 2 块且只剩 1 格，不能更多。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/dp/tasks/dp_o?lang=en">《Matching》</a> <span class="v3-source">AtCoder Educational DP Contest O</span><p>人员配对的方案数</p><details><summary>卡住时看一条提示</summary><p>这题不是求最大匹配；先学过配对图后，再用掩码表示已分配给前几个人的对象，计算全匹配数量。需先修 K093。</p></details></li></ol></section><p class="jumps lesson-next"><a href="K067.html#K067">上一节：二分图染色与奇环</a> · <a href="#course-nav">回到课程目录</a> · <a href="K069.html#K069">下一节：欧拉路与边遍历</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-77">返回目录</a><a rel="prev" href="K067.html">← 上一节</a><a rel="next" href="K069.html">下一节 →</a></nav></div><script src="../assets/js-0c5172b91d4e.js" defer></script></body></html>

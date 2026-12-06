@@ -1,0 +1,95 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>二维数组与网格模拟 · V5 自学版</title><link rel="stylesheet" href="../assets/css-efd5b33c86ee.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K010">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 10 / 144 节 · K010</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-10">返回目录</a><a rel="prev" href="K009.html">← 上一节</a><a rel="next" href="K011.html">下一节 →</a></nav><main><article id="K010" aria-labelledby="K010-heading">
+<h2 id="K010-heading">K010 · 二维数组与网格模拟</h2><div class="v5main">
+<section id="K010-v2" aria-labelledby="K010-v2-head"><h3 id="K010-v2-head" class="v5label">V5 · 自学正文</h3><p class="v5lead">学校种植角的地图上，0 表示空地，1 表示已经种了植物。怎样数出每一行还有几块空地？</p><p><strong>先修自查：</strong>会用 K008 的两层循环走过每个格子，会用 K009 的下标找位置。 <a href="K009.html#K009-s4">回上一节做自查</a></p></section>
+<section id="K010-think"><h3 id="K010-s1">1. 两个下标，哪个是行？</h3>
+<p>地图有 2 行 3 列。<code>a[1][2]</code> 指第 1 行第 2 列，不是先向下走两行。</p><figure><pre>         第1列 第2列 第3列
+第1行       0    1    0
+第2行       1    0    1</pre><figcaption>用“行、列”的顺序读坐标；0 是空地。</figcaption></figure>
+<p><strong>先想一想：</strong>a[1][3] 和 a[2][3] 各是多少？</p><details><summary>答完再看</summary><p>分别是 0 和 1。两个格子在同一列，但在不同行。</p></details>
+</section>
+<section id="K010-reason"><h3 id="K010-s2">2. 先读完地图，再按行计数</h3>
+<p>数组用 <code>int a[21][21] = {};</code>，题目给最多 20 行和 20 列时，就可用从 1 开始的编号。先用两层循环逐格读入，再用两层循环逐行统计。</p><pre><code class="language-cpp">#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    int r, c;
+    cin &gt;&gt; r &gt;&gt; c;
+    int a[21][21] = {};
+    for (int i = 1; i &lt;= r; ++i) {
+        for (int j = 1; j &lt;= c; ++j) {
+            cin &gt;&gt; a[i][j];
+        }
+    }
+    for (int i = 1; i &lt;= r; ++i) {
+        // 新的一行从 0 开始数，不带上上一行的计数。
+        int count = 0;
+        for (int j = 1; j &lt;= c; ++j) {
+            if (a[i][j] == 0) {
+                ++count;
+            }
+        }
+        cout &lt;&lt; count &lt;&lt; &#x27;\n&#x27;;
+    }
+    return 0;
+}
+</code></pre>
+<p><strong>先想一想：</strong>每行的空地数要从 0 开始，count 放在循环的哪儿？</p><details><summary>答完再看</summary><p>进一行就放一个新 count：在外层循环里、内层循环前。</p></details>
+</section>
+<section id="K010-transfer"><h3 id="K010-s3">3. 用长方形检查有没有调换行列</h3>
+<p>2 行 3 列不是正方形。外层跑 2 次，内层每次跑 3 次。一旦写反，输出行数往往就不对。用长方形查错，比只测正方形更容易发现问题。</p>
+<p><strong>先想一想：</strong>哪一个更容易暴露把行数和列数写反的问题，2×2 还是 2×3？</p><details><summary>答完再看</summary><p>2×3。行列不同，一调换就可能读错或输出错误的行数。</p></details>
+</section>
+<aside class="quiz"><form data-correct="1" data-good="正确：转置交换行和列，原矩阵该取 a[2][3]。" data-bad="先交换输出坐标。原矩阵只有两行，第 3 行根本不存在。"><fieldset><legend>点一下自测：两行三列的矩阵转置后，输出第 3 行第 2 列，应从原来的哪格取？</legend><label><input required type="radio" name="answer" value="0"> 第 3 行第 2 列</label><label><input required type="radio" name="answer" value="1"> 第 2 行第 3 列</label><label><input required type="radio" name="answer" value="2"> 第 2 行第 2 列</label></fieldset><button type="submit">检查答案</button><p class="feedback" id="K010-feedback" role="status"></p></form></aside>
+<section id="K010-s4"><h3>4. 独立过关：按列查灯</h3>
+<p>输入 r、c（均为 1 至 20），再读 r 行、每行 c 个数（0 或 1）。1 表示灯亮。对每一列数亮着的灯，输出 c 个整数，用空格分隔。读入仍按行进行。</p><p><strong>样例输入</strong></p><pre>2 3
+1 0 1
+1 0 0</pre><p><strong>样例输出</strong></p><pre>2 0 1</pre>
+<details><summary>想了两分钟仍卡住：看一条提示</summary><p>先用手指沿第一列向下走。再试只有 1 行、3 列的地图。</p></details></section>
+<section id="K010-s5"><h3>5. 运行后自查</h3><p>先在 Dev-C++ 用 C++14 编译运行，再试下面的输入。做过才展开，别把示例代码当自己的答案。</p><p><strong>加测：</strong>1 3，随后一行 0 1 1</p>
+<details><summary>运行后看预期结果</summary><p>输出 0 1 1；再试 1 1，唯一的地图格子为 0，则输出 0。</p></details></section>
+<section id="K010-s6"><h3>6. 卡住时查哪一步？</h3><dl id="K010-repair">
+<dt><strong>输出了 r 个数</strong></dt><dd>回第 3 步，读图按行，统计按列；画箭头看看哪一层应该管列。 <a href="#K010-s3">回第 3 步</a></dd>
+<dt><strong>第二列带上了第一列的数</strong></dt><dd>回第 2 步，把计数器的清零放到开始统计新一列的位置。 <a href="#K010-s2">回第 2 步</a></dd>
+</dl><p><strong>下一节：</strong>今天格子里放的是整数。下一节把格子里的内容变成字符，看看名字和口令是怎样读进来的。 <a rel="next" href="K011.html">接着学</a></p></section>
+</div><section class="v5supp" aria-label="正式作业与经典解析"><h3>选做 · 到洛谷提交正式题</h3><p>先做完第 4–5 步的离线过关。下面是外站作业；若同页有详解，它只算跟练，不算独立过关题。</p>
+<ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/B4557">B4557《扫雷》</a><p class="v4-meta">GESP 2026.06 四级 <a href="https://gesp.ccf.org.cn/101/1010/index.html">赛事档案</a></p><details><summary>卡住再看：从哪一步入手</summary><p>用二维数组表示地图；先明确哪些方向要看，再统一检查行列是否越界。测角落、边上、中心三种格子。</p></details></li></ol>
+<details class="v5classic"><summary>看课末经典题解析（先独立试做）</summary>
+<h3 id="K010-s7">7. 经典训练题解析 · P1789 插火把</h3>
+<p>原题入口：<a href="https://www.luogu.com.cn/problem/P1789" rel="noopener noreferrer">洛谷 P1789 · 插火把</a>。</p>
+<p><strong>离线练习题意：</strong> 第一行给方阵边长 n（1–100）、火把数 m、萤石数 k，随后 m+k 行给各光源的行列坐标，从 1 开始，前 m 行是火把。</p><p>火把照亮行差与列差绝对值之和不超过 2 的格子；萤石照亮以自己为中心的 5×5 方块。只统计方阵里的未照亮格子。输入 3 1 0 1 1 应输出 3。</p>
+<details>
+<summary>先尝试，再展开课末题解</summary>
+<p>给 n×n 方阵（n≤100）及火把和萤石的位置，光源最多 25 个，求未照亮的格子。按题图，火把的相对行列距离满足 |dr|+|dc|≤2；萤石覆盖整块 5×5。两类都包含光源所在格。</p>
+<p>可逐格逐光源判断，但反过来只枚举每个光源周围 25 格更直接。代码中的 continue 表示跳过这个候选格，进入内层循环的下一轮。仍用布尔表，重叠不重复计数；</p><p>先判断偏移形状和最终坐标，再写表。手算 n=3，单个火把在 (1,1)，照亮 (1,1)、(1,2)、(1,3)、(2,1)、(2,2)、(3,1)，剩 3；</p><p>左上角外面的候选坐标不算。程序枚举题图所有位置并排除界外，所以未标记的位置恰好是暗格。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;iostream&gt;
+#include &lt;cstdlib&gt;
+using namespace std;
+int main() {
+    int n, m, k;
+    cin &gt;&gt; n &gt;&gt; m &gt;&gt; k;
+    bool lit[101][101] = {};
+    for (int i = 0; i &lt; m+k; ++i) {
+        int r, c;
+        cin &gt;&gt; r &gt;&gt; c;
+        for (int dr = -2; dr &lt;= 2; ++dr) {
+            for (int dc = -2; dc &lt;= 2; ++dc) {
+                // 前 m 个为火把，排除 5×5 方块里不在菱形中的格子。
+                if (i &lt; m &amp;&amp; abs(dr)+abs(dc) &gt; 2) continue;
+                int rr = r+dr, cc = c+dc;
+                // 必须先判断新坐标属于方阵，再写入。
+                if (1 &lt;= rr &amp;&amp; rr &lt;= n &amp;&amp; 1 &lt;= cc &amp;&amp; cc &lt;= n) lit[rr][cc] = true;
+            }
+        }
+    }
+    int dark = 0;
+    for (int r = 1; r &lt;= n; ++r)
+        for (int c = 1; c &lt;= n; ++c) if (!lit[r][c]) ++dark;
+    cout &lt;&lt; dark &lt;&lt; &#x27;\n&#x27;;
+    return 0;
+}</code></pre></div>
+<p>时间 O(n²+25(M+K))，空间按 100 的上限开二维表。测试 <code>1 1 0 1 1</code>→0，<code>3 1 0 1 1</code>→3，<code>5 1 1 1 1 3 3</code>→0。</p><p>若第三组不为 0，检查萤石是否也错误地用了菱形条件。</p>
+</details>
+
+</details></section>
+<section class="v3-practice" id="K010-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：按坐标访问</b></p><p>小花圃 2 行 3 列，第一行 1、0、1，第二行 1、1、0，查询 (2,2) 有花吗？</p><details><summary>做过再看：建模提示与核对</summary><p>先定位第 2 行，再取第 2 列；答案 有。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：检查四个邻格</b></p><p>花圃三行依次为 010、111、001，统计中心格四邻的花数。</p><details><summary>做过再看：建模提示与核对</summary><p>只看上下左右，不看四角；答案 3。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：同步网格变化</b></p><p>湿地一行 1000，每分钟有水格把水扩到相邻格。只过 1 分钟，结果是什么？</p><details><summary>做过再看：建模提示与核对</summary><p>先用旧图决定变化，再整轮写新图；答案 1100。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>先做 · 从熟悉的规则入手</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc241/tasks/abc241_c?lang=en">《Connect 6》</a> <span class="v3-source">AtCoder ABC 241 C</span><p>沿固定方向找 6 格</p><details><summary>卡住时看一条提示</summary><p>枚举起点和直线方向；只要 6 格中已有至少 4 个标记就能补成连续 6 个。</p></details></li><li><a href="https://atcoder.jp/contests/abc266/tasks/abc266_c?lang=en">《Convex Quadrilateral》</a> <span class="v3-source">AtCoder ABC 266 C</span><p>四边形是否凸</p><details><summary>卡住时看一条提示</summary><p>顺着四条边转弯，观察转向是否全同；用叉积符号，不必先算角度和三角函数。</p></details></li></ol><details class="v3-more"><summary>本档还有 1 道选做赛题</summary><ol class="v3-reals" start="3"><li><a href="https://atcoder.jp/contests/abc276/tasks/abc276_b">《Adjacency List》</a> <span class="v3-source">AtCoder ABC 276 B</span><p>每座营地直接相连的营地</p><details><summary>卡住时看一条提示</summary><p>一条路记录两头，把每个点的邻居放在同一组；排序与计数分别处理。</p></details></li></ol></details><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc075/tasks/abc075_b">《Minesweeper》</a> <span class="v3-source">AtCoder ABC 075 B</span><p>扫雷相邻计数</p><details><summary>卡住时看一条提示</summary><p>以每个格子为中心，用两层小循环检查八个方向；先判边界再看是否有雷。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P11228">《地图探险》</a> <span class="v3-source">2024 CSP-J 第二轮 第 2 题</span><p>按规则一步一步移动、转向、记录到过的位置</p><details><summary>卡住时看一条提示</summary><p>墙、边界、转向后不移动等规则分别手推。</p></details></li></ol><details class="v3-more"><summary>本档还有 1 道选做赛题</summary><ol class="v3-reals" start="3"><li><a href="https://www.luogu.com.cn/problem/P14358">《座位》</a> <span class="v3-source">2025 CSP-J 第二轮 第 2 题</span><p>数比本人分高的人得到名次，再映射到奇偶列上下反转的蛇形座位</p><details><summary>卡住时看一条提示</summary><p>用列末与下列首位核对，输出顺序是列、行。</p></details></li></ol></details><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li><a href="https://www.luogu.com.cn/problem/P8865">《种花》</a> <span class="v3-source">2022 NOIP 第 1 题</span><p>网格枚举向后缀计数、按形状和约束统计贡献</p><details><summary>卡住时看一条提示</summary><p>先画低维小网格，确定形状交点与上、下、右贡献。</p></details></li></ol></section><p class="jumps lesson-next"><a href="K009.html#K009">上一节：一维数组与频率统计</a> · <a href="#course-nav">回到课程目录</a> · <a href="K011.html#K011">下一节：字符与字符串输入</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-10">返回目录</a><a rel="prev" href="K009.html">← 上一节</a><a rel="next" href="K011.html">下一节 →</a></nav></div><script src="../assets/js-08e89142476a.js" defer></script></body></html>

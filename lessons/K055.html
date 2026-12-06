@@ -1,0 +1,109 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>图的存储与连通遍历 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K055">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 62 / 144 节 · K055</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-62">返回目录</a><a rel="prev" href="T07.html">← 上一节</a><a rel="next" href="K056.html">下一节 →</a></nav><main><article id="K055" aria-labelledby="K055-heading">
+<h2 id="K055-heading">62 · K055 图的存储与连通遍历</h2><section class="v2" id="K055-v2" aria-labelledby="K055-v2-head">
+<p class="v2-badge">新版 · 一步一步学</p><h3 id="K055-v2-head">图的存储与连通遍历</h3><p class="v2-scene">校内有几栋楼。你想在纸上记录哪些楼相通，并知道不出校门能走到哪几栋。</p>
+<p class="v2-pre">卡在前面的做法，可回看：<a href="K013.html">K013 vector与动态存储</a>、<a href="K024.html">K024 DFS回溯与剪枝</a>、<a href="K025.html">K025 BFS与等权最短步数</a>。</p>
+<section id="K055-think"><h4>1. 先用纸笔试</h4><p>只有 A—B、B—C，D 没路。在邻接表里，B 那一行写谁？</p><details><summary>写完再核对</summary><p>写 A、C；D 的行留空。无向的每条路要写到两端。</p></details></section>
+<section id="K055-reason"><h4>2. 沿着同一个问题再想一步</h4><p>从 A 出发，把新找到的楼排队。访问顺序可能是什么，D 会入队吗？</p><details class="v2-hint"><summary>卡住时先看一条提示</summary><p>每次只从队首取一栋楼，只看直接相连的楼；还没入队的才标记并排到队尾。</p></details><details><summary>试过再看理由</summary><p>A、B、C；D 不会。入队前就要标为找到。</p></details><div class="v2-example"><p>在纸上画四栋楼：A—B—C，D 单独。先写每栋直接连到哪，再按队列访问，不要用「看图就知道」代替。</p><details><summary>展开过程表核对</summary><div class="v2-table"><table><thead><tr><th scope="col">行动</th><th scope="col">队列（前 → 后）</th><th scope="col">已标记</th></tr></thead><tbody><tr><td>从 A 开始</td><td>A</td><td>A</td></tr><tr><td>取 A，找到 B</td><td>B</td><td>A B</td></tr><tr><td>取 B，找到 C</td><td>C</td><td>A B C</td></tr><tr><td>取 C，没有新楼</td><td>空</td><td>A B C</td></tr><tr><td>外层看到没标记的 D</td><td>D</td><td>A B C D</td></tr></tbody></table></div><p>邻接表像给每栋楼写一份「直接相邻的楼」名单。A 写 B；B 写 A、C；C 写 B；D 空着。</p><p>邻接矩阵画四行四列。A 到 B 的格子填 1，B 到 A 也填 1，因为路能双向走。B 和 C 同样填，其他格填 0。</p><p>取出 C 后队列空了，只说明从 A 能走到的楼已经看完。回到总名单找没标记的楼，D 要另外开一队。</p></details></div></section>
+<figure class="v3-diagram"><figcaption>校园地图、两种存法、两个连通块</figcaption><svg viewBox='0 0 370 151' role='img' aria-label='A 与 B 双向相邻，B 与 C 双向相邻，D 是孤立的；从 A 出发先处理 A B C，然后另查 D。'><path d='M59 55H110 M156 55H206'/><g class='v3-cells'><circle cx='40' cy='55' r='19'/><circle cx='133' cy='55' r='21'/><circle cx='228' cy='55' r='21'/><circle cx='328' cy='55' r='21'/></g><text x='34' y='61'>A</text><text x='127' y='61'>B</text><text x='222' y='61'>C</text><text x='322' y='61'>D</text><path d='M25 87v10h215V87 M303 87v10h50V87'/><text x='62' y='125'>第一队：A → B → C</text><text x='281' y='125'>第二队：D</text></svg><ol><li><span>地图</span><strong>[A]—[B]—[C]，另有孤点 [D]</strong></li><li><span>邻接表</span><strong>A:[B]；B:[A,C]；C:[B]；D:空</strong></li><li><span>矩阵行（列序 A B C D）</span><strong>A行 0100；B行 1010；C行 0100；D行 0000</strong></li><li><span>队列</span><strong>从 A 入队 → 取 A 加 B → 取 B 加 C → 取 C 后队空；之后再从 D 开始</strong></li></ol><p>为什么看完 A 到 C 后不能直接结束？因为 D 还没访问，整图有 2 个连通块。</p></figure><section id="K055-transfer"><h4>3. 不看解答，再做一个</h4><p>把 D—E 加进去，全图有几个连通块？邻接矩阵中 D、E 两个方向填什么？</p><details><summary>做完看结果与回补</summary><p>两个：ABC 和 DE；矩阵两个方向都填 1。</p><p>卡在名词或做法：先对照第 1 步的核对；卡在计算或顺序：重新手推第 2 步，不先看代码。 <a href="#K055-think">回到第 1 步</a> · <a href="#K055-reason">回到第 2 步</a></p></details></section>
+</section><p class="v3-quick"><a href="#K055-models">跳到课末建模与选做题 ↓</a></p><h3 class="v2-next">继续：程序、练习和课末题</h3>
+<p class="jumps" aria-label="本课跳转"><a href="#K055-offline-v5">独立过关</a> · <a href="#K055-s6">核对与回补</a> · <a href="#K055-s7">课末题</a></p>
+<p class="goal">100 分钟。用同一张图写出邻接表和邻接矩阵，解释“从 1 可达”和“全图连通分量”不是一回事。以后图论题优先在这两种存储中选。</p>
+<h3 id="K055-s1">1. 先修自查</h3>
+<p>DFS 是沿分支走到底再回头，BFS 是先处理离起点近的一层。队列入队就标记；等出队才标，会让多个邻居重复把同一个点排进去。图里的编号不是访问顺序。</p>
+<section class="v5main" id="K055-reason-v5"><h3>先做一道小题，再看公式</h3><p>网格里邻居从方向推出来；地图只给哪些地点相连，要先把每个点的邻居存下来，再走。 <a href="K025.html#K025-s2">卡住时回看前置知识</a></p><p>无向路 1—2、1—3，另有点 4。画每点的邻接表，再填矩阵第 2 行；从 1 入队后按编号访问，哪一格绝不会进这一轮的队？</p><details><summary>写完再核对</summary><p>表为 1:[2,3]、2:[1]、3:[1]、4:[]。矩阵第 2 行是 1、0、0、0。第 4 点进不了这一轮。</p></details></section><h3 id="K055-s2">2. 从边读出该存什么</h3>
+<p>一条 u→v，邻接表写 g[u].push_back(v)；无向 u—v 要写两条。矩阵写 mat[u][v]=1；无向还写 mat[v][u]=1。</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">需求</th><th scope="col">邻接表 vector</th><th scope="col">邻接矩阵</th></tr></thead>
+<tbody>
+<tr><td>空间</td><td>O(n+m)</td><td>O(n²)</td></tr>
+<tr><td>枚举 u 的邻居</td><td>O(出边数)</td><td>逐列扫描 O(n)</td></tr>
+<tr><td>经常判断 u→v 是否存在</td><td>普通表需扫描或排序后二分</td><td>O(1)</td></tr>
+</tbody></table></div>
+<p>n=10^5 时，矩阵即使用每格 1 字节也约 10 GB；边很稀疏优先邻接表。小范围且要频繁问两点连边时矩阵很直观。存储选择不改变图的边方向。</p>
+<h3 id="K055-s3">3. 跟做：同一图，双存储</h3>
+<p>图有 5 个点、无向边 1—2、1—3、2—3、3—4，点 5 无边。</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">点</th><th scope="col">邻接表</th><th scope="col">矩阵本行（列 1 到 5）</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>2,3</td><td>0 1 1 0 0</td></tr>
+<tr><td>2</td><td>1,3</td><td>1 0 1 0 0</td></tr>
+<tr><td>3</td><td>1,2,4</td><td>1 1 0 1 0</td></tr>
+<tr><td>4</td><td>3</td><td>0 0 1 0 0</td></tr>
+<tr><td>5</td><td>空</td><td>0 0 0 0 0</td></tr>
+</tbody></table></div>
+<p>从 1 可达 4 个点；扫完整张图得 {1,2,3,4} 和 {5}。按编号从小看邻居，DFS：1 2 3 4，BFS：1 2 3 4。</p><p>为了看二者差异，在课末程序输入 5 3，边改为 1→2、1→3、2→4，DFS 应为 1 2 4 3，BFS 为 1 2 3 4。两行都不输出 5。</p>
+<h4>可运行跟做：从同一份输入构造两种存储</h4>
+<p>给 n≤100 的无向图，输入 n m，再输入 m 行端点，输出 1 的邻居两行：邻接表一行、邻接矩阵一行，按编号递增且不重复。第 3 区的图两行都输出 2 3。</p><p>试加入同一边 2—1，两行仍不变。这个小程序用于比较，正式题只选一种存储。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;vector&gt;
+using namespace std;
+int main() {
+    int n,m; cin &gt;&gt; n &gt;&gt; m;
+    vector&lt;vector&lt;int&gt;&gt; g(n+1);
+    vector&lt;vector&lt;char&gt;&gt; mat(n+1,vector&lt;char&gt;(n+1,false));
+    while (m--) {
+        int u,v; cin &gt;&gt; u &gt;&gt; v;
+        if (!mat[u][v]) { // 小例用矩阵去重，列表只存一次
+            mat[u][v]=mat[v][u]=true;
+            g[u].push_back(v);
+            if (u!=v) g[v].push_back(u); // 自环只记一个邻居
+        }
+    }
+    sort(g[1].begin(),g[1].end());
+    bool first=true;
+    for (int v:g[1]) {
+        if (!first) cout &lt;&lt; &#x27; &#x27;;
+        first=false; cout &lt;&lt; v;
+    }
+    cout &lt;&lt; &#x27;\n&#x27;; first=true;
+    for (int v=1;v&lt;=n;++v) if (mat[1][v]) {
+        if (!first) cout &lt;&lt; &#x27; &#x27;;
+        first=false; cout &lt;&lt; v;
+    }
+    cout &lt;&lt; &#x27;\n&#x27;;
+}</code></pre></div>
+<h3 id="K055-s4">4. 改一条规则：无向变有向</h3>
+<p>只给 2→1 时，从 1 走不到 2，从 2 却能到 1。无向图的“每遇未访问点就 BFS”可以数无向分量；不能拿它直接求有向图强连通分量。即便换起点，某些点能否互达也不会随扫描顺序改变。</p>
+<section class="v5main" id="K055-offline-v5"><h3>独立过关：不用打开洛谷</h3><p>有 6 间教室，互通路是 1—2、2—4、3—5、5—3。把重复路当同一条，分别画 3 的邻接表和矩阵第 3 行。再从最小未访问点依次开 BFS，写每个连通块。</p><details><summary>做完再看结果与错因</summary><p>3 的邻居是 5；矩阵第 3 行只有第 5 列为 1。连通块为 {1,2,4}、{3,5}、{6}。 若漏掉 6，连通块统计不能只从有路的地点出发；先用矩阵对照无向双写。</p></details><p><a href="#K055-reason-v5">卡住时回看本节推导</a> · <a rel="next" href="K056.html">过关后继续下一节</a></p></section><h3 id="K055-s5">5. 洛谷上机实践（先完成离线过关）</h3><p>先读原题，自己写出输入、输出和一道边界样例。用 Dev-C++ 按 C++14 编写，跑过样例再提交。</p><ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P14077">P14077《连通图》</a><p class="v4-meta">GESP 2025.09 七级 <a href="https://gesp.ccf.org.cn/101/1010/index.html">赛事档案</a></p><details><summary>卡住再看：从哪一步入手</summary><p>先从题面定义出点和边；用邻接表记双向道路，孤立点也要扫描。先数原图的连通块，再解释每加一条边最多能把几个块合并。</p></details></li></ol><h3 id="K055-s6">6. 核对与回补</h3><p>先用手算对照一个最小例和一个边界例。若样例过了但评测未通过，回看本课最小例，找出程序出现不同结果的第一步，再提交。</p><p>暂时不能联网，可先完成课末三个不看答案的建模小例，联网后再补交。手算通过不等于通过原题评测。</p><h3 id="K055-s7">7. 经典题解析：<a href="https://www.luogu.com.cn/problem/P5318" rel="noopener noreferrer">洛谷 P5318 查找文献</a></h3>
+<p>n≤10^5、m≤10^6，引用为有向边，只从 1 出发。每个邻接表按编号排序。DFS 每次下钻前用 next[u] 记录这一层下次从何处继续，模拟递归暂停；</p><p>与“把一批邻居全部提前标记”的栈写法不同，能保留遇到交叉边时的正确发现顺序。BFS 重新清空标记，邻居按小到大入队。手算见第 3 区异序示例。</p><p>排序耗时 O(∑du log(du+1))，两次搜索 O(n+m)，空间 O(n+m)。显式栈避免长链递归过深。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;queue&gt;
+#include &lt;vector&gt;
+using namespace std;
+void print(const vector&lt;int&gt;&amp; v) {
+    for (size_t i=0;i&lt;v.size();++i) {
+        if (i) cout &lt;&lt; &#x27; &#x27;;
+        cout &lt;&lt; v[i];
+    }
+    cout &lt;&lt; &#x27;\n&#x27;;
+}
+int main() {
+    ios::sync_with_stdio(false); cin.tie(nullptr);
+    int n,m; cin &gt;&gt; n &gt;&gt; m;
+    vector&lt;vector&lt;int&gt;&gt; g(n+1);
+    while (m--) {
+        int x,y; cin &gt;&gt; x &gt;&gt; y; g[x].push_back(y); // 引用有向，不反向加边
+    }
+    for (auto &amp;row:g) sort(row.begin(),row.end());
+    vector&lt;char&gt; seen(n+1,false);
+    vector&lt;size_t&gt; next(n+1,0);
+    vector&lt;int&gt; stk(1,1), dfs(1,1);
+    seen[1]=true;
+    while (!stk.empty()) {
+        int u=stk.back();
+        if (next[u]==g[u].size()) { stk.pop_back(); continue; }
+        int v=g[u][next[u]++]; // 保存父层的下一条边，再进入子层
+        if (!seen[v]) { seen[v]=true; dfs.push_back(v); stk.push_back(v); }
+    }
+    print(dfs);
+    fill(seen.begin(),seen.end(),false);
+    queue&lt;int&gt; q; q.push(1); seen[1]=true;
+    vector&lt;int&gt; bfs;
+    while (!q.empty()) {
+        int u=q.front(); q.pop(); bfs.push_back(u);
+        for (int v:g[u]) if (!seen[v]) { seen[v]=true; q.push(v); }
+    }
+    print(bfs);
+}</code></pre></div>
+<section class="v3-practice" id="K055-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：地图表示成两种表</b></p><p>校园 A、B、C 三栋楼之间有双向小路 A—B 和 A—C。写出 B 的邻接表和邻接矩阵的 B 行（按 A、B、C 排）。</p><details><summary>做过再看：建模提示与核对</summary><p>邻接表只列真正相连的楼：B 只记 A。矩阵每个目标一个格，B 行是 1、0、0。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：计数互走得到的小圈</b></p><p>图上有 A—B、B—C，D 单独。整张图有几片能互相走到的区域？最大一片几栋？</p><details><summary>做过再看：建模提示与核对</summary><p>从任意未访问楼启动 BFS/DFS，直到这一片走完，再扫描别漏孤点。答案两片，最大三栋。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：把社团也画成点</b></p><p>甲在棋社和球社，乙只在棋社，丙只在球社。同一社团的两人可以直接传一次消息。乙给丙最少传信几次？若把学生和社团都画成点，又要走几条边？</p><details><summary>做过再看：建模提示与核对</summary><p>学生只连自己参加的社团。从乙经棋社到甲，再经球社到丙。BFS 找到 4 条边，两条边组成一次人际传信，因此是 2 次。不用为同一社团的每对学生建边。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>先做 · 从熟悉的规则入手</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc007/tasks/abc007_3">《幅優先探索》</a> <span class="v3-source">AtCoder ABC 007 C</span><p>迷宫的最少步数</p><details><summary>卡住时看一条提示</summary><p>墙不能走；按距离一层层进队。同一格第一次入队时就记下步数。</p></details></li><li><a href="https://atcoder.jp/contests/abc231/tasks/abc231_d">《Neighbors》</a> <span class="v3-source">AtCoder ABC 231 D</span><p>判断能否排成一条线</p><details><summary>卡住时看一条提示</summary><p>每点至多连接两邻居，且每个组件不能存在环；检查度数与环要分别判。</p></details></li></ol><details class="v3-more"><summary>本档还有 1 道选做赛题</summary><ol class="v3-reals" start="3"><li><a href="https://atcoder.jp/contests/abc284/tasks/abc284_c">《Count Connected Components》</a> <span class="v3-source">AtCoder ABC 284 C</span><p>数连通分组</p><details><summary>卡住时看一条提示</summary><p>挑一个还没到过的点递归访问它能到的点，然后继续寻找下一组；没有边的点也算一组。</p></details></li></ol></details><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc061/tasks/abc061_d">《Score Attack》</a> <span class="v3-source">AtCoder ABC 061 D</span><p>最高得分与必经路径之外的正环</p><details><summary>卡住时看一条提示</summary><p>把得分变成相反数；只有从起点可达、并且能继续到终点的负环，才会让最佳得分无界。</p></details></li><li><a href="https://atcoder.jp/contests/abc282/tasks/abc282_d">《Make Bipartite 2》</a> <span class="v3-source">AtCoder ABC 282 D</span><p>加哪条边仍保持二分图</p><details><summary>卡住时看一条提示</summary><p>先查已有图是否可二染色；同组件只能连不同色，跨组件可各自翻颜色。</p></details></li></ol><details class="v3-more"><summary>本档还有 1 道选做赛题</summary><ol class="v3-reals" start="3"><li><a href="https://atcoder.jp/contests/abc087/tasks/arc090_b">《People on a Line》</a> <span class="v3-source">AtCoder ABC 087 D</span><p>给每对点指定距离差</p><details><summary>卡住时看一条提示</summary><p>以一个点为零传播相对坐标；再次走到已赋值点时检查差值是否一致。可用邻接表遍历；额外对照带权并查集。</p></details></li></ol></details><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li><a href="https://www.luogu.com.cn/problem/P17832">《地铁》</a> <span class="v3-source">2026 CSP-S 第二轮 第 2 题</span><p>从站点建图换成以线路为点，处理多次询问</p><details><summary>卡住时看一条提示</summary><p>先做小图暴力，再用线路数上限决定 Floyd 的维度。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P7963">《棋局》</a> <span class="v3-source">2021 NOIP 第 4 题</span><p>动态连通与合并集合上的信息，线段树合并等进阶实现</p><details><summary>卡住时看一条提示</summary><p>并查集会找根只是前置；先练集合信息随合并更新。</p></details></li></ol><details class="v3-more"><summary>本档还有 3 道选做赛题</summary><ol class="v3-reals" start="3"><li><a href="https://www.luogu.com.cn/problem/P8817">《假期计划》</a> <span class="v3-source">2022 CSP-S 第二轮 第 1 题</span><p>等权可达预处理；中间点枚举与端点 Top-k 候选排重</p><details><summary>卡住时看一条提示</summary><p>用 5 个点证明为什么不能只保留单个最佳候选。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P8819">《星战》</a> <span class="v3-source">2022 CSP-S 第二轮 第 3 题</span><p>图上操作维护出度；可用随机赋权等方法批量维护</p><details><summary>卡住时看一条提示</summary><p>先独立实现小规模确定性对拍，随机哈希需注明风险。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P9751">《旅游巴士》</a> <span class="v3-source">2023 CSP-J 第二轮 第 4 题</span><p>站点和时间余数组成状态；出发限制改变能用的边</p><details><summary>卡住时看一条提示</summary><p>先模拟小图，说明两次同站不一定是同状态。</p></details></li></ol></details></section><p class="jumps lesson-next"><a href="T07.html#T07">上一节：单调结构与贪心维护</a> · <a href="#course-nav">回到课程目录</a> · <a href="K056.html#K056">下一节：并查集与集合合并</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-62">返回目录</a><a rel="prev" href="T07.html">← 上一节</a><a rel="next" href="K056.html">下一节 →</a></nav></div><script src="../assets/js-a11ea7e92495.js" defer></script></body></html>

@@ -1,0 +1,64 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>高斯消元与线性方程组 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K118">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 135 / 144 节 · K118</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-135">返回目录</a><a rel="prev" href="K117.html">← 上一节</a><a rel="next" href="K119.html">下一节 →</a></nav><main><article id="K118" aria-labelledby="K118-heading">
+<h2 id="K118-heading">第 135 节｜K118 高斯消元与线性方程组</h2><section class="v2" id="K118-v2" aria-labelledby="K118-v2-head">
+<p class="v2-badge">新版 · 一步一步学</p><h3 id="K118-v2-head">高斯消元与线性方程组</h3><p class="v2-scene">买了未知价格的笔和本子，两张小票给了总价。你要用一条式子消掉一个未知数。</p>
+<p class="v2-pre">卡在前面的做法，可回看：<a href="K117.html">K117 矩阵运算与快速幂</a>、<a href="K005.html">K005 逻辑运算与浮点数</a>。</p>
+<section id="K118-think"><h4>1. 先用纸笔试</h4><p>笔与本各一件共 8，两支笔加一本共 11，笔多少？</p><details><summary>写完再核对</summary><p>第二式减第一式，笔 3；本子 5。</p></details></section>
+<section id="K118-reason"><h4>2. 沿着同一个问题再想一步</h4><p>两张小票都是同一种搭配，只把数量和钱成倍放大，能唯一确定价格吗？</p><details><summary>试过再看理由</summary><p>不能；新式子没提供更多信息。</p></details></section>
+<figure class="v3-diagram"><figcaption>把等式同时减一减，先让一个未知量消失</figcaption><ol><li><span>清单</span><strong>x+y=7，2x+y=10</strong></li><li><span>第二行减第一行</span><strong>x=3</strong></li><li><span>带回第一行</span><strong>y=4</strong></li><li><span>复测</span><strong>3+4=7，2×3+4=10</strong></li></ol><p>若相减得到 0=3，是矛盾不是“答案为零”；若为 0=0，说明这一步没有多给一个条件。</p></figure><section id="K118-transfer"><h4>3. 不看解答，再做一个</h4><p>x+y=5，2x+2y=12，能否找到价格？</p><details><summary>做完看结果与回补</summary><p>不能。左边倍了 2，右边本应是 10 却写成 12。</p><p>卡在名词或做法：先对照第 1 步的核对；卡在计算或顺序：重新手推第 2 步，不先看代码。 <a href="#K118-think">回到第 1 步</a> · <a href="#K118-reason">回到第 2 步</a></p></details></section>
+</section><p class="v3-quick"><a href="#K118-models">跳到课末建模与选做题 ↓</a></p><h3 class="v2-next">继续：程序、练习和课末题</h3>
+<p class="jumps" aria-label="本课跳转"><a href="#K118-offline-v5">独立过关</a> · <a href="#K118-s6">核对与回补</a> · <a href="#K118-s7">课末题</a></p>
+<p class="goal">目标：不仅能算唯一解，也能分清矛盾行与自由变量，知道浮点比较的限制。建议 85 分钟。</p>
+<h3 id="K118-s1">1. 起点检查（8 分钟）</h3>
+<p>联立 y=2 与 x+y=5 得 x=3。第一个方程 x 的系数为 0，不代表无解；必要时把有 x 的方程换到上面。</p>
+<section class="v5main" id="K118-reason-v5"><h3>先做一道小题，再看公式</h3><p>两条线索可以相加相减，目的是先留下一个未知数。只要能从新式子恢复旧式子，就不会凭空丢掉解。 <a href="K111.html#K111-s1">卡住时回看前置知识</a></p><p>x+y=5 与 x−y=1。把第一行加第二行，先得到哪个量？然后怎么恢复另一个？</p><details><summary>写完再核对</summary><p>2x=6，x=3；代回任一原式得 y=2。</p></details></section><h3 id="K118-s2">2. 保持解集不变的操作（18 分钟）</h3>
+<p>换两行、用非零数乘一行、将某一行的倍数加到另一行，都是可逆变换，因此不改变解集。把系数和右侧常数放在同一张增广矩阵。每一列只从还没作为主元的行里选绝对值最大者，换到当前行，除主元，消掉其他行这一列。</p>
+<p>若某列没有主元，继续看下一列；不能提前判无解。消完后若有 0=非零，则无解。否则主元数小于未知数个数，存在自由变量（无穷多解）；相等则唯一解。</p>
+<h3 id="K118-s3">3. 手推（12 分钟）</h3>
+<p>两行 [0,1|2]、[1,1|5]，交换后用第二行消第一行右边的 y，得到 [1,0|3]、[0,1|2]。</p><p>再看 [1,2|3] 与 [2,4|6]，消成 [0,0|0]，无穷多解；只把最后常数改成 7，就出现矛盾行。</p>
+<h3 id="K118-s4">4. 改一点再做（8 分钟）</h3>
+<p>如果一道题在有限域里消元，主元需能求模逆；此时判断零是按模数，不能比较 fabs。本节只练实数。</p><p>浮点版用选大主元和 long double 减少误差，若系数按大倍数缩放、或极小值仍对结果关键，固定 EPS 不对所有病态方程作保证；精确判秩需要有理数或整数方法。</p>
+<section class="v5main" id="K118-offline-v5"><h3>独立过关：不用打开洛谷</h3><p>两张收据：2x+y=8、x+y=5，求两种商品价格。再改成 x+y=5、2x+2y=12，判断有没有解。</p><details><summary>做完再看结果与错因</summary><p>原题 x=3、y=2；改后第二行减第一行的两倍得 0=2，无解。 若消元后见到 0 就说有无穷解，先看这一行右侧是 0 还是非零。</p></details><p><a href="#K118-reason-v5">卡住时回看本节推导</a> · <a rel="next" href="K119.html">过关后继续下一节</a></p></section><h3 id="K118-s5">5. 洛谷上机实践（先完成离线过关）</h3><p>先读原题，自己写出输入、输出和一道边界样例。用 Dev-C++ 按 C++14 编写，跑过样例再提交。</p><ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P3389">P3389《【模板】高斯消元法》</a><p class="v4-meta">洛谷模板题 </p><details><summary>卡住再看：从哪一步入手</summary><p>先找可用主元再消元，不能直接除以可能为零的数；按原题要求输出无唯一解情况。</p></details></li></ol><h3 id="K118-s6">6. 核对与回补</h3><p>先用手算对照一个最小例和一个边界例。若样例过了但评测未通过，回看本课最小例，找出程序出现不同结果的第一步，再提交。</p><p>暂时不能联网，可先完成课末三个不看答案的建模小例，联网后再补交。手算通过不等于通过原题评测。</p><p>这道题可能在原课末解析中再出现。请先独立提交，再看下面的解析。</p><h3 id="K118-s7">7. 经典题解析｜P3389 高斯消元法</h3>
+<p><a href="https://www.luogu.com.cn/problem/P3389" rel="noopener noreferrer">题面</a>。n≤100，矩阵整数绝对值≤10^4。只在有唯一解时输出各变量、保留两位小数；否则统一输出 No Solution。代码保留三态判断但对本题合并输出。</p><p>O(n³) 时间、O(n²) 空间。上述可换行例在原题只输出两行 3.00 和 2.00。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;cmath&gt;
+#include &lt;iomanip&gt;
+#include &lt;iostream&gt;
+#include &lt;utility&gt;
+#include &lt;vector&gt;
+using namespace std;
+const long double eps=1e-10L;
+int solve(vector&lt;vector&lt;long double&gt;&gt;&amp; a,vector&lt;long double&gt;&amp; ans){
+    int n=static_cast&lt;int&gt;(a.size()), row=0;
+    vector&lt;int&gt; where(n,-1);
+    for(int col=0;col&lt;n &amp;&amp; row&lt;n;++col){
+        int best=row;
+        for(int i=row+1;i&lt;n;++i)
+            if(fabs(a[i][col])&gt;fabs(a[best][col])) best=i;
+        if(fabs(a[best][col])&lt;eps) continue; // 本列没有可用主元，可能有自由变量。
+        swap(a[best],a[row]);where[col]=row;
+        long double pivot=a[row][col];
+        for(int j=col;j&lt;=n;++j) a[row][j]/=pivot;
+        for(int i=0;i&lt;n;++i) if(i!=row){
+            long double factor=a[i][col];
+            for(int j=col+1;j&lt;=n;++j) a[i][j]-=factor*a[row][j];
+            a[i][col]=0; // 数学上应精确消为零。
+        }
+        ++row;
+    }
+    for(int i=row;i&lt;n;++i)
+        if(fabs(a[i][n])&gt;=eps) return 0; // 左侧为零、右侧非零即矛盾。
+    if(row&lt;n) return 2;
+    for(int i=0;i&lt;n;++i) ans[i]=a[where[i]][n];
+    return 1;
+}
+int main(){
+    int n;
+    if(!(cin&gt;&gt;n)) return 0;
+    vector&lt;vector&lt;long double&gt;&gt; a(n,vector&lt;long double&gt;(n+1));
+    for(auto&amp; r:a) for(auto&amp; x:r) cin&gt;&gt;x;
+    vector&lt;long double&gt; ans(n);
+    if(solve(a,ans)!=1){cout&lt;&lt;&quot;No Solution\n&quot;;return 0;}
+    cout&lt;&lt;fixed&lt;&lt;setprecision(2);
+    for(auto x:ans) cout&lt;&lt;(fabs(x)&lt;eps?0:x)&lt;&lt;&#x27;\n&#x27;;
+}</code></pre></div>
+<section class="v3-practice" id="K118-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：消掉一个共同未知数</b></p><p>两张账单：铅笔和橡皮共 5 元；两支铅笔加一块橡皮共 8 元，单价各多少？</p><details><summary>做过再看：建模提示与核对</summary><p>第二式减第一式，得到铅笔 3、橡皮 2。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：判断能否从两份记录恢复全部</b></p><p>记录 x+y=5、2x+2y=10。可以唯一求出两数吗？若第二个等号右端是 11 呢？</p><details><summary>做过再看：建模提示与核对</summary><p>消元得到 0=0 时不能唯一；换成 11 得 0=1，无解。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：开关约束中的异或消元</b></p><p>灯 A、B 的开关各按 0 或 1 次；已知 A 异或 B=1，B=1。两开关各按几次？</p><details><summary>做过再看：建模提示与核对</summary><p>模 2 的加减都相当于异或，代入得 A=0、B=1。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc141/tasks/abc141_f">《Xor Sum 3》</a> <span class="v3-source">AtCoder ABC 141 F</span><p>异或等式的消元迁移</p><details><summary>卡住时看一条提示</summary><p>每个二进制位在异或下按模 2 加法；线性基消去高位主元。这是模 2 消元的提高应用，不是实数方程模板题。</p></details></li></ol></section><p class="jumps lesson-next"><a href="K117.html#K117">上一节：矩阵运算与快速幂</a> · <a href="#course-nav">回到课程目录</a> · <a href="K119.html#K119">下一节：向量与几何基础</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-135">返回目录</a><a rel="prev" href="K117.html">← 上一节</a><a rel="next" href="K119.html">下一节 →</a></nav></div><script src="../assets/js-49bbc1534465.js" defer></script></body></html>

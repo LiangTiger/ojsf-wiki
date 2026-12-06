@@ -1,0 +1,64 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Trie与前缀统计 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K105">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 121 / 144 节 · K105</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-121">返回目录</a><a rel="prev" href="K104.html">← 上一节</a><a rel="next" href="K106.html">下一节 →</a></nav><main><article id="K105" aria-labelledby="K105-heading">
+<h2 id="K105-heading">第 121 节｜K105 Trie 与前缀统计</h2><section class="v2" id="K105-v2" aria-labelledby="K105-v2-head">
+<p class="v2-badge">新版 · 一步一步学</p><h3 id="K105-v2-head">Trie与前缀统计</h3><p class="v2-scene">手机联系人搜索输入前几个字母就能找到候选。你想把相同开头合成一条路。</p>
+<p class="v2-pre">卡在前面的做法，可回看：<a href="K012.html">K012 string操作与字符串模拟</a>、<a href="K013.html">K013 vector与动态存储</a>。</p>
+<section id="K105-think"><h4>1. 先用纸笔试</h4><p>词 AB、AC 的哪一部分可以共用？</p><details><summary>写完再核对</summary><p>第一个 A；下一层分别走 B 和 C。</p></details></section>
+<section id="K105-reason"><h4>2. 沿着同一个问题再想一步</h4><p>只有 AB，没有单独存 A，走到 A 就能说 A 是完整词吗？</p><details><summary>试过再看理由</summary><p>不能；节点存在表示前缀有，完整词要有结尾标记。</p></details></section>
+<figure class="v3-diagram"><figcaption>共用开头，共走一段路</figcaption><ol><li><span>单词</span><strong>an、ant、at</strong></li><li><span>共同起步</span><strong>[根]→a</strong></li><li><span>两个分支</span><strong>a→n（词尾，同时 n→t 又是词尾）；a→t（词尾）</strong></li><li><span>查前缀 an</span><strong>经过 a→n，往下共含两个单词</strong></li></ol><p>单词 an 存在，不只因为能走到 n，还因为那里标着“单词结束”。前缀 a 存在，但它不是这组里的完整单词。</p></figure><section id="K105-transfer"><h4>3. 不看解答，再做一个</h4><p>存 A、AB、AC，问前缀 A 有几个、完整 A 有几个？</p><details><summary>做完看结果与回补</summary><p>前缀 3 个；完整 A 1 个。</p><p>卡在名词或做法：先对照第 1 步的核对；卡在计算或顺序：重新手推第 2 步，不先看代码。 <a href="#K105-think">回到第 1 步</a> · <a href="#K105-reason">回到第 2 步</a></p></details></section>
+</section><p class="v3-quick"><a href="#K105-models">跳到课末建模与选做题 ↓</a></p><h3 class="v2-next">继续：程序、练习和课末题</h3>
+<p class="jumps" aria-label="本课跳转"><a href="#K105-offline-v5">独立过关</a> · <a href="#K105-s6">核对与回补</a> · <a href="#K105-s7">课末题</a></p>
+<p class="goal">目标：区分“走得通”“恰好是词”“有几个词经过”，不按单词总数线性扫描。建议 75 分钟。</p>
+<h3 id="K105-s1">1. 起点检查（8 分钟）</h3>
+<p>只录入 apple 后，查 app：路径存在，但 app 并未作为单词录入。写下这两个问题分别应回答什么。</p>
+<section class="v5main" id="K105-reason-v5"><h3>先做一道小题，再看公式</h3><p>KMP 从一个口令问前缀能复用多少；词典树让多个词共用相同开头。到同一节点，不代表所有经过的词都在这里结束。 <a href="K104.html#K104-s2">卡住时回看前置知识</a></p><p>录入 pin、pink、pin。走到 pin 节点时，经过计数和结束计数分别是多少？</p><details><summary>写完再核对</summary><p>经过 3，结束 2；pink 会经过这里，还要走一格才结束。</p></details></section><h3 id="K105-s2">2. 用一条路径表示一个前缀（15 分钟）</h3>
+<p>根代表空前缀，边表示下一个字符。同一前缀共用节点。节点 u 的 pass 是以该前缀开头的已录入词份数，end 是在这里结束的份数。</p><p>同一个 app 插两次，pass 和 end 都应该加两次。按字母沿边走，孩子编号 0 专门代表缺边，根也编号 0 但不作为孩子指回。</p>
+<p>对存了 26 个 4 字节 int 的节点，500001 个节点光孩子数组就约 52 MB，不含标记和 vector 扩容。</p><p>固定 26 字母用数组，单字符转移 O(1)，每个单词 O(长度)。节点数至多总插入字符数+1；数组版每个节点至少 26 个 int，请先估空间。</p><p>实际字符集大且分支稀疏时，考虑字典边或排序后前缀区间，别机械开超大数组。</p>
+<h3 id="K105-s3">3. 手推（10 分钟）</h3>
+<p>插入 app、apple、app、apt 后，ap 的 pass=4，app 的 pass=3、end=2；ap 的 end=0。</p><p>删除一个 app 后，ap 的 pass=3，app 的 pass=2、end=1；apple 仍能查到。</p>
+<h3 id="K105-s4">4. 改一点再做（8 分钟）</h3>
+<p>删除不存在的 ap 会怎样？虽然路径存在，end=0，必须什么也不改。删除后留下 pass=0 的空节点不影响正确性；本课不回收编号。</p>
+<section class="v5main" id="K105-offline-v5"><h3>独立过关：不用打开洛谷</h3><p>录入 cat、car、cart、cat。查询前缀 ca、完整单词 car、前缀 cart、前缀 cap 的计数。</p><details><summary>做完再看结果与错因</summary><p>依次 4、1、1、0。 若 car 答 2，区分从节点往下还有的词与在节点结束的词。</p></details><p><a href="#K105-reason-v5">卡住时回看本节推导</a> · <a rel="next" href="K106.html">过关后继续下一节</a></p></section><h3 id="K105-s5">5. 洛谷上机实践（先完成离线过关）</h3><p>先读原题，自己写出输入、输出和一道边界样例。用 Dev-C++ 按 C++14 编写，跑过样例再提交。</p><ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P2580">P2580《于是他错误的点名开始了》</a><p class="v4-meta">洛谷字典树题 </p><details><summary>卡住再看：从哪一步入手</summary><p>结点要分清只是某个名字的前缀，还是完整名字；同一名字重复被点到也要区分。</p></details></li></ol><h3 id="K105-s6">6. 核对与回补</h3><p>先用手算对照一个最小例和一个边界例。若样例过了但评测未通过，回看本课最小例，找出程序出现不同结果的第一步，再提交。</p><p>暂时不能联网，可先完成课末三个不看答案的建模小例，联网后再补交。手算通过不等于通过原题评测。</p><p>这道题可能在原课末解析中再出现。请先独立提交，再看下面的解析。</p><h3 id="K105-s7">7. 经典题解析｜P2580 于是他错误的点名开始了</h3>
+<p><a href="https://www.luogu.com.cn/problem/P2580" rel="noopener noreferrer">题面</a>。真题 n≤10^4，m≤10^5，名字只含小写字母且长度≤50。先输入名单（n 和 n 个名字），再输入 m 个查询。不是名单里的准确名字输出 WRONG；</p><p>第一次点到名单中的名字输出 OK，后续输出 REPEAT。只把终止节点标为在名单中，查到路径但不是终止节点仍为 WRONG。不用计 pass；</p><p>另加 called 标记是否已点过。输入名单 app、apple，查询 ap、app、app、apple，答案依次 WRONG、OK、REPEAT、OK。</p><p>时间为输入字符总数的线性量，空间 O(节点数×26)。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;array&gt;
+#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+using namespace std;
+struct Node{
+    array&lt;int,26&gt; next{};
+    bool terminal=false, called=false;
+};
+int main(){
+    ios::sync_with_stdio(false);cin.tie(nullptr);
+    int n;
+    if(!(cin&gt;&gt;n)) return 0;
+    vector&lt;Node&gt; t(1);
+    string s;
+    while(n--){
+        cin&gt;&gt;s;
+        int u=0;
+        for(char c:s){
+            int x=c-&#x27;a&#x27;;
+            if(!t[u].next[x]){
+                t[u].next[x]=static_cast&lt;int&gt;(t.size()); // 只保留编号，不持有失效引用。
+                t.emplace_back();
+            }
+            u=t[u].next[x];
+        }
+        t[u].terminal=true; // 路径中间节点不一定是完整名字。
+    }
+    int m;cin&gt;&gt;m;
+    while(m--){
+        cin&gt;&gt;s;
+        int u=0;
+        for(char c:s){
+            u=t[u].next[c-&#x27;a&#x27;];
+            if(!u) break; // 查询不创建节点。
+        }
+        if(!u || !t[u].terminal) cout&lt;&lt;&quot;WRONG\n&quot;;
+        else if(t[u].called) cout&lt;&lt;&quot;REPEAT\n&quot;;
+        else { cout&lt;&lt;&quot;OK\n&quot;;t[u].called=true; }
+    }
+}</code></pre></div>
+<section class="v3-practice" id="K105-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：联系人按逐个字母查找</b></p><p>通讯录有 cat、car、dog，输 ca 后剩哪些候选？</p><details><summary>做过再看：建模提示与核对</summary><p>从根沿 c、a 两步，查看此结点的子树；cat、car。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：查前缀次数与完整词次数</b></p><p>字库依次登记 an、ant、an、and。以 an 开头有几条记录，正好叫 an 有几条？</p><details><summary>做过再看：建模提示与核对</summary><p>路上另存经过次数与结尾次数；分别为 4、2。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：存过的前缀可阻断新编号</b></p><p>拟登记紧急号码 12、123、14，要求一个号码不能是另一个的开头。最先冲突的是哪两个？怎么尽早检查？</p><details><summary>做过再看：建模提示与核对</summary><p>逐位插入；途中走过已有结尾会冲突，插完还应检查有无更长号码；12 与 123 冲突。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li><a href="https://www.luogu.com.cn/problem/P14363">《谐音替换》</a> <span class="v3-source">2025 CSP-S 第二轮 第 3 题</span><p>前后缀和差异段拆分；双 Trie/离线计数是可选路线</p><details><summary>卡住时看一条提示</summary><p>先证匹配条件，再编离线；AC 自动机可选，不是唯一必需。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P9753">《消消乐》</a> <span class="v3-source">2023 CSP-S 第二轮 第 2 题</span><p>栈表示前缀消除状态；把相同状态计对</p><details><summary>卡住时看一条提示</summary><p>先证明可消条件；可比较持久状态编号与哈希。</p></details></li></ol></section><p class="jumps lesson-next"><a href="K104.html#K104">上一节：KMP与前缀函数</a> · <a href="#course-nav">回到课程目录</a> · <a href="K106.html#K106">下一节：01-Trie与最大异或</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-121">返回目录</a><a rel="prev" href="K104.html">← 上一节</a><a rel="next" href="K106.html">下一节 →</a></nav></div><script src="../assets/js-a5c4e2a89a7c.js" defer></script></body></html>

@@ -1,0 +1,90 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>高精度整数与按位运算 · V5 自学版</title><link rel="stylesheet" href="../assets/css-efd5b33c86ee.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K018">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 18 / 144 节 · K018</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-18">返回目录</a><a rel="prev" href="K017.html">← 上一节</a><a rel="next" href="T01.html">下一节 →</a></nav><main><article id="K018" aria-labelledby="K018-heading">
+<h2 id="K018-heading">K018 · 高精度整数与按位运算</h2><div class="v5main">
+<section id="K018-v2" aria-labelledby="K018-v2-head"><h3 id="K018-v2-head" class="v5label">V5 · 自学正文</h3><p class="v5lead">电子屏要把两个很长的计数相加，另一块控制板要点亮某盏小灯。两个问题都说“第几位”，位的意思一样吗？</p><p><strong>先修自查：</strong>会读字符串、找下标和用循环；会按 K007 的纸笔表追踪中间值。 <a href="K017.html#K017-s4">回上一节做自查</a></p></section>
+<section id="K018-think"><h3 id="K018-s1">1. 大数加法先用竖式</h3>
+<figure><pre>个位先算：9+7=16 → 写 6，进 1
+十位再算：9+0+1=10 → 写 0，进 1
+最高处还有进位：写 1 → 106</pre><figcaption>例子 99 + 7。另一串少掉的位当作 0。</figcaption></figure><p>合法数字字符 ch 可用 <code>ch - '0'</code> 变成整数。每一轮的总和 d，<code>d % 10</code> 是留在本位的数字；<code>d / 10</code> 是送给左边的进位。</p>
+<p><strong>先想一想：</strong>为什么不能从最左边先定下最高位？</p><details><summary>答完再看</summary><p>右边加出来的进位会影响左边。</p></details>
+</section>
+<section id="K018-reason"><h3 id="K018-s2">2. 用字符串存数字，边算边收集</h3>
+<p>从右往左访问两个字符串；短的一串用完就补 0。先记下来的是个位，所以收集完整后要倒转。若两串都用完但进位还有 1，继续做一轮。程序里的 <code>static_cast&lt;int&gt;</code> 是把长度改用普通整数表示，这样下标才能退到 −1；本题长度最多 100，转换安全。</p><pre><code class="language-cpp">#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;string&gt;
+using namespace std;
+
+int main() {
+    string a, b;
+    cin &gt;&gt; a &gt;&gt; b;
+    // 本例字符串长度至多 100，转换后方便用 -1 表示越过左端。
+    int i = static_cast&lt;int&gt;(a.size()) - 1;
+    int j = static_cast&lt;int&gt;(b.size()) - 1;
+    int carry = 0;
+    string ans;
+    while (i &gt;= 0 || j &gt;= 0 || carry != 0) {
+        int d = carry;
+        if (i &gt;= 0) { d += a[i] - &#x27;0&#x27;; --i; }
+        if (j &gt;= 0) { d += b[j] - &#x27;0&#x27;; --j; }
+        // 从低位开始收集结果，最后倒转。
+        ans += static_cast&lt;char&gt;(&#x27;0&#x27; + d % 10);
+        carry = d / 10;
+    }
+    reverse(ans.begin(), ans.end());
+    cout &lt;&lt; ans &lt;&lt; &#x27;\n&#x27;;
+    return 0;
+}
+</code></pre>
+<p><strong>先想一想：</strong>299 + 1 得到的低位依次是什么？</p><details><summary>答完再看</summary><p>从右向左是 0、0、3，还原后得到 300。</p></details>
+</section>
+<section id="K018-transfer"><h3 id="K018-s3">3. 另一种“位”只取 0 或 1</h3>
+<p>四盏灯的图片写成 <code>0101</code>，从右侧起编号 0、1、2、3。整数 5 的这四位就是 0101。只记一个位置的标记可用 <code>1u &lt;&lt; k</code>，本节 k 只取 0 至 3。<code>(x &amp; mask) != 0</code> 检查该灯亮不亮；<code>x ^ mask</code> 翻转该灯，不动其他位。</p><p>十进制加法处理“写几、进几”；二进制开关处理“亮或灭”。不要拿十进制的取余方式去定位任意一个开关。</p>
+<p><strong>先想一想：</strong>x 的四位是 0101，翻转编号 2 后是什么？</p><details><summary>答完再看</summary><p>0001。这一位从 1 到 0，其他位不变。</p></details>
+</section>
+<aside class="quiz"><form data-correct="1" data-good="正确，这个 1 属于最高位。" data-bad="试想 99+1：进位冲出原有两列后，会多出一位。"><fieldset><legend>点一下自测：两个十进制字符串都处理完了，但 carry=1。下一步？</legend><label><input required type="radio" name="answer" value="0"> 停止，忽略 carry</label><label><input required type="radio" name="answer" value="1"> 再记录最高的一位 1</label><label><input required type="radio" name="answer" value="2"> 把最后记录的低位改成 0</label></fieldset><button type="submit">检查答案</button><p class="feedback" id="K018-feedback" role="status"></p></form></aside>
+<section id="K018-s4"><h3>4. 独立过关：分开验收：总表加法与开关诊断</h3>
+<p>A：输入两个不含多余前导零的非负十进制整数，各至多 100 位，输出和。B：纸笔题，四盏灯初态 1010，先切换编号 0，再切换编号 3。每次写出灯的状态。</p><p><strong>样例输入</strong></p><pre>99999999999999999999 1</pre><p><strong>样例输出</strong></p><pre>100000000000000000000</pre>
+<details><summary>想了两分钟仍卡住：看一条提示</summary><p>A 用 0 0 再测一次。B 先画编号 3、2、1、0，逐格标切换位置。</p></details></section>
+<section id="K018-s5"><h3>5. 运行后自查</h3><p>先在 Dev-C++ 用 C++14 编译运行，再试下面的输入。做过才展开，别把示例代码当自己的答案。</p><p><strong>加测：</strong>A 输入 0 0；B 按题意切换</p>
+<details><summary>运行后看预期结果</summary><p>A 输出 0；B 依次得到 1011、0011。</p></details></section>
+<section id="K018-s6"><h3>6. 卡住时查哪一步？</h3><dl id="K018-repair">
+<dt><strong>和数少了一位</strong></dt><dd>回第 2 步，试 99+1，检查两串都读完时是否还要写进位。 <a href="#K018-s2">回第 2 步</a></dd>
+<dt><strong>切错位置</strong></dt><dd>回第 3 步，把最右边标成 0 再数。 <a href="#K018-s3">回第 3 步</a></dd>
+</dl><p><strong>下一节：</strong>基础知识学完，下一节是验收。先独立做，再根据错因回对应的小节，不必把之前所有课重看一遍。 <a rel="next" href="T01.html">接着学</a></p></section>
+</div><section class="v5supp" aria-label="正式作业与经典解析"><h3>选做 · 到洛谷提交正式题</h3><p>先做完第 4–5 步的离线过关。下面是外站作业；若同页有详解，它只算跟练，不算独立过关题。</p>
+<ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P1601">P1601《A+B Problem（高精）》</a><p class="v4-meta">洛谷基础题 </p><details><summary>卡住再看：从哪一步入手</summary><p>个位对齐，从右向左处理进位。单测 999+1 和两数位数不同时。</p></details></li><li><b>第 2 题：</b><a href="https://www.luogu.com.cn/problem/B4358">B4358《奇偶校验》</a><p class="v4-meta">GESP 2025.06 三级 <a href="https://gesp.ccf.org.cn/101/1010/index.html">赛事档案</a></p><details><summary>卡住再看：从哪一步入手</summary><p>每轮检查当前最低位是不是 1，再右移一位。最后先报 1 的总数，再报总数的奇偶。</p></details></li></ol>
+<details class="v5classic"><summary>看课末经典题解析（先独立试做）</summary>
+<h3 id="K018-s7">7. 经典训练题解析：高精度加法</h3>
+<p><a href="https://www.luogu.com.cn/problem/P1601" rel="noopener noreferrer">洛谷 P1601 · 高精度加法</a>。输入两个非负整数，每行一个，最大为 10^500；输出十进制和。例 999、21 得 1020。普通整数类型放不下整个输入。</p>
+<details>
+<summary>尝试后看：从竖式到程序</summary>
+<p>程序逐位做竖式：两指针从最低位开始；算出的数字按从低到高追加，最后反转。</p><p>999+21 依次算出 0、2、0、1：前两列 9+1、9+2+1，第三列 9+0+1，最后单独一位 1。处理完某一列后，低位已经确定，高位只需要带上进位；</p><p>因此不必回头改写低位。答案应是普通十进制写法，若输入带前导零也去掉答案多余的零，但不能删到空串。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+int main() {
+    string a, b, reversed;
+    cin &gt;&gt; a &gt;&gt; b;
+    int i = static_cast&lt;int&gt;(a.size())-1;
+    int j = static_cast&lt;int&gt;(b.size())-1;
+    int carry = 0;
+    while (i &gt;= 0 || j &gt;= 0 || carry != 0) {
+        int sum = carry;
+        if (i &gt;= 0) sum += a[i--]-&#x27;0&#x27;;
+        if (j &gt;= 0) sum += b[j--]-&#x27;0&#x27;;
+        // 当前余数是这一位；下一位只继承进位。
+        reversed.push_back(static_cast&lt;char&gt;(&#x27;0&#x27;+sum%10));
+        carry = sum/10;
+    }
+    // 当前是倒序，“前导零”位于尾部；至少保留一位。
+    while (reversed.size() &gt; 1 &amp;&amp; reversed.back() == &#x27;0&#x27;) reversed.pop_back();
+    reverse(reversed.begin(), reversed.end());
+    cout &lt;&lt; reversed &lt;&lt; &#x27;\n&#x27;;
+    return 0;
+}</code></pre></div>
+<p>设较长输入有 L 位，时间 O(L)，额外空间 O(L)。测 <code>0 0</code>、<code>1 999</code>、<code>9 91</code>；如果只在长度不同时出错，查短的一侧是否越界，别把两个串按左端对齐。</p>
+</details>
+
+</details></section>
+<section class="v3-practice" id="K018-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：按位对齐模拟进位</b></p><p>把编号纸上的 999 和 2 相加，不把大数整体转为整数。</p><details><summary>做过再看：建模提示与核对</summary><p>字符串从末位对齐逐列加并传递进位；答案 1001。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：位标志筛选</b></p><p>用 1、2、4 分别代表门、灯、窗开着，控制板显示 5。哪些是开的？</p><details><summary>做过再看：建模提示与核对</summary><p>用按位与分别试三个标志；门、窗。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：二进制进位与普通加法对照</b></p><p>两个二进制编号 1011 和 1 相加。为何异或所得 1010 不是和？</p><details><summary>做过再看：建模提示与核对</summary><p>异或只算无进位和；最低两位先后产生进位，最终 1100。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc117/tasks/abc117_d?lang=en">《XXOR》</a> <span class="v3-source">AtCoder ABC 117 D</span><p>有限上界下按位贡献</p><details><summary>卡住时看一条提示</summary><p>先算每位选 0 或 1 的得分，再约束选出的 X 不能超过 K；高位比 K 小后低位才自由。</p></details></li><li><a href="https://atcoder.jp/contests/abc308/tasks/abc308_g?lang=en">《Minimum Xor Pair Query》</a> <span class="v3-source">AtCoder ABC 308 G</span><p>动态维护最小异或对</p><details><summary>卡住时看一条提示</summary><p>静态排序时最小异或可在相邻值中找；动态只维护增删位置附近的异或值。作为与 01-Trie 方案对照，不声称题目必须用 Trie。</p></details></li></ol><details class="v3-more"><summary>本档还有 3 道选做赛题</summary><ol class="v3-reals" start="3"><li><a href="https://atcoder.jp/contests/abc098/tasks/arc098_b">《Xor Sum 2》</a> <span class="v3-source">AtCoder ABC 098 D</span><p>区间和等于区间异或</p><details><summary>卡住时看一条提示</summary><p>某一二进制位若同时出现两个 1 就会进位；窗口移动时检查这些位是否会冲突。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P14359">《异或和》</a> <span class="v3-source">2025 CSP-J 第二轮 第 3 题</span><p>前缀异或求区间、非重叠区间的贪心或 DP</p><details><summary>卡住时看一条提示</summary><p>先做前缀和与前缀异或对照；检查选择区间后如何重开。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P17829">《按位与》</a> <span class="v3-source">2026 CSP-J 第二轮 第 3 题</span><p>按位与和固定候选的可行性；从高位逐位决定</p><details><summary>卡住时看一条提示</summary><p>改掉「每一位独立有解就能一起选」的错误直觉。</p></details></li></ol></details><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li><a href="https://www.luogu.com.cn/problem/P7961">《数列》</a> <span class="v3-source">2021 NOIP 第 2 题</span><p>按位处理幂和的进位，组合计数 DP</p><details><summary>卡住时看一条提示</summary><p>把当前位选择次数、进位、已用项分别列清楚。</p></details></li></ol></section><p class="jumps lesson-next"><a href="K017.html#K017">上一节：栈与队列基础应用</a> · <a href="#course-nav">回到课程目录</a> · <a href="T01.html#T01">下一节：编程基础验收与修错</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-18">返回目录</a><a rel="prev" href="K017.html">← 上一节</a><a rel="next" href="T01.html">下一节 →</a></nav></div><script src="../assets/js-08e89142476a.js" defer></script></body></html>

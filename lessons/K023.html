@@ -1,0 +1,103 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>分治排序与逆序对 · V5 自学版</title><link rel="stylesheet" href="../assets/css-efd5b33c86ee.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K023">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 24 / 144 节 · K023</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-24">返回目录</a><a rel="prev" href="K022.html">← 上一节</a><a rel="next" href="K024.html">下一节 →</a></nav><main><article id="K023" aria-labelledby="K023-heading">
+<h2 id="K023-heading">K023 · 分治排序与逆序对</h2><div class="v5main">
+<section id="K023-v2" aria-labelledby="K023-v2-head"><h3 id="K023-v2-head" class="v5label">V5 · 自学正文</h3><p class="v5lead">两组同学各自排好了图书编号。管理员不必把书全打乱重排。两排的最前面各看一眼，就能开始合成一排。为什么？</p><p><strong>先修自查：</strong>会用下标访问数组，能用 K022 的方法给递归找停止条件。 <a href="K022.html#K022-s4">回上一节做自查</a></p></section>
+<section id="K023-think"><h3 id="K023-s1">1. 归并：两队各看一张</h3>
+<p>两队内部都排好时，较小的队首就是所有没合入的书中最小的。取走后，只推进那一队的指针；某队空了，再把另一队的余项加进去。</p><figure><pre>左 2 5     右 1 4 | 取 1
+左 2 5     右   4 | 取 2
+左   5     右   4 | 取 4
+左   5     右   空 | 取 5</pre><figcaption>每次都在两队尚未取出的部分中找最小值。</figcaption></figure>
+<p><strong>先想一想：</strong>左队 1、4，右队 1、2。能因为值相等一次取完两个 1 而只输出一个吗？</p><details><summary>答完再看</summary><p>不能。归并不去重。可先取左边，再继续比较。</p></details>
+</section>
+<section id="K023-reason"><h3 id="K023-s2">2. 分开排序，再合起来</h3>
+<p><code>[l,r)</code> 表示从 l 到 r 前一格，长度是 r−l。长度不超过 1 就不用排。分成 <code>[l,mid)</code>、<code>[mid,r)</code>，各自排完再合。</p><p>每次把 n 个数分到下一层，每层合并总共看约 n 个数。分成一半直到剩一项，大约有 log₂ n 层，合计 O(n log n)。演示读 n 和 n 个整数，输出排好的序列。</p><pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+using namespace std;
+void mergeSort(vector&lt;int&gt; &amp;a, vector&lt;int&gt; &amp;tmp, int l, int r) {
+    // [l, r) 长度至多 1 时，不拆也已经有序。
+    if (r - l &lt;= 1) return;
+    int mid = l + (r - l) / 2;
+    mergeSort(a, tmp, l, mid);
+    mergeSort(a, tmp, mid, r);
+    int i = l, j = mid;
+    for (int k = l; k &lt; r; ++k) {
+        // 只有两边都还有值才比较；相等先取左边。
+        if (i &lt; mid &amp;&amp; (j == r || a[i] &lt;= a[j])) tmp[k] = a[i++];
+        else tmp[k] = a[j++];
+    }
+    // 两排都读完后再写回，不会覆盖还没有取出的数。
+    for (int k = l; k &lt; r; ++k) a[k] = tmp[k];
+}
+int main() {
+    int n;
+    cin &gt;&gt; n;
+    vector&lt;int&gt; a(n), tmp(n);
+    for (int &amp;x : a) cin &gt;&gt; x;
+    mergeSort(a, tmp, 0, n);
+    for (int i = 0; i &lt; n; ++i) {
+        if (i &gt; 0) cout &lt;&lt; &#x27; &#x27;;
+        cout &lt;&lt; a[i];
+    }
+    cout &lt;&lt; &#x27;\n&#x27;;
+}
+</code></pre>
+<p><strong>先想一想：</strong>[0,4) 在 mid=2 时，左右各有哪些下标？</p><details><summary>答完再看</summary><p>左边 0、1；右边 2、3。下标 2 只在右边。</p></details>
+</section>
+<section id="K023-transfer"><h3 id="K023-s3">3. 逆序对要数严格大于</h3>
+<p>原本在左边的数大于原本在右边的数，才是跨区间逆序。合并时若右队首小于左队首，左边还没取走的数都比它大，可以一次加上左队剩余个数。</p>
+<p><strong>先想一想：</strong>左 2、5，右 2、4，共有几对跨区间逆序？</p><details><summary>答完再看</summary><p>两对，都是左边 5 形成的。左边的 2 与右边的 2 相等，不算。</p></details>
+</section>
+<aside class="quiz"><form data-correct="1" data-good="正确！逆序要求严格大于，左项相等时先取左。" data-bad="先看定义：相等不算逆序，也不能漏掉任何元素。"><fieldset><legend>点一下自测：归并统计逆序对时，两段首项相等，该怎样做？</legend><label><input required type="radio" name="answer" value="0"> 取右项并计入逆序</label><label><input required type="radio" name="answer" value="1"> 取左项，不计相等</label><label><input required type="radio" name="answer" value="2"> 两个都跳过</label></fieldset><button type="submit">检查答案</button><p class="feedback" id="K023-feedback" role="status"></p></form></aside>
+<section id="K023-s4"><h3>4. 独立过关：合并书单并统计错位</h3>
+<p>输入 n、m（0 至 100000），再输入长度为 n、m 的两组非降序编号（编号为 1 至 10 亿）。把左组原先视为整体在前，输出跨组逆序对数。</p><p><strong>样例输入</strong></p><pre>3 3
+2 5 7
+1 5 6</pre><p><strong>样例输出</strong></p><pre>5</pre>
+<details><summary>想了两分钟仍卡住：看一条提示</summary><p>逐个看右边的编号。它比左队首小时，左队剩余项全能与它配对。答案可能超过 int。</p></details></section>
+<section id="K023-s5"><h3>5. 运行后自查</h3><p>先在 Dev-C++ 用 C++14 编译运行，再试下面的输入。做过才展开，别把示例代码当自己的答案。</p><p><strong>加测：</strong>2 2 后接 5 5 和 5 5；再试 0 2 后接 1 2</p>
+<details><summary>运行后看预期结果</summary><p>都输出 0。</p></details></section>
+<section id="K023-s6"><h3>6. 卡住时查哪一步？</h3><dl id="K023-repair">
+<dt><strong>相等也被加进答案</strong></dt><dd>回第 3 步，单测左队和右队都是 5。 <a href="#K023-s3">回第 3 步</a></dd>
+<dt><strong>实际比较不到最后一个数</strong></dt><dd>回第 2 步，明确每边的有效下标范围。 <a href="#K023-s2">回第 2 步</a></dd>
+</dl><p><strong>下一节：</strong>分治的问题做完后合结果；下一节要不断尝试不同选择，并撤销一次选择再试另一次。 <a rel="next" href="K024.html">接着学</a></p></section>
+</div><section class="v5supp" aria-label="正式作业与经典解析"><h3>选做 · 到洛谷提交正式题</h3><p>先做完第 4–5 步的离线过关。下面是外站作业；若同页有详解，它只算跟练，不算独立过关题。</p>
+<ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P1177">P1177《【模板】排序》</a><p class="v4-meta">洛谷模板题 </p><details><summary>卡住再看：从哪一步入手</summary><p>本课独立要求是不调用 sort。手写归并并说明两个有序段怎样合并；测试重复值、逆序和已排序。</p></details></li></ol>
+<details class="v5classic"><summary>看课末经典题解析（先独立试做）</summary>
+<h3 id="K023-s7">7. 经典训练题解析：统计逆序对</h3>
+<p><a href="https://www.luogu.com.cn/problem/P1908" rel="noopener noreferrer">洛谷 P1908 · 逆序对</a>。读 n（1–500000）和 n 个正整数（≤10^9），数满足 i&lt;j 且 a[i]&gt;a[j] 的对。例 <code>4 3 1 2 2</code> 得 3。相等不算。</p>
+<details>
+<summary>尝试后看：为什么一轮能加多对</summary>
+<p>两层枚举 O(n²)。按原位置一分为二，每对只可能完全在左、完全在右，或一端各在两侧。前两类递归统计；</p><p>合并时若右首 a[j] 严格小于左首 a[i]，左侧未取的 m−i 项都比它大，且原位置都靠左，恰好贡献 m−i 对。此前已取的左元素不大于该右首，不能再计。</p><p>例 [3,1] 与 [2,2] 各自排序后为 [1,3] 与 [2,2]，两个 2 各贡献一个跨段逆序，再加左段内部的一对。</p><p>最大有 500000×499999/2 对，用 long long。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+using namespace std;
+long long countInv(vector&lt;int&gt;&amp; a, vector&lt;int&gt;&amp; tmp, int l, int r) {
+    if (r-l&lt;=1) return 0;
+    int m=l+(r-l)/2;
+    long long ans=countInv(a,tmp,l,m);
+    ans+=countInv(a,tmp,m,r);
+    int i=l,j=m;
+    for (int k=l;k&lt;r;++k) {
+        if (j==r || (i&lt;m &amp;&amp; a[i]&lt;=a[j])) tmp[k]=a[i++];
+        else {
+            ans+=m-i;  // 当前右项比左边所有剩余项小。
+            tmp[k]=a[j++];
+        }
+    }
+    for (int k=l;k&lt;r;++k) a[k]=tmp[k];
+    return ans;
+}
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n;
+    cin &gt;&gt; n;
+    vector&lt;int&gt; a(n),tmp(n);
+    for (int&amp; x:a) cin &gt;&gt; x;
+    cout &lt;&lt; countInv(a,tmp,0,n) &lt;&lt; &#x27;\n&#x27;;
+    return 0;
+}</code></pre></div>
+<p>时间 O(n log n)，额外空间 O(n)。测全相等应为 0、全逆序应为 n(n−1)/2。用 <code>3 2 2 1</code> 应得 2，能区分严格大于与大于等于。</p>
+</details>
+
+</details></section>
+<section class="v3-practice" id="K023-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：有序段合并</b></p><p>两人各排好编号 2、7 和 1、4。怎样合并成升序？</p><details><summary>做过再看：建模提示与核对</summary><p>比较两个首项，移出较小者；答案 1 2 4 7。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：数交叉逆序</b></p><p>左段 [2,5,8] 与右段 [3,6] 各自有序，原来左段在右段前。跨段有几对前大后小？</p><details><summary>做过再看：建模提示与核对</summary><p>右侧 3 越过 5、8，右侧 6 越过 8；共 3 对。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：把交换次数转成计数</b></p><p>书签顺序是 3、1、2，每次只能互换相邻两个，排到升序最少几次？</p><details><summary>做过再看：建模提示与核对</summary><p>每次相邻交换最多消去一对逆序，相邻挪动可逐对消去；答案 2。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li><a href="https://www.luogu.com.cn/problem/P7910">《插入排序》</a> <span class="v3-source">2021 CSP-J 第二轮 第 2 题</span><p>相同值按初始位置保序；单点改值后问排名</p><details><summary>卡住时看一条提示</summary><p>先写稳定比较，再做改值后的名次查询。</p></details></li></ol></section><p class="jumps lesson-next"><a href="K022.html#K022">上一节：递归与调用栈</a> · <a href="#course-nav">回到课程目录</a> · <a href="K024.html#K024">下一节：DFS回溯与剪枝</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-24">返回目录</a><a rel="prev" href="K022.html">← 上一节</a><a rel="next" href="K024.html">下一节 →</a></nav></div><script src="../assets/js-08e89142476a.js" defer></script></body></html>

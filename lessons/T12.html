@@ -1,0 +1,47 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>区间数据结构综合 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#T12">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 92 / 144 节 · T12</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-92">返回目录</a><a rel="prev" href="K080.html">← 上一节</a><a rel="next" href="K081.html">下一节 →</a></nav><main><article id="T12" aria-labelledby="T12-heading">
+<h2 id="T12-heading">92 · T12 区间数据结构综合</h2><section class="v5main" id="T12-offline-v5"><h3>独立过关：不用打开洛谷</h3><p>记录为 4、1、3、2，只查询不修改。分别求 [2,4] 的和与最大值，并说出大量静态查询可用哪两种不同预处理。</p><details><summary>做完再看结果与错因</summary><p>和为 6，可用前缀和；最大值 3，可用 ST 表。 若企图把两个前缀最大值相减，用 [2,4] 这题就能发现算不出 3。</p></details><p><a href="#T12-reason-v5">卡住时回看本节推导</a> · <a rel="next" href="K081.html">过关后继续下一节</a></p></section><section class="v5main" id="T12-reason-v5"><h3>回补后复测：换一个条件</h3><p>先看有没有修改、何时要答案、求和还是最值，再挑区间工具。改变一个条件后，不一定要沿用旧表。 <a href="K078.html#K078-s2">卡住时回看前置知识</a></p><p>把独立题改成对 [2,4] 加 3 后查询 [1,4] 的和。若这两种操作在线交错数万次，可继续仅靠原来的前缀表吗？</p><details><summary>写完再核对</summary><p>新和为 19。不能直接用旧前缀表；频繁区间加加总和查询可用懒标记线段树。</p></details></section><section class="v2" id="T12-v2" aria-labelledby="T12-v2-head">
+<p class="v2-badge">新版 · 这节先做什么</p><h3 id="T12-v2-head">区间数据结构综合</h3><p class="v2-scene">器材间有三种表：固定最高值、每日改单点、给一整排统一补货。</p>
+<p class="v2-pre">卡在前面的做法，可回看：<a href="K080.html">K080 离线查询与区间维护</a>。</p>
+<section id="T12-think"><h4>1. 先用纸笔试</h4><p>固定且多次问最高值，优先什么？</p><details><summary>写完再核对</summary><p>可用 ST 表，因为只查询不更新。</p></details></section>
+<section id="T12-reason"><h4>2. 写一条可以检查的理由</h4><p>若改单点并查前缀和，结构换成什么？</p><details><summary>试过再看理由</summary><p>可用树状数组；区间批量更新问题再比较标记方案。</p></details></section>
+<figure class="v3-diagram"><figcaption>区间题的操作时间轴决定存法</figcaption><ol><li><span>固定读数</span><strong>[1,4,3,2]</strong></li><li><span>只查第 2 到第 4 的和</span><strong>4+3+2=9</strong></li><li><span>若在线把第 2 格改 0 再查</span><strong>0+3+2=5</strong></li><li><span>再改成区间都加 2</span><strong>查询、更新的处理方式又改变</strong></li></ol><p>静态时累计表够用；若每改一次就要马上回答，选数据结构时要把修改类型一起看。</p></figure><section id="T12-transfer"><h4>3. 不看解答，再做一个</h4><p>若要「整排都加」再问任意连续段总和，用什么并先写哪两项？</p><details><summary>做完看结果与回补</summary><p>带加法标记的线段树；先写节点总和与待下传量。</p><p>如果没想出来，回看第 1 步先定目标，第 2 步再写一条能检查的理由。 <a href="#T12-think">回到第 1 步</a> · <a href="#T12-reason">回到第 2 步</a></p></details></section>
+</section><p class="v3-quick"><a href="#T12-models">跳到课末建模与选做题 ↓</a></p><h3 class="v2-next">继续：打开本节原训练材料</h3>
+<p class="jumps" aria-label="本课跳转"><a href="#T12-s5">独立过关</a> · <a href="#T12-s6">核对与回补</a> · <a href="#T12-s7">课末题</a></p>
+<p class="goal">55 分钟独立诊断＋30 分钟订正。先只看 1–3 区；80 分以上且能说明哪一阶段允许离线，才算通过。</p>
+<h3 id="T12-s1">1. 正式训练：按由易到难提交</h3><p>先不打开题解。每题先写模型，再挑一组能手算的输入。建议先做第一题，其余题从小数据起步。</p><ol class="v4-tasks"><li><b>任务 A：</b><a href="https://www.luogu.com.cn/problem/P3374">P3374《【模板】树状数组 1》</a><p class="v4-meta">洛谷模板题 </p><details><summary>卡住再看：从哪一步入手</summary><p>修改的是单个位置，查询两个前缀的差。注意 1 号位置与数组上限。</p></details></li><li><b>任务 B：</b><a href="https://www.luogu.com.cn/problem/P3372">P3372《【模板】线段树 1》</a><p class="v4-meta">洛谷模板题 </p><details><summary>卡住再看：从哪一步入手</summary><p>每个标记表示整个结点区间都还要加多少。下发时注意左右区间长度。</p></details></li><li><b>任务 C：</b><a href="https://www.luogu.com.cn/problem/P1972">P1972《HH的项链》</a><p class="v4-meta">SDOI 2009 </p><details><summary>卡住再看：从哪一步入手</summary><p>离线按右端点收集问题；每种颜色只留当前最后一个出现位置，不能把查询窗口外的旧位置也算上。</p></details></li></ol><p>交卷后记录：通过哪一题、哪一步卡住、用哪个最小样例复现。原题有子任务时按原题计分，不再沿用自编卷分值。</p><p>下面的建模小例用于自查，不是正式提交题，离线也能做。</p><span id="T12-s2"></span><span id="T12-s3"></span><span id="T12-s4"></span><span id="T12-s5"></span><span id="T12-s6"></span><h3 id="T12-s7">7. 经典题解析：<a href="https://www.luogu.com.cn/problem/P1637" rel="noopener noreferrer">洛谷 P1637 三元上升子序列</a></h3>
+<details>
+<summary>交卷后看：什么时候两棵 BIT 比一棵多存一层信息</summary>
+<p>n≤3×10^4，问 i&lt;j&lt;k 且 a[i]&lt;a[j]&lt;a[k] 的三元组。暴力枚举三个点太慢。</p><p>按原顺序扫，用树 1 存此前各结尾值的单元素数，树 2 存此前各结尾值的上升二元组数。</p><p>当前值压缩为 r，sum₂(r−1) 给能接出的三元组，sum₁(r−1) 给当前新增二元组。再修改两棵树。例 [1,2,2,3]，两种选择中间的 2，答案 2；</p><p>相等不能接，因此查 r−1。时间 O(n log(n+1))、空间 O(n)；用 long long 存组合数。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;utility&gt;
+#include &lt;vector&gt;
+using namespace std;
+class BIT {
+    int n;
+    vector&lt;long long&gt; t;
+    static int low(int x) {unsigned u=static_cast&lt;unsigned&gt;(x);return static_cast&lt;int&gt;(u&amp;-u);}
+public:
+    explicit BIT(int n):n(n),t(n+1,0) {}
+    void add(int x,long long v) {for (;x&lt;=n;x+=low(x)) t[x]+=v;}
+    long long sum(int x) const {long long s=0;for (;x&gt;0;x-=low(x)) s+=t[x];return s;}
+    long long range(int l,int r) const {return sum(r)-sum(l-1);}
+};
+int main() {
+    ios::sync_with_stdio(false);cin.tie(nullptr);
+    int n;cin&gt;&gt;n;
+    vector&lt;int&gt; a(n);for (int &amp;x:a) cin&gt;&gt;x;
+    auto rank=a;sort(rank.begin(),rank.end());rank.erase(unique(rank.begin(),rank.end()),rank.end());
+    BIT one(static_cast&lt;int&gt;(rank.size())),two(static_cast&lt;int&gt;(rank.size()));
+    long long ans=0;
+    for (int x:a) {
+        int r=static_cast&lt;int&gt;(lower_bound(rank.begin(),rank.end(),x)-rank.begin())+1;
+        ans+=two.sum(r-1); // 只接严格小的二元组结尾
+        long long pairs=one.sum(r-1);
+        two.add(r,pairs);one.add(r,1);
+    }
+    cout&lt;&lt;ans&lt;&lt;&#x27;\n&#x27;;
+}</code></pre></div>
+</details>
+<section class="v3-practice" id="T12-models"><h2>赛后建模小例（手算自查，不用提交）</h2><p>先完成原训练，交卷或复盘后再做下列变式。原卷仍不附答案。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：只读最值和经常修改的最值</b></p><p>数组 [3,1,5,2]，先问 [1,3] 最大值；再改第 3 项为 0，重新问同一区间。</p><details><summary>做过再看：建模提示与核对</summary><p>不更新时可用 ST 表，带单点修改时用线段树。两个答案 5、3。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：批量更新加查询</b></p><p>现有 4 台机器计数均为 1，把 2～4 的读数乘 2，再把 1～3 各加 1，问总表数。</p><details><summary>做过再看：建模提示与核对</summary><p>每个更新写为 ax+b；按“先乘、后加”合成节点标记。最终 [2,3,3,2]，总数 10。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：只查不改时重排查询</b></p><p>访问序列 [A,B,A,C]，查区间 [1,4] 和 [1,3] 各有几个不同编号。</p><details><summary>做过再看：建模提示与核对</summary><p>按右端点 3、4 处理，树状数组只存每种编号最后一次出现的位置；按原询问次序答 3、2。</p></details></div></section><p class="jumps lesson-next"><a href="K080.html#K080">上一节：离线查询与区间维护</a> · <a href="#course-nav">回到课程目录</a> · <a href="K081.html#K081">下一节：树与二叉树的存储遍历</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-92">返回目录</a><a rel="prev" href="K080.html">← 上一节</a><a rel="next" href="K081.html">下一节 →</a></nav></div><script src="../assets/js-c1e3f9435fed.js" defer></script></body></html>

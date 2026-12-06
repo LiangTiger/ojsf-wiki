@@ -1,0 +1,85 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>sort与map等基础STL · V5 自学版</title><link rel="stylesheet" href="../assets/css-efd5b33c86ee.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K016">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 16 / 144 节 · K016</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-16">返回目录</a><a rel="prev" href="K015.html">← 上一节</a><a rel="next" href="K017.html">下一节 →</a></nav><main><article id="K016" aria-labelledby="K016-heading">
+<h2 id="K016-heading">K016 · sort 与 map 等基础 STL</h2><div class="v5main">
+<section id="K016-v2" aria-labelledby="K016-v2-head"><h3 id="K016-v2-head" class="v5label">V5 · 自学正文</h3><p class="v5lead">旧书义卖要把价格表从小到大排好，还要统计每种书名出现了几次。排好价格和按书名取次数，是同一个问题吗？</p><p><strong>先修自查：</strong>会用 vector 保存数字；会用数组按编号累计，能读一个不含空格的单词。 <a href="K015.html#K015-s4">回上一节做自查</a></p></section>
+<section id="K016-think"><h3 id="K016-s1">1. 要的是顺序，还是某一项的次数？</h3>
+<p>价格表要排序，<code>sort(v.begin(), v.end());</code> 就地改动 v。需要 <code>&lt;algorithm&gt;</code>。begin 指开头，end 表示末尾之后；别把 end 当成最后一个元素去读。</p><figure><pre>价格：7 3 7 → 排序 → 3 7 7
+名称：pen book pen → 计数 → book:1  pen:2</pre><figcaption>排序不会自动去重。</figcaption></figure>
+<p><strong>先想一想：</strong>排序后有几个 7？</p><details><summary>答完再看</summary><p>两个。排序只调顺序。</p></details>
+</section>
+<section id="K016-reason"><h3 id="K016-s2">2. 名称不是整数下标</h3>
+<p>想按书名查次数，可以用 <code>map&lt;string, int&gt; cnt;</code>，须加 <code>&lt;map&gt;</code>。<code>++cnt[name]</code> 给这个书名加 1；新键的次数先从 0 开始。遍历 map 会按键排序，不是按第一次出现的顺序。下面的循环逐条读记录，<code>entry.first</code> 是书名，<code>entry.second</code> 是次数。</p><pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;map&gt;
+#include &lt;string&gt;
+using namespace std;
+
+int main() {
+    int n;
+    cin &gt;&gt; n;
+    map&lt;string, int&gt; cnt;
+    for (int i = 0; i &lt; n; ++i) {
+        string name;
+        cin &gt;&gt; name;
+        // 新书名的次数先为 0，再加 1。
+        ++cnt[name];
+    }
+    // map 按书名的顺序遍历，不按录入顺序。
+    for (const auto&amp; entry : cnt) {
+        cout &lt;&lt; entry.first &lt;&lt; &#x27; &#x27; &lt;&lt; entry.second &lt;&lt; &#x27;\n&#x27;;
+    }
+    return 0;
+}
+</code></pre>
+<p><strong>先想一想：</strong>输入 pen、book、pen，遍历时哪个名称先出现？</p><details><summary>答完再看</summary><p>book。这里是按名称排序，不是按输入顺序。</p></details>
+</section>
+<section id="K016-transfer"><h3 id="K016-s3">3. 查询与写入先分开</h3>
+<p>读 <code>cnt[name]</code> 时，如果 name 原来不存在，也会新建这一项。因此若只是想判断是否存在、不想改表，先用 <code>cnt.find(name) != cnt.end()</code>。</p>
+<p><strong>先想一想：</strong>查询从未出现过的 ink 后，还要数表里原本有几种书名，可以直接先用 cnt[ink] 吗？</p><details><summary>答完再看</summary><p>不可以。它会多插入一个次数为 0 的键。</p></details>
+</section>
+<section id="K016-s4"><h3>4. 独立过关：借书袋：按给定名称查询</h3>
+<p>读 n（0 至 100），随后读 n 个不含空格的小写书名，再读两个要查询的书名。依次输出两次出现次数，下一行输出原本不同书名的个数。无论查询几次，都不能改变原有种类数。</p><p><strong>样例输入</strong></p><pre>4
+pen book pen art
+ink pen</pre><p><strong>样例输出</strong></p><pre>0 2
+3</pre>
+<details><summary>想了两分钟仍卡住：看一条提示</summary><p>可以先记下原表大小，也可以用 find 读次数而不改变表。</p></details></section>
+<section id="K016-s5"><h3>5. 运行后自查</h3><p>先在 Dev-C++ 用 C++14 编译运行，再试下面的输入。做过才展开，别把示例代码当自己的答案。</p><p><strong>加测：</strong>0，查询 a 和 a</p>
+<details><summary>运行后看预期结果</summary><p>第一行 0 0；第二行 0。</p></details></section>
+<section id="K016-s6"><h3>6. 卡住时查哪一步？</h3><dl id="K016-feedback">
+<dt><strong>多出未知书名</strong></dt><dd>回第 3 步，对从未出现过的查询试一次。 <a href="#K016-s3">回第 3 步</a></dd>
+<dt><strong>重复词只计一次</strong></dt><dd>回第 2 步，沿输入把笔记里的 pen 计数改两次。 <a href="#K016-s2">回第 2 步</a></dd>
+</dl><p><strong>下一节：</strong>map 按键找，sort 按值排；下一节遇到的是只能从指定位置拿走的任务。 <a rel="next" href="K017.html">接着学</a></p></section>
+</div><section class="v5supp" aria-label="正式作业与经典解析"><h3>选做 · 到洛谷提交正式题</h3><p>先做完第 4–5 步的离线过关。下面是外站作业；若同页有详解，它只算跟练，不算独立过关题。</p>
+<ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P1093">P1093《奖学金》</a><p class="v4-meta">NOIP 2007 普及组 <a href="https://www.noi.cn/zxzy/lnzl/">赛事档案</a></p><details><summary>卡住再看：从哪一步入手</summary><p>用 sort 比较多项条件；按题面优先级依次比较，不要用不严格的比较符号。</p></details></li></ol>
+<details class="v5classic"><summary>看课末经典题解析（先独立试做）</summary>
+<h3 id="K016-s7">7. 真题解析：NOIP 2006 普及组《明明的随机数》</h3>
+<p><a href="https://www.luogu.com.cn/problem/P1059" rel="noopener noreferrer">洛谷 P1059 · 明明的随机数</a>。离线题意：读 n（1–100）与 n 个 1–1000 的整数；去重后，从小到大输出。第一行是不同数个数，第二行是这些数。</p><p>输入 <code>5 3 1 3 2 1</code>，输出两行 3 与 <code>1 2 3</code>。</p>
+<details>
+<summary>尝试后看：排序为何能帮去重</summary>
+<p>逐个扫描已保留数字找重复可做，但不顺便得到有序输出。排序后，同值出现的位置必连成一段。因此只保留第一项和与前项不同的项，每一段保留一次且次序不变。</p><p>样例排成 1、1、2、3、3，保留下标 0、2、3。值域小也能用标记桶，本题用 sort 是为了把方法迁移到值域很大的题。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+int main() {
+    int n;
+    cin &gt;&gt; n;
+    vector&lt;int&gt; a(n), kept;
+    for (int&amp; x : a) cin &gt;&gt; x;
+    sort(a.begin(), a.end());
+    for (int i = 0; i &lt; n; ++i) {
+        // i==0 时短路，不读取不存在的 a[-1]。
+        if (i == 0 || a[i] != a[i-1]) kept.push_back(a[i]);
+    }
+    cout &lt;&lt; kept.size() &lt;&lt; &#x27;\n&#x27;;
+    for (size_t i = 0; i &lt; kept.size(); ++i) {
+        if (i &gt; 0) cout &lt;&lt; &#x27; &#x27;;
+        cout &lt;&lt; kept[i];
+    }
+    cout &lt;&lt; &#x27;\n&#x27;;
+    return 0;
+}</code></pre></div>
+<p>时间 O(n log n)，本实现存两个 vector，空间 O(n)。测 n=1、全相等、只有不同数；若 2 和 3 没挨着却能漏去重，确认先排序再扫描。</p>
+</details>
+
+</details></section>
+<section class="v3-practice" id="K016-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：用键查对次数字段</b></p><p>失物登记依次「笔、钥匙、笔」。统计每类数目。</p><details><summary>做过再看：建模提示与核对</summary><p>用物品名作 map 键，读一次加一；笔 2、钥匙 1。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：排序后找中间值</b></p><p>四名同学用时 9、2、6、1；从快到慢排列，第 3 名用时多少？</p><details><summary>做过再看：建模提示与核对</summary><p>先排序，按人的第几名换成下标；答案 6。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：去重和数量是两件事</b></p><p>车次号 20、10、20、30、10，输出出现过的编号升序及各自次数。</p><details><summary>做过再看：建模提示与核对</summary><p>用有序 map 一次维护键与次数；答案 10:2、20:2、30:1。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>先做 · 从熟悉的规则入手</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc082/tasks/abc082_b">《Two Anagrams》</a> <span class="v3-source">AtCoder ABC 082 B</span><p>重排后比字典序</p><details><summary>卡住时看一条提示</summary><p>先问要把左串变得尽可能小、右串尽可能大，一次比较即可；可用频次数组或排序构造。</p></details></li><li><a href="https://atcoder.jp/contests/abc201/tasks/abc201_b?lang=en">《Do you know the second highest mountain?》</a> <span class="v3-source">AtCoder ABC 201 B</span><p>保留名字与高度的对应</p><details><summary>卡住时看一条提示</summary><p>排序比较高度，但输出的是第二高山的名字；一条记录同时保存两项。</p></details></li></ol><details class="v3-more"><summary>本档还有 1 道选做赛题</summary><ol class="v3-reals" start="3"><li><a href="https://www.luogu.com.cn/problem/P11227">《扑克牌》</a> <span class="v3-source">2024 CSP-J 第二轮 第 1 题</span><p>把牌面转为有限编号，再去重计数</p><details><summary>卡住时看一条提示</summary><p>测试重复牌、全有、全同三类输入。</p></details></li></ol></details><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc038/tasks/abc038_d">《プレゼント》</a> <span class="v3-source">AtCoder ABC 038 D</span><p>不同长宽的箱子套叠</p><details><summary>卡住时看一条提示</summary><p>先按宽度排序，再找高度严格递增子序列；同宽时必须按高度倒着排，不能让它们串成可套的链。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P14358">《座位》</a> <span class="v3-source">2025 CSP-J 第二轮 第 2 题</span><p>数比本人分高的人得到名次，再映射到奇偶列上下反转的蛇形座位</p><details><summary>卡住时看一条提示</summary><p>用列末与下列首位核对，输出顺序是列、行。</p></details></li></ol><details class="v3-more"><summary>本档还有 2 道选做赛题</summary><ol class="v3-reals" start="3"><li><a href="https://www.luogu.com.cn/problem/P7910">《插入排序》</a> <span class="v3-source">2021 CSP-J 第二轮 第 2 题</span><p>相同值按初始位置保序；单点改值后问排名</p><details><summary>卡住时看一条提示</summary><p>先写稳定比较，再做改值后的名次查询。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P7911">《网络连接》</a> <span class="v3-source">2021 CSP-J 第二轮 第 3 题</span><p>不是网络协议题，是文本解析、格式校验和映射</p><details><summary>卡住时看一条提示</summary><p>补分隔符、前导零、越界、重号、错误优先级测试。</p></details></li></ol></details><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li><a href="https://www.luogu.com.cn/problem/P11231">《决斗》</a> <span class="v3-source">2024 CSP-S 第二轮 第 1 题</span><p>频次与构造；证明最大频次既是下界又能达到</p><details><summary>卡住时看一条提示</summary><p>不接受仅打表猜出最大频次，要求可行构造。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P14361">《社团招新》</a> <span class="v3-source">2025 CSP-S 第二轮 第 1 题</span><p>先取个人最高满意度；超员后按调动损失最小补救</p><details><summary>卡住时看一条提示</summary><p>证明至多一个部门超员，以及调出后不会造出新超员。</p></details></li></ol><details class="v3-more"><summary>本档还有 3 道选做赛题</summary><ol class="v3-reals" start="3"><li><a href="https://www.luogu.com.cn/problem/P14635">《糖果店》</a> <span class="v3-source">2025 NOIP 第 1 题</span><p>最便宜的成对项加单件前缀枚举；关键是交换论证</p><details><summary>卡住时看一条提示</summary><p>一颗看似折价低并不代表能独立无限购买，先构造小反例。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P17831">《能量水晶》</a> <span class="v3-source">2026 CSP-S 第二轮 第 1 题</span><p>排序后用窗口维护补齐代价；根据单调性移动边界</p><details><summary>卡住时看一条提示</summary><p>区分窗口长度、目标值和花费的更新，使用宽整数。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P9868">《词典》</a> <span class="v3-source">2023 NOIP 第 1 题</span><p>每个串最小重排与其他串最大重排比较；排除自身</p><details><summary>卡住时看一条提示</summary><p>全相等、单词库、最小两个候选分开测试。</p></details></li></ol></details></section><p class="jumps lesson-next"><a href="K015.html#K015">上一节：结构体与记录建模</a> · <a href="#course-nav">回到课程目录</a> · <a href="K017.html#K017">下一节：栈与队列基础应用</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-16">返回目录</a><a rel="prev" href="K015.html">← 上一节</a><a rel="next" href="K017.html">下一节 →</a></nav></div><script src="../assets/js-08e89142476a.js" defer></script></body></html>

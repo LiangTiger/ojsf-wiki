@@ -1,0 +1,45 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>同余与模逆元 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K110">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 127 / 144 节 · K110</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-127">返回目录</a><a rel="prev" href="K109.html">← 上一节</a><a rel="next" href="K111.html">下一节 →</a></nav><main><article id="K110" aria-labelledby="K110-heading">
+<h2 id="K110-heading">第 127 节｜K110 同余与模逆元</h2><section class="v2" id="K110-v2" aria-labelledby="K110-v2-head">
+<p class="v2-badge">新版 · 一步一步学</p><h3 id="K110-v2-head">同余与模逆元</h3><p class="v2-scene">时钟绕一圈后回到原位。现在不只想向前拨，还想把一次乘法的效果倒过来。</p>
+<p class="v2-pre">卡在前面的做法，可回看：<a href="K034.html">K034 GCD和质因数分解</a>、<a href="K036.html">K036 模运算与快速幂</a>。</p>
+<section id="K110-think"><h4>1. 先用纸笔试</h4><p>模 7 时，用 3 乘哪个数得到余数 1？</p><details><summary>写完再核对</summary><p>5，因为 3×5=15，余 1。</p></details></section>
+<section id="K110-reason"><h4>2. 沿着同一个问题再想一步</h4><p>模 6 时 2 能有逆元吗？</p><details><summary>试过再看理由</summary><p>不能；2 的倍数都为偶数，余数不可能是 1。</p></details></section>
+<figure class="v3-diagram"><figcaption>模 7 的除法可改成乘一个还原因子</figcaption><ol><li><span>目标</span><strong>找 x 使 3x 除以 7 余 1</strong></li><li><span>试到 x=5</span><strong>3×5=15，15 除以 7 余 1</strong></li><li><span>对照</span><strong>模 6 下 2x 永远余偶数，找不到余 1 的 x</strong></li></ol><p>逆元不总是有。先看所乘的数与模数的最大公因数是不是 1。</p></figure><section id="K110-transfer"><h4>3. 不看解答，再做一个</h4><p>模 8 时 3 的逆元是多少？</p><details><summary>做完看结果与回补</summary><p>3，因为 3×3=9，余 1。</p><p>卡在名词或做法：先对照第 1 步的核对；卡在计算或顺序：重新手推第 2 步，不先看代码。 <a href="#K110-think">回到第 1 步</a> · <a href="#K110-reason">回到第 2 步</a></p></details></section>
+</section><p class="v3-quick"><a href="#K110-models">跳到课末建模与选做题 ↓</a></p><h3 class="v2-next">继续：程序、练习和课末题</h3>
+<p class="jumps" aria-label="本课跳转"><a href="#K110-offline-v5">独立过关</a> · <a href="#K110-s6">核对与回补</a> · <a href="#K110-s7">课末题</a></p>
+<p class="goal">目标：先判定能不能除，再求逆元；合数模数也能处理。建议 75 分钟。</p>
+<h3 id="K110-s1">1. 起点检查（8 分钟）</h3>
+<p>-1 和 6 对模 7 同余，因为相差 7；C++ 里 −1%7 的结果却是 −1。要拿到标准代表元 6，应把负余数加 7。除法不能照搬加减乘。</p>
+<section class="v5main" id="K110-reason-v5"><h3>先做一道小题，再看公式</h3><p>取模下的“除以 a”不是整数除法：要先找一个乘回去会剩 1 的数。 <a href="K036.html#K036-s1">卡住时回看前置知识</a></p><p>模 7 下求 3 的逆元；试乘 3×2、3×3、3×4、3×5，谁合格？</p><details><summary>写完再核对</summary><p>5；3×5=15 除 7 余 1。</p></details></section><h3 id="K110-s2">2. 模除法的前提（16 分钟）</h3>
+<p>a≡b (mod m) 意味着 m 整除 a−b。求 a 的逆元，就是找 x 使 ax≡1 (mod m)。等价于 ax+my=1。</p><p>若 gcd(a,m)&gt;1，左边总有公因子，不可能等于 1；</p><p>若 gcd=1，扩展欧几里得能给一对系数，x 取模后就是逆元且在 [0,m−1] 唯一：</p><p>若 ax≡ay，则 m 整除 a(x−y)，互质时也整除 x−y。</p>
+<p>当 m 是质数且 a 不为 0 模 m，可用费马小定理 a^(m−2)；合数模数不能用这个指数。即使 m 是合数，只要 gcd 为 1，仍然存在逆元。</p><p>下一节专门练习自行推导求系数过程，本节先理解什么时候能逆。</p>
+<h3 id="K110-s3">3. 手推（10 分钟）</h3>
+<p>求 7 在模 12 下的逆元：12=1×7+5、7=1×5+2、5=2×2+1。回代得 1=3×12−5×7，x=−5 归一化到 7；7×7=49，模 12 为 1。</p><p>相比之下，6 与 12 不互质，输出无解。</p>
+<h3 id="K110-s4">4. 改一点再做（8 分钟）</h3>
+<p>若 6x≡6 (mod 12)，确实有解，例如 x=1 和 x=3，但不能说 6 有逆元。可以把方程与模数一起除 gcd，得到 x≡1 (mod 2)。只除两边而不改模数会丢解。</p>
+<section class="v5main" id="K110-offline-v5"><h3>独立过关：不用打开洛谷</h3><p>解 4x≡1（模 9），给最小非负 x；再判 6x≡1（模 9）有没有解。</p><details><summary>做完再看结果与错因</summary><p>前式 x=7；后式无解，因为左侧模 9 只能落到 0、3、6。 若对 6 直接尝试整数 1/6，当场乘回去检查余数，再看 GCD。</p></details><p><a href="#K110-reason-v5">卡住时回看本节推导</a> · <a rel="next" href="K111.html">过关后继续下一节</a></p></section><h3 id="K110-s5">5. 洛谷上机实践（先完成离线过关）</h3><p>先读原题，自己写出输入、输出和一道边界样例。用 Dev-C++ 按 C++14 编写，跑过样例再提交。</p><ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P1082">P1082《同余方程》</a><p class="v4-meta">NOIP 2012 提高组 · 洛谷评级：普及+/提高- <a href="https://www.noi.cn/zxzy/lnzl/">赛事档案</a></p><details><summary>卡住再看：从哪一步入手</summary><p>找最小正整数解，不只是输出任意一个扩欧给出的系数；用同余条件核对。</p></details></li></ol><h3 id="K110-s6">6. 核对与回补</h3><p>先用手算对照一个最小例和一个边界例。若样例过了但评测未通过，回看本课最小例，找出程序出现不同结果的第一步，再提交。</p><p>暂时不能联网，可先完成课末三个不看答案的建模小例，联网后再补交。手算通过不等于通过原题评测。</p><p>这道题可能在原课末解析中再出现。请先独立提交，再看下面的解析。</p><h3 id="K110-s7">7. 真题解析｜P1082 同余方程</h3>
+<p><a href="https://www.luogu.com.cn/problem/P1082" rel="noopener noreferrer">题面</a>。输入 a,b（均在 [2,2×10^9]），保证有解，输出 ax≡1 (mod b) 的最小正整数解。因为 b≥2，0 不可能是逆元；标准余数即最小正解。</p><p>程序用贝祖系数，不依赖 b 为质数。时间 O(log b + log a) 的上界，递归额外空间同阶。7 12 输出 7。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;iostream&gt;
+using namespace std;
+long long egcd(long long a,long long b,long long&amp; x,long long&amp; y){
+    if(b==0){x=1;y=0;return a;}
+    long long u,v;
+    long long d=egcd(b,a%b,u,v);
+    // b*u + (a-a/b*b)*v = d，按 a、b 重新收集系数。
+    x=v;
+    y=u-(a/b)*v;
+    return d;
+}
+long long norm(long long x,long long m){
+    x%=m;
+    return x&lt;0?x+m:x;
+}
+int main(){
+    long long a,b;
+    if(!(cin&gt;&gt;a&gt;&gt;b)) return 0;
+    long long x,y;
+    egcd(a,b,x,y);
+    cout&lt;&lt;norm(x,b)&lt;&lt;&#x27;\n&#x27;; // 原题保证 gcd=1。
+}</code></pre></div>
+<section class="v3-practice" id="K110-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：用余数缩小周期</b></p><p>现在是周二，过 100 天是周几？</p><details><summary>做过再看：建模提示与核对</summary><p>每 7 天回到同一星期，100 除 7 余 2；周四。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：模运算中的除法换成乘法</b></p><p>求 3x≡1（模 7）的最小正 x。</p><details><summary>做过再看：建模提示与核对</summary><p>找 3 的逆元；3×5=15，除 7 余 1，x=5。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：除数没有逆元就不能硬除</b></p><p>求 4x≡2（模 6）的所有不同余数。</p><details><summary>做过再看：建模提示与核对</summary><p>4 与 6 不互质，先把 4x−2=6k 整式除以 2，得到 2x≡1（模 3）；模 6 的解是 2、5。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc021/tasks/abc021_d">《多重ループ》</a> <span class="v3-source">AtCoder ABC 021 D</span><p>允许重复选取的组合数</p><details><summary>卡住时看一条提示</summary><p>把每类选择次数表示为星与隔板；不是普通的从 n 件不同物品中二选一。</p></details></li><li><a href="https://atcoder.jp/contests/abc186/tasks/abc186_e">《Throne》</a> <span class="v3-source">AtCoder ABC 186 E</span><p>重复移动到 0 时的最小步数</p><details><summary>卡住时看一条提示</summary><p>方程化成 Kx≡−S (mod N)；先检查最大公因数是否整除右边，再把可逆的部分求逆。</p></details></li></ol></section><p class="jumps lesson-next"><a href="K109.html#K109">上一节：积性函数与线性筛扩展</a> · <a href="#course-nav">回到课程目录</a> · <a href="K111.html#K111">下一节：扩展欧几里得与方程</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-127">返回目录</a><a rel="prev" href="K109.html">← 上一节</a><a rel="next" href="K111.html">下一节 →</a></nav></div><script src="../assets/js-a5c4e2a89a7c.js" defer></script></body></html>

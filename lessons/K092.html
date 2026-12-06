@@ -1,0 +1,62 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>换根DP与两次遍历 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K092">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 105 / 144 节 · K092</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-105">返回目录</a><a rel="prev" href="K091.html">← 上一节</a><a rel="next" href="T14.html">下一节 →</a></nav><main><article id="K092" aria-labelledby="K092-heading">
+<h2 id="K092-heading">第 105 节｜K092 换根 DP 与两次遍历</h2><section class="v2" id="K092-v2" aria-labelledby="K092-v2-head">
+<p class="v2-badge">新版 · 一步一步学</p><h3 id="K092-v2-head">换根DP与两次遍历</h3><p class="v2-scene">操场上要设一个集合点，换到相邻地点时，总路程可以不用每次从头加。</p>
+<p class="v2-pre">卡在前面的做法，可回看：<a href="K090.html">K090 树形DP与选择状态</a>、<a href="K082.html">K082 DFS序与子树区间</a>。</p>
+<section id="K092-think"><h4>1. 先用纸笔试</h4><p>把集合点从父亲挪到孩子，孩子那一侧的人离集合点远还是近？</p><details><summary>写完再核对</summary><p>每人近一段路；另一侧的人都远一段路。</p></details></section>
+<section id="K092-reason"><h4>2. 沿着同一个问题再想一步</h4><p>共有 6 人，孩子一侧有 4 人，跨 1 单位路，总距离变化多少？</p><details class="v2-hint"><summary>卡住时先看一条提示</summary><p>只换相邻两个位置。把人先按边的两侧分开，问每一侧少走还是多走一步。</p></details><details><summary>试过再看理由</summary><p>−4+2=−2，减了 2。</p></details></section>
+<figure class="v3-diagram"><figcaption>把会合点搬过一条边，谁更近谁更远？</figcaption><ol><li><span>链四点</span><strong>A—B—C—D</strong></li><li><span>会合点在 A</span><strong>距离和 0+1+2+3=6</strong></li><li><span>从 A 搬到 B</span><strong>B C D 三点各少走一步；A 多走一步</strong></li><li><span>新和</span><strong>6−3+1=4</strong></li></ol><p>用同一方法从 B 搬到 C，两边各两人，总和保持 4。</p></figure><section id="K092-transfer"><h4>3. 不看解答，再做一个</h4><p>排成 3 人一条链，从端点改成中点，总距离如何变？</p><details><summary>做完看结果与回补</summary><p>从 3 变为 2，少 1。</p><p>卡在名词或做法：先对照第 1 步的核对；卡在计算或顺序：重新手推第 2 步，不先看代码。 <a href="#K092-think">回到第 1 步</a> · <a href="#K092-reason">回到第 2 步</a></p></details></section>
+</section><p class="v3-quick"><a href="#K092-models">跳到课末建模与选做题 ↓</a></p><h3 class="v2-next">继续：程序、练习和课末题</h3>
+<p class="jumps" aria-label="本课跳转"><a href="#K092-offline-v5">独立过关</a> · <a href="#K092-s6">核对与回补</a> · <a href="#K092-s7">课末题</a></p>
+<p class="goal">目标：沿一条边移动根时，说出哪些点变近、哪些变远，并在线性时间求每个位置的代价。建议 75 分钟。</p>
+<h3 id="K092-s1">1. 起点检查（8 分钟）</h3>
+<p>链 1—2—3，从 1 移到 2，哪些点变近？点 2、3；点 1 变远。换根不代表重新建邻接表。复习 K082 的父子方向与 K090 子树聚合。</p>
+<section class="v5main" id="K092-reason-v5"><h3>先做一道小题，再看公式</h3><p>不必每换一个集合点就从头数距离。根跨过一条边后，一侧人变近，另一侧人变远。 <a href="K082.html#K082-s2">卡住时回看前置知识</a></p><p>桥长 2，桥左 3 人、右 5 人。集合点从左端搬到右端，总路程怎么变？</p><details><summary>写完再核对</summary><p>左侧各远 2，右侧各近 2，变化 3×2−5×2=−4。</p></details></section><h3 id="K092-s2">2. 从重复遍历到换根差值（16 分钟）</h3>
+<p>每点住 w[u] 人，边长 c，F[u]=所有人走到 u 的总距离。对每个点跑一遍树是 O(n²)。固定根 1，sub[v] 表原树 v 子树人数。</p><p>移 u→孩子 v 时，该子树的人各少走 c，外面的人各多走 c。因此 F[v]=F[u]+c×(total−2×sub[v])。重要：换根只改答案含义里的目的地；</p><p>整个过程不重算 sub，不改变它用于分割的原树意义。</p>
+<p>第一趟父先子后记录深度和顺序，再倒序累人数。F[1] 可在建序时用每点距离×人数累加。第二趟按父先子后把答案向下传；所有非根点只有一条父边，所以每点恰被算一次。</p>
+<h3 id="K092-s3">3. 手推（12 分钟）</h3>
+<p>链 1—2—3，边长分别 2、3，人数 2、1、4。dist[1..3]=0,2,5，F[1]=22；sub[3]=4、sub[2]=5、total=7。</p><p>移到 2 时 Δ=2×(7−10)=−6，F[2]=16；移到 3 时 Δ=3×(7−8)=−3，F[3]=13。独立核算 F[3]=2×5+1×3=13。</p>
+<h3 id="K092-s4">4. 把同一条边改短（8 分钟）</h3>
+<p>把 2—3 的长度改成 0，预测 F[2] 和 F[3] 是否相等；再解释人数差为何不等于距离差。另一种平局：两侧人数恰相等时，边长任意，移动代价仍为 0。</p>
+<section class="v5main" id="K092-offline-v5"><h3>独立过关：不用打开洛谷</h3><p>村庄 A—B 长 1，B—C 长 3，住户数依次 1、2、4。求三地的总步行距离，选最省位置。</p><details><summary>做完再看结果与错因</summary><p>A 为 18，B 为 13，C 为 10，选 C。 若算到 B 为 14，确认 A 到 B 的距离按一条边，而不是用了 A 到 C 的距离。</p></details><p><a href="#K092-reason-v5">卡住时回看本节推导</a> · <a rel="next" href="T14.html">过关后继续下一节</a></p></section><h3 id="K092-s5">5. 洛谷上机实践（先完成离线过关）</h3><p>先读原题，自己写出输入、输出和一道边界样例。用 Dev-C++ 按 C++14 编写，跑过样例再提交。</p><ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P2986">P2986《Great Cow Gathering G》</a><p class="v4-meta">洛谷收录 USACO 题 </p><details><summary>卡住再看：从哪一步入手</summary><p>挪到相邻点，边两侧的牛分别离集合点近一步或远一步；先算一边人数再换根。</p></details></li></ol><h3 id="K092-s6">6. 核对与回补</h3><p>先用手算对照一个最小例和一个边界例。若样例过了但评测未通过，回看本课最小例，找出程序出现不同结果的第一步，再提交。</p><p>暂时不能联网，可先完成课末三个不看答案的建模小例，联网后再补交。手算通过不等于通过原题评测。</p><p>这道题可能在原课末解析中再出现。请先独立提交，再看下面的解析。</p><h3 id="K092-s7">7. 真题解析｜P2986 [USACO10MAR] Great Cow Gathering G</h3>
+<p><a href="https://www.luogu.com.cn/problem/P2986" rel="noopener noreferrer">题面</a>。原题只输出最小代价（不输出点编号）。n≤10^5，人数与边长可为 0；路径长和人数乘积以及全树累加用 long long。对正负变化手推见第 3 节。</p><p>给原练习样例把最后边长改回 3，输出 13。时间与空间都是 O(n)。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;utility&gt;
+#include &lt;vector&gt;
+using namespace std;
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n;
+    if (!(cin &gt;&gt; n)) return 0;
+    vector&lt;long long&gt; sub(n + 1), dist(n + 1), cost(n + 1);
+    for (int i = 1; i &lt;= n; ++i) cin &gt;&gt; sub[i];
+    vector&lt;vector&lt;pair&lt;int,int&gt;&gt;&gt; g(n + 1);
+    for (int i = 1, u, v, c; i &lt; n; ++i) {
+        cin &gt;&gt; u &gt;&gt; v &gt;&gt; c;
+        g[u].emplace_back(v, c); g[v].emplace_back(u, c);
+    }
+    vector&lt;int&gt; order{1}, parent(n + 1), edgeLen(n + 1);
+    for (size_t i = 0; i &lt; order.size(); ++i) {
+        int u = order[i];
+        cost[1] += sub[u] * dist[u]; // 此时 sub[u] 还只是点上的人数。
+        for (const auto&amp; e : g[u]) if (e.first != parent[u]) {
+            int v = e.first;
+            parent[v] = u; edgeLen[v] = e.second;
+            dist[v] = dist[u] + e.second; order.push_back(v);
+        }
+    }
+    for (int i = n - 1; i &gt; 0; --i) {
+        int v = order[i]; sub[parent[v]] += sub[v];
+    }
+    long long best = cost[1];
+    for (int i = 1; i &lt; n; ++i) {
+        int v = order[i];
+        // 原树子树内每人变近，外面每人变远。
+        cost[v] = cost[parent[v]] + edgeLen[v] * (sub[1] - 2 * sub[v]);
+        best = min(best, cost[v]);
+    }
+    cout &lt;&lt; best &lt;&lt; &#x27;\n&#x27;;
+}</code></pre></div>
+<section class="v3-practice" id="K092-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：把站点换到隔壁时更新总距离</b></p><p>1—2—3 住着一人一站。以 1 为集合点总距离 3，改到 2 后是多少？</p><details><summary>做过再看：建模提示与核对</summary><p>2 这侧两人各近 1，另一侧一人远 1；3−2+1=2。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：每个住户问最远路程</b></p><p>中心 A 连 B、C、D，边长分别 1、2、5。最远点离 D 多远，离 B 多远？</p><details><summary>做过再看：建模提示与核对</summary><p>先记向下最好，再补另一侧；D 最远到 C 为 7，B 最远到 D 为 6。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：带人数权重的换根选址</b></p><p>1—2—3，边长分别 2、1，住户人数 2、0、3，设点放哪总步数最少？</p><details><summary>做过再看：建模提示与核对</summary><p>把换根公式中的节点个数换成人数，再乘边长；三个候选分别 9、7、6，选 3。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc220/tasks/abc220_f">《Distance Sums 2》</a> <span class="v3-source">AtCoder ABC 220 F</span><p>每个点到全部点的距离和</p><details><summary>卡住时看一条提示</summary><p>根沿一条边移到大小为 s 的子树，s 个点近 1 步、其他点远 1 步；总和变化 N−2s。</p></details></li><li><a href="https://atcoder.jp/contests/dp/tasks/dp_p">《Independent Set》</a> <span class="v3-source">AtCoder Educational DP Contest P</span><p>树上相邻点不能同时涂黑</p><details><summary>卡住时看一条提示</summary><p>按根的颜色分两种状态，再分别乘各子树的独立方案数；根黑时子根只能白。</p></details></li></ol><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li><a href="https://www.luogu.com.cn/problem/P11363">《树的遍历》</a> <span class="v3-source">2024 NOIP 第 3 题</span><p>将边遍历建模成计数，树上重复贡献统计；换根为一种路线</p><details><summary>卡住时看一条提示</summary><p>先用链、星形和小树核对，不以会写 DFS 当达标。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P17834">《研发基地》</a> <span class="v3-source">2026 CSP-S 第二轮 第 4 题</span><p>树形结构、二分判定和路径覆盖类信息维护</p><details><summary>卡住时看一条提示</summary><p>先练判定的单调性及树上覆盖；独立题解不当普通基础达标项。</p></details></li></ol></section><p class="jumps lesson-next"><a href="K091.html#K091">上一节：树上背包与依赖选择</a> · <a href="#course-nav">回到课程目录</a> · <a href="T14.html#T14">下一节：树形DP与换根训练</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-105">返回目录</a><a rel="prev" href="K091.html">← 上一节</a><a rel="next" href="T14.html">下一节 →</a></nav></div><script src="../assets/js-d984dff50689.js" defer></script></body></html>

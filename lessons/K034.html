@@ -1,0 +1,73 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GCD和质因数分解 · V5 自学版</title><link rel="stylesheet" href="../assets/css-f88f9492470a.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K034">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 36 / 144 节 · K034</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-36">返回目录</a><a rel="prev" href="K033.html">← 上一节</a><a rel="next" href="K035.html">下一节 →</a></nav><main><article id="K034" aria-labelledby="K034-heading">
+<h2 id="K034-heading">K034 · GCD 和质因数分解</h2><div class="v5main">
+<section id="K034-v2" aria-labelledby="K034-v2-head"><h3 id="K034-v2-head" class="v5label">V5 · 自学正文</h3><p class="v5lead">班里有 30 张贴纸和 18 枚书签，要做尽可能多份相同奖品，两样都分完。怎样不用一个一个猜组数？</p><p><strong>先修自查：</strong>会算整数余数；知道‘能整除’就是余数为 0。 <a href="K033.html#K033-s4">回上一节做自查</a></p></section>
+<section id="K034-think"><h3 id="K034-s1">1. 一次取余，保留全部共同的分组数</h3>
+<p>30=18×1+12。如果 d 同时整除 30 和 18，就一定整除剩下的 12；反过来，d 同时整除 18 和 12，也一定整除 30。因此可以把问题换成 18 和 12。</p><figure><pre>30,18 → 18,12 → 12,6 → 6,0</pre><figcaption>走到有一个数为 0 时，另一个数就是最大公约数。</figcaption></figure>
+<p><strong>先想一想：</strong>28 和 14 需要做几次取余？</p><details><summary>答完再看</summary><p>一次，28%14=0，答案 14。</p></details>
+</section>
+<section id="K034-reason"><h3 id="K034-s2">2. 把较小的数换成余数</h3>
+<p>欧几里得算法每轮余数比除数小，非负输入时总能遇到 0。演示读两个非负整数（至多 10 亿，不同时为 0），输出最大公约数。</p><pre><code class="language-cpp">#include &lt;iostream&gt;
+using namespace std;
+int gcd(int a, int b) {
+    while (b != 0) {
+        // 先把余数存下，再替换这两个数。
+        int remainder = a % b;
+        a = b;
+        b = remainder;
+    }
+    return a;
+}
+int main() {
+    int a, b;
+    cin &gt;&gt; a &gt;&gt; b;
+    cout &lt;&lt; gcd(a, b) &lt;&lt; &#x27;\n&#x27;;
+}
+</code></pre>
+<p><strong>先想一想：</strong>输入 18 30，第一轮会得到什么？</p><details><summary>答完再看</summary><p>18%30=18，交换到 (30,18)。开始较大值放哪一个位置并不影响答案。</p></details>
+</section>
+<section id="K034-transfer"><h3 id="K034-s3">3. 拆质因数是另一种问法</h3>
+<p>想知道 18 能怎样由质数相乘，就反复尝试除以 2、3……，每次能除就记一笔，并用商继续试；18=2×3×3。停止条件可用 <code>d &lt;= x / d</code>。当剩下的 x 大于 1 却没有小因子时，它本身就是质数；若剩的是 1，这一项不输出。</p>
+<p><strong>先想一想：</strong>分解 20，除完两个 2 得到 5。若试除到 3 已不能进循环，5 怎么处理？</p><details><summary>答完再看</summary><p>5 &gt; 1，它是剩下的一个质因子，不能漏记。</p></details>
+</section>
+<section id="K034-s4"><h3>4. 独立过关：三种礼物均分</h3>
+<p>输入三个正整数 a、b、c（都不超过 10 亿），分别表示三种礼物。输出能做的最多份数，以及每份三种礼物的数量，四个整数用空格分隔。每种都要分完。</p><p><strong>样例输入</strong></p><pre>30 18 42</pre><p><strong>样例输出</strong></p><pre>6 5 3 7</pre>
+<details><summary>想了两分钟仍卡住：看一条提示</summary><p>同时整除 a 和 b 的数也整除它们的最大公约数；先把前两种合起来问，再纳入第三种。</p></details></section>
+<section id="K034-s5"><h3>5. 运行后自查</h3><p>先在 Dev-C++ 用 C++14 编译运行，再试下面的输入。做过才展开，别把示例代码当自己的答案。</p><p><strong>加测：</strong>1 1 1；17 34 51</p>
+<details><summary>运行后看预期结果</summary><p>依次输出 1 1 1 1 和 17 1 2 3。</p></details></section>
+<section id="K034-s6"><h3>6. 卡住时查哪一步？</h3><dl id="K034-feedback">
+<dt><strong>每步把两个数都覆盖成同一个值</strong></dt><dd>回第 2 步，先保留余数，再移动两个变量。 <a href="#K034-s2">回第 2 步</a></dd>
+<dt><strong>拆完没输出最后一个质数</strong></dt><dd>回第 3 步，停下前后把剩余量写出来。 <a href="#K034-s3">回第 3 步</a></dd>
+</dl><p><strong>下一节：</strong>偶尔判断一个数，可以试除。下一节面对一整排编号，重复试除就慢了。 <a rel="next" href="K035.html">接着学</a></p></section>
+</div><section class="v5supp" aria-label="正式作业与经典解析"><h3>选做 · 到洛谷提交正式题</h3><p>先做完第 4–5 步的离线过关。下面是外站作业；若同页有详解，它只算跟练，不算独立过关题。</p>
+<ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/B3871">B3871《因数分解》</a><p class="v4-meta">GESP 2023.09 五级 <a href="https://gesp.ccf.org.cn/101/1010/index.html">赛事档案</a></p><details><summary>卡住再看：从哪一步入手</summary><p>写出每个因子的出现次数。试除完当前因子后继续；最后别漏可能剩下的大质数。</p></details></li></ol>
+<details class="v5classic"><summary>看课末经典题解析（先独立试做）</summary>
+<h3 id="K034-s7">7. 真题解析：NOIP 2001 普及组《最大公约数和最小公倍数问题》</h3>
+<p><a href="https://www.luogu.com.cn/problem/P1029" rel="noopener noreferrer">洛谷 P1029 · 最大公约数和最小公倍数问题</a>。输入 G、L（2–100000），求 GCD 为 G、LCM 为 L 的正整数有序对。例 <code>3 60</code> 输出 4；</p><p>(3,60) 与 (60,3) 分别算。若 G=L，只有 (G,G)。</p>
+<details>
+<summary>尝试后看：整块质因子只能交给一边</summary>
+<p>若 G 不能整除 L，直接无解。设两数为 G×u、G×v，则 u、v 必须互质，否则两数还有一个比 G 大的共同因子。</p><p>互质时每种质数最多在其中一边出现，取较大指数就等于直接合并两边所有因子，因此 LCM(u,v)=uv，得到 uv=L/G。可先枚举一边的因子，再判互质；</p><p>更直接的是分解 x=L/G。互质意味着同一种质数不能分给两边：它全部的指数只能给 u 或给 v。选择彼此独立，所以有 2^k 对，k 是不同质因数个数。</p><p>x=20=2²×5，每块二选一，共 4 种；x=1 没有质因子，空选择恰有一种。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;iostream&gt;
+using namespace std;
+int main() {
+    int g,l;
+    cin &gt;&gt; g &gt;&gt; l;
+    if (l%g!=0) {
+        cout &lt;&lt; &quot;0\n&quot;;  // lcm 一定是 gcd 的倍数。
+        return 0;
+    }
+    int x=l/g,answer=1;
+    for (int p=2;p&lt;=x/p;++p) {
+        if (x%p!=0) continue;
+        answer*=2;  // 整块质因子只有两种去向，不按指数重复乘 2。
+        while (x%p==0) x/=p;
+    }
+    if (x&gt;1) answer*=2;
+    cout &lt;&lt; answer &lt;&lt; &#x27;\n&#x27;;
+    return 0;
+}</code></pre></div>
+<p>时间 O(√(L/G))，额外空间 O(1)。<code>2 16</code> 得 2，不是 2³；<code>6 8</code> 无解；<code>15 15</code> 得 1。</p>
+</details>
+
+</details></section>
+<section class="v3-practice" id="K034-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：求可均分的最大队数</b></p><p>12 个红球和 18 个蓝球均分，不剩球且各队同配方，最多几队？</p><details><summary>做过再看：建模提示与核对</summary><p>队数须同时整除 12 和 18；最大公约数为 6。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：最早共同出现时间</b></p><p>两盏灯从第 0 秒一起亮，此后分别每 6、8 秒亮一次。下一次同亮在第几秒？</p><details><summary>做过再看：建模提示与核对</summary><p>求最小公倍数，用一个数先除 gcd 再乘另一个；答案 24 秒。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：从质因数指数数约数</b></p><p>36 张卡整齐排成矩形，只统计可用的正整数行数。有几种？</p><details><summary>做过再看：建模提示与核对</summary><p>36=2²×3²，两个指数各有 0、1、2 三个选择；9 种。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>先做 · 从熟悉的规则入手</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc057/tasks/abc057_c">《Digits in Multiplication》</a> <span class="v3-source">AtCoder ABC 057 C</span><p>成对枚举因数以缩小范围</p><details><summary>卡住时看一条提示</summary><p>每个 a 的另一个因数由 n/a 决定，只枚举不超过根号 n 的一端；求两者位数较大的那个的最小值。</p></details></li><li><a href="https://atcoder.jp/contests/abc101/tasks/abc101_b">《Digit Sums》</a> <span class="v3-source">AtCoder ABC 101 B</span><p>sum of digits 当除数</p><details><summary>卡住时看一条提示</summary><p>先保留 n，再在副本上循环取个位、去个位；除法的被除数不能是已经除到零的副本。</p></details></li></ol><details class="v3-more"><summary>本档还有 1 道选做赛题</summary><ol class="v3-reals" start="3"><li><a href="https://atcoder.jp/contests/abc131/tasks/abc131_c">《Anti-Division》</a> <span class="v3-source">AtCoder ABC 131 C</span><p>区间里既不能被 C 整除也不能被 D 整除</p><details><summary>卡住时看一条提示</summary><p>先数 1 到 x 中各自的倍数；同时被两者整除等价于被其最小公倍数整除。区间用前缀相减。</p></details></li></ol></details><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc177/tasks/abc177_e?lang=en">《Coprime》</a> <span class="v3-source">AtCoder ABC 177 E</span><p>逐对互质与全体互质</p><details><summary>卡住时看一条提示</summary><p>若同一质因子在两个数中出现，两数不互质；如果逐对失败，再求全体 GCD 区分情况。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P8814">《解密》</a> <span class="v3-source">2022 CSP-J 第二轮 第 2 题</span><p>把条件推到两数和与积；用方程、整数根或单调边界检查</p><details><summary>卡住时看一条提示</summary><p>补整数判别式/整数根，验证和、积都满足题面。</p></details></li></ol><details class="v3-more"><summary>本档还有 1 道选做赛题</summary><ol class="v3-reals" start="3"><li><a href="https://www.luogu.com.cn/problem/P9750">《一元二次方程》</a> <span class="v3-source">2023 CSP-J 第二轮 第 3 题</span><p>整数判别式、提取平方因子、分数约分、严格格式</p><details><summary>卡住时看一条提示</summary><p>先分根的类型，再做输出；不可只用浮点串代替精确表达。</p></details></li></ol></details><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li><a href="https://www.luogu.com.cn/problem/P18115">《和弦》</a> <span class="v3-source">2026 NOIP 第 1 题</span><p>同时平移保留差值，把 gcd 化成枚举差值因子；最小平移</p><details><summary>卡住时看一条提示</summary><p>用 4 和 13 两数算出 18；a=b、乘积范围、时间另测。</p></details></li></ol></section><p class="jumps lesson-next"><a href="K033.html#K033">上一节：位运算与集合编码</a> · <a href="#course-nav">回到课程目录</a> · <a href="K035.html#K035">下一节：素数筛与线性筛</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-36">返回目录</a><a rel="prev" href="K033.html">← 上一节</a><a rel="next" href="K035.html">下一节 →</a></nav></div><script src="../assets/js-dfd79f1fa5fa.js" defer></script></body></html>

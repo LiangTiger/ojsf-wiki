@@ -1,0 +1,43 @@
+:root{color-scheme:light;--paper:#f7f8f4;--ink:#192522;--muted:#4c625b;--line:#d5e1d9;--teal:#075d4c;--deep:#0b342c;--mark:#c0f1d1;font-family:system-ui,"Microsoft YaHei","PingFang SC",sans-serif}
+*{box-sizing:border-box}
+body.wiki-home{margin:0;background:var(--paper);color:var(--ink);font-size:16px;line-height:1.55}
+.wiki-home a,.wiki-lesson .wiki-nav a,.wiki-lesson .paper-link{color:var(--teal);text-underline-offset:.18em}
+.wiki-home [hidden]{display:none!important}
+.frame{width:min(1140px,100% - 36px);margin-inline:auto}
+.hero{background:#0c362e;color:white;padding:57px 0 63px;border-bottom:5px solid #aee5c7}
+.hero .eyebrow{font-size:14px;font-weight:750;color:#bcebd7;letter-spacing:.13em}
+.hero h1{font-size:clamp(34px,7vw,63px);letter-spacing:-.035em;line-height:1.12;margin:14px 0 11px}
+.hero p{max-width:630px;color:#e3f0e9;margin:0 0 22px}
+.hero-meta{font-size:13px;color:#c6ebde;letter-spacing:.055em}.hero-meta span{margin:0 .42em}
+.start{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0 25px}
+.start article{border:1px solid var(--line);border-radius:12px;padding:12px 15px;background:white}
+.start article span{display:block;color:var(--muted);font-size:13px;margin-bottom:3px}
+.start article a{font-weight:700}
+.find{background:#eaf4ee;border:1px solid var(--line);padding:16px;border-radius:13px}
+.find label{display:block;font-weight:750;margin-bottom:5px}.inputline{display:flex;gap:8px}
+.find input,.find button{min-height:42px;border:1px solid #9bb8a9;border-radius:7px;background:white;color:var(--ink);font:inherit;padding:5px 12px}
+.find input{width:100%;min-width:0}.find button{flex:none;cursor:pointer}
+.find p{font-size:14px;color:var(--muted);margin:8px 0 0}
+.bands{display:flex;flex-wrap:wrap;gap:7px;margin:18px 0 22px}
+.bands a{background:white;border:1px solid var(--line);padding:5px 10px;border-radius:20px;text-decoration:none;font-size:14px}
+.bands a:hover,.unit a:hover{background:#edf6ef}
+.catalog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:16px}
+.unit{background:white;border:1px solid var(--line);border-radius:13px;overflow:hidden;scroll-margin-top:12px}
+.unit h2{font-size:20px;margin:0;padding:14px 15px;background:#edf4ef}.unit h2 span{color:var(--teal);margin-right:5px;font-size:13px}
+.unit ul{list-style:none;padding:0;margin:0}.unit li+li{border-top:1px solid #e9eeea}
+.unit a{display:grid;grid-template-columns:2.45rem minmax(0,1fr) 2.6rem;gap:3px;text-decoration:none;align-items:baseline;padding:10px 12px;color:var(--ink)}
+.num,.unit small{color:var(--muted);font:13px ui-monospace,monospace}.unit small{text-align:right}.unit li:target{background:#dff5e5}
+.wiki-home footer{margin-top:34px;padding:23px 18px;text-align:center;background:#e8f0e9;color:var(--muted);font-size:14px}
+:focus-visible{outline:3px solid #37947d;outline-offset:3px}
+.skip{position:absolute;left:12px;top:-100px;padding:9px 15px;background:white;color:var(--teal);z-index:2}.skip:focus{top:8px}
+body.wiki-lesson{margin:0;background:var(--paper);color:var(--ink)}
+.wiki-strip{background:var(--deep);color:white;font-weight:720;padding:13px max(16px,calc((100% - 1000px)/2))}
+.wiki-lesson .wiki-nav{display:flex;flex-wrap:wrap;gap:8px;width:min(1000px,100% - 30px);margin:12px auto;background:none;padding:0;border:0}
+.wiki-lesson .wiki-nav a{display:inline-block;background:white;border:1px solid var(--line);border-radius:7px;padding:6px 11px;font-size:14px;text-decoration:none}
+.wiki-lesson main{width:min(1020px,100%);margin-inline:auto}
+.wiki-lesson .paper-intro{margin:20px 15px;background:white;border:1px solid var(--line);border-radius:12px;padding:16px 20px;line-height:1.7}
+.paper-link{display:inline-block;background:#e7f4eb;border-radius:5px;padding:5px 9px}
+.wiki-end{padding-bottom:15px}
+@media(max-width:630px){.catalog,.start{grid-template-columns:1fr}.hero{padding:36px 0 44px}.start{gap:7px}.frame{width:calc(100% - 24px)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}}
+@media print{.wiki-nav,.wiki-strip,.skip,.wiki-end{display:none!important}body.wiki-lesson{background:white}}

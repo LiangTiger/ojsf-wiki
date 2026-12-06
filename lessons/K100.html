@@ -1,0 +1,55 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>斜率优化导入与条件 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K100">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 115 / 144 节 · K100</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-115">返回目录</a><a rel="prev" href="K099.html">← 上一节</a><a rel="next" href="K101.html">下一节 →</a></nav><main><article id="K100" aria-labelledby="K100-heading">
+<h2 id="K100-heading">第 115 节｜K100 斜率优化导入与条件</h2><section class="v2" id="K100-v2" aria-labelledby="K100-v2-head">
+<p class="v2-badge">新版 · 一步一步学</p><h3 id="K100-v2-head">斜率优化导入与条件</h3><p class="v2-scene">学校比较几个包车报价：每家有起步费，之后按每公里收费。路程不同，最便宜的车可能不同。</p>
+<p class="v2-pre">卡在前面的做法，可回看：<a href="K096.html">K096 单调队列优化DP</a>、<a href="K051.html">K051 单调队列与窗口最值</a>、<a href="K028.html">K028 贪心与交换论证</a>。</p>
+<section id="K100-think"><h4>1. 先用纸笔试</h4><p>A 报价 2x+1，B 报价 x+4；x=1 时谁便宜？</p><details><summary>写完再核对</summary><p>A：3 对 5。</p></details></section>
+<section id="K100-reason"><h4>2. 沿着同一个问题再想一步</h4><p>x=5 时哪家便宜？能一直保存 x=1 的赢家吗？</p><details class="v2-hint"><summary>卡住时先看一条提示</summary><p>分别代入 x=1 和 x=5，不要先画口号式的算法图。先观察赢家会不会换。</p></details><details><summary>试过再看理由</summary><p>B：9 对 11。不能，便宜的报价会随 x 改变。</p></details></section>
+<section id="K100-transfer"><h4>3. 不看解答，再做一个</h4><p>两家在哪个 x 同价？</p><details><summary>做完看结果与回补</summary><p>x=3。同价不代表以后一个报价一直占优。</p><p>卡在名词或做法：先对照第 1 步的核对；卡在计算或顺序：重新手推第 2 步，不先看代码。 <a href="#K100-think">回到第 1 步</a> · <a href="#K100-reason">回到第 2 步</a></p></details></section>
+</section><p class="v3-quick"><a href="#K100-models">跳到课末建模与选做题 ↓</a></p><h3 class="v2-next">继续：程序、练习和课末题</h3>
+<p class="jumps" aria-label="本课跳转"><a href="#K100-offline-v5">独立过关</a> · <a href="#K100-s6">核对与回补</a> · <a href="#K100-s7">课末题</a></p>
+<p class="goal">目标：先看懂“每个旧状态是一条直线”，只在斜率、查询都单调时写队列。建议 90 分钟，可拆两段。</p>
+<h3 id="K100-s1">1. 起点检查（8 分钟）</h3>
+<p>在 x=2、5 分别比 y=−2x+1 与 y=−6x+15 谁小。x=2 第一条，x=5 第二条。下界上的最优候选会随着 x 改变；不能固定只留当前最小截距。</p>
+<section class="v5main" id="K100-reason-v5"><h3>先做一道小题，再看公式</h3><p>先把原式在纸上展开：新位置相同的一项可以拿到外面，旧状态剩下的就是斜率和截距。没确认单调性前先保留慢解。 <a href="K039.html#K039-s2">卡住时回看前置知识</a></p><p>两条候选为 y=−2x+4 和 y=−4x+10。x=2 时谁小，x=4 时谁小？</p><details><summary>写完再核对</summary><p>x=2 时首条 0 比 2 小；x=4 时第二条 −6 比 −4 小。最优候选会随 x 改变。</p></details></section><h3 id="K100-s2">2. 平方展开和单调条件（20 分钟）</h3>
+<p>f[i]=min_{j&lt;i}(f[j]+(h[i]−h[j])²+C)。</p><p>令 x=h[i]，旧状态 j 提供 Y=m_j x+b_j，其中 m_j=−2h[j]，b_j=f[j]+h[j]²；则新 f[i]=x²+C+min Y。</p><p>查询后才能插入 i，防止自己转移自己。</p>
+<p>h 严格递增，所以 m 严格递减、查询 x 严格递增。队首的第二条在当前 x 已不差于第一条，之后只会更优，可以删除第一条。</p><p>队尾三线 a,b,c，若交点 x_ab≥x_bc，则 b 没有严格最优的区间。</p><p>用交叉乘法比较 (b截距−a截距)×(b斜率−c斜率) 与 (c截距−b截距)×(a斜率−b斜率)，两边分母原本都为正，不翻号。</p>
+<h3 id="K100-s3">3. 手推（12 分钟）</h3>
+<p>h=[1,3,6]、C=2。f[1]=0，线 L1: −2x+1；询问 x=3，f[2]=9+2−5=6，线 L2: −6x+15；</p><p>询问 x=6，两线值 −11/−21，取 −21，得到 f[3]=36+2−21=17。此时再考虑 f[3] 的线。</p><p>两条线之交点 x=3.5，可用整数交叉乘法，不必拿浮点比较。</p>
+<h3 id="K100-s4">4. 看见哪些条件就不套模板（10 分钟）</h3>
+<p>h 不单调：队尾不再按斜率有序，队首删除也不安全，此课只要求识别，别排序 h 改题意（时间顺序仍是 j&lt;i）。若仅查询不单调，可在保留完整凸包时二分查最优；</p><p>若斜率也乱，需要别的结构。相同斜率的两条线对最小值只留截距较小的；原题无同斜率。</p>
+<section class="v5main" id="K100-offline-v5"><h3>独立过关：不用打开洛谷</h3><p>设 C=1，起点状态 f(1)=0，三处高度为 1、3、2。用所有前驱枚举式 f(i)=min(f(j)+(h_i−h_j)²+C) 算后两项，再判断查询高度是否单调。</p><details><summary>做完再看结果与错因</summary><p>f(2)=5；f(3) 是 min(2,7)=2；高度从 1 到 3 再降为 2，不可直接用需查询单调的队列。 若写 f(3)=7，认清转移可从任一更早位置，不只能接上一个。</p></details><p><a href="#K100-reason-v5">卡住时回看本节推导</a> · <a rel="next" href="K101.html">过关后继续下一节</a></p></section><h3 id="K100-s5">5. 洛谷上机实践（先完成离线过关）</h3><p>先读原题，自己写出输入、输出和一道边界样例。用 Dev-C++ 按 C++14 编写，跑过样例再提交。</p><ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P3195">P3195《玩具装箱》</a><p class="v4-meta">HNOI 2008 </p><details><summary>卡住再看：从哪一步入手</summary><p>先写朴素转移，用前缀量改写平方费用，再把只和分割点相关的部分与查询拆开。作为挑战题。</p></details></li></ol><h3 id="K100-s6">6. 核对与回补</h3><p>先用手算对照一个最小例和一个边界例。若样例过了但评测未通过，回看本课最小例，找出程序出现不同结果的第一步，再提交。</p><p>暂时不能联网，可先完成课末三个不看答案的建模小例，联网后再补交。手算通过不等于通过原题评测。</p><h3 id="K100-s7">7. 真题解析｜AtCoder DP Z Frog 3</h3>
+<p><a href="https://atcoder.jp/contests/dp/tasks/dp_z" rel="noopener noreferrer">原题</a>。n≤2×10^5、h≤10^6 严格递增、C≤10^12。</p><p>任意 j 可从 1 直跳，故 0≤f[j]≤2×10^12，截距不超过 3×10^12，</p><p>斜率差不超过 2×10^6，交叉积绝对值不超过 6×10^18，低于 long long 上限约 9.22×10^18。</p><p>普通 DP 可用于 n≤300 的对拍；先用小规模验证代价公式，再写队列。若范围变大须重新验证。每条线进出至多一次，O(n) 时间、O(n) 空间。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;deque&gt;
+#include &lt;iostream&gt;
+#include &lt;vector&gt;
+using namespace std;
+struct Line{
+    long long m,b;
+    long long at(long long x) const {return m*x+b;}
+};
+bool obsolete(const Line&amp; a,const Line&amp; b,const Line&amp; c){
+    // 比较两个交点，分母均为正，不做除法。
+    return (b.b-a.b)*(b.m-c.m)&gt;=(c.b-b.b)*(a.m-b.m);
+}
+int main(){
+    ios::sync_with_stdio(false); cin.tie(nullptr);
+    int n; long long C;
+    if(!(cin&gt;&gt;n&gt;&gt;C)) return 0;
+    vector&lt;long long&gt; h(n);
+    for(auto&amp; x:h) cin&gt;&gt;x;
+    deque&lt;Line&gt; hull{{-2*h[0],h[0]*h[0]}};
+    long long f=0;
+    for(int i=1;i&lt;n;++i){
+        long long x=h[i];
+        // 查询 x 递增，被第二条线赶超的旧首线以后不会再更优。
+        while(hull.size()&gt;1 &amp;&amp; hull[0].at(x)&gt;=hull[1].at(x)) hull.pop_front();
+        f=x*x+C+hull.front().at(x);
+        Line next{-2*x,f+x*x}; // 先得 f[i]，再允许它成为未来前驱。
+        while(hull.size()&gt;1 &amp;&amp; obsolete(hull[hull.size()-2],hull.back(),next))
+            hull.pop_back();
+        hull.push_back(next);
+    }
+    cout&lt;&lt;f&lt;&lt;&#x27;\n&#x27;;
+}</code></pre></div>
+<section class="v3-practice" id="K100-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：把每种历史方案看成一条直线</b></p><p>不同快递方案费用为 y=2x+1 与 y=x+4，距离 x=2、5 时各选哪条？</p><details><summary>做过再看：建模提示与核对</summary><p>把距离当查询横坐标；x=2 选首条费用 5，x=5 选第二条费用 9。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：把平方拆成可查询部分</b></p><p>要从前缀节点 j 跳到坐标 x=5。旧点 (位置,已付费) 为 (1,2)、(3,1)，追加 (x−位置)²，最低总费？</p><details><summary>做过再看：建模提示与核对</summary><p>把 x² 提到查询外，剩斜率 −2×位置和截距；两项费用 18、5，第二点最优。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：单调指针什么时候会误判</b></p><p>线 y=3x 与 y=x+4，按 x=1、3、1 查询。只向右挪最优线的指针为什么有错？</p><details><summary>做过再看：建模提示与核对</summary><p>最优线依次是第一、第二、第一。查询横坐标回退，不能使用只前进的写法；可先逐线比较验证。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc228/tasks/abc228_h?lang=en">《Histogram》</a> <span class="v3-source">AtCoder ABC 228 H</span><p>把若干不同高度并到同一高度</p><details><summary>卡住时看一条提示</summary><p>先按高度排序；归成一组时都只增到本组最大高度。用区间成本转移，再把前缀和拆成直线比较；这不是普通滑动窗口。</p></details></li><li><a href="https://atcoder.jp/contests/abc289/tasks/abc289_g?lang=en">《Shopping in AtCoder store》</a> <span class="v3-source">AtCoder ABC 289 G</span><p>按价格收益求最大值</p><details><summary>卡住时看一条提示</summary><p>将不同人数时的收益写成关于底价的直线，用凸壳处理查询，而不是每次枚举所有人数。</p></details></li></ol></section><p class="jumps lesson-next"><a href="K099.html#K099">上一节：计数DP与不重不漏</a> · <a href="#course-nav">回到课程目录</a> · <a href="K101.html#K101">下一节：DP建模复盘与空间优化</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-115">返回目录</a><a rel="prev" href="K099.html">← 上一节</a><a rel="next" href="K101.html">下一节 →</a></nav></div><script src="../assets/js-6b456ebffad3.js" defer></script></body></html>

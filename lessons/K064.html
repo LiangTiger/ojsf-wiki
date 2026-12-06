@@ -1,0 +1,61 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>次短路与多距离维护 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K064">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 72 / 144 节 · K064</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-72">返回目录</a><a rel="prev" href="K063.html">← 上一节</a><a rel="next" href="T09.html">下一节 →</a></nav><main><article id="K064" aria-labelledby="K064-heading">
+<h2 id="K064-heading">72 · K064 次短路与多距离维护</h2><section class="v2" id="K064-v2" aria-labelledby="K064-v2-head">
+<p class="v2-badge">新版 · 一步一步学</p><h3 id="K064-v2-head">次短路与多距离维护</h3><p class="v2-scene">跑步比赛要找严格第二短的路线。两条路线一样快，不能把第一名时间抄一遍。</p>
+<p class="v2-pre">卡在前面的做法，可回看：<a href="K061.html">K061 Dijkstra与堆优化</a>、<a href="K063.html">K063 分层图与资源状态最短路</a>。</p>
+<section id="K064-think"><h4>1. 先用纸笔试</h4><p>三条候选路线长 5、5、8，严格次短是几？</p><details><summary>写完再核对</summary><p>8；两个 5 只表示并列最短。</p></details></section>
+<section id="K064-reason"><h4>2. 沿着同一个问题再想一步</h4><p>发现同一个站点更短的新纪录，原最短还有用吗？</p><details class="v2-hint"><summary>卡住时先看一条提示</summary><p>在两个格子上分别写最短和严格次短。得到新最短时，旧格的值不一定该丢。</p></details><details><summary>试过再看理由</summary><p>可能有。若比新最短大，它可以进入次短候选。</p></details></section>
+<section id="K064-transfer"><h4>3. 不看解答，再做一个</h4><p>如果只找到路线长 5、5、5，能输出严格次短 5 吗？</p><details><summary>做完看结果与回补</summary><p>不能；现有候选没有严格次短。</p><p>卡在名词或做法：先对照第 1 步的核对；卡在计算或顺序：重新手推第 2 步，不先看代码。 <a href="#K064-think">回到第 1 步</a> · <a href="#K064-reason">回到第 2 步</a></p></details></section>
+</section><p class="v3-quick"><a href="#K064-models">跳到课末建模与选做题 ↓</a></p><h3 class="v2-next">继续：程序、练习和课末题</h3>
+<p class="jumps" aria-label="本课跳转"><a href="#K064-offline-v5">独立过关</a> · <a href="#K064-s6">核对与回补</a> · <a href="#K064-s7">课末题</a></p>
+<p class="goal">95 分钟。本课的次短路是第二小的<strong>不同长度</strong>，允许重复经过点或边。要求第二条简单路径时，不能沿用这个状态。</p>
+<h3 id="K064-s1">1. 先修自查</h3>
+<p>有两条路线都长 5，另有长度 7 和 9。严格次短是 7，不是 5。“第二条路线”“第二个不同长度”“第二条简单路径”是三个不同的问法。</p>
+<section class="v5main" id="K064-reason-v5"><h3>先做一道小题，再看公式</h3><p>已知最短距离后，不是找第二条任意不同路线，而是找第二个严格不同的总费用。先读题是否允许重复经过点。 <a href="K061.html#K061-s2">卡住时回看前置知识</a></p><p>三条可行路线费用 4、4、7。严格次短为多少？若只问排名第二的路线又怎样？</p><details><summary>写完再核对</summary><p>严格次短为 7；若按不同路线排名，第二条仍可为 4。</p></details></section><h3 id="K064-s2">2. 为什么每点只需要保留两个不同长度</h3>
+<p>考虑到 u 的三种长度 a&lt;b&lt;c。如果 c 后面接同一条后缀到 t，a、b 接这条后缀仍合法（允许重复行走），会得到两个严格更小的长度，故 c 不可能是用该后缀得到的次短。这就是保留两种的依据。</p>
+<p>非负权下可以像 Dijkstra 按距离从小到大扩展：一个点只接受前两个不同的标签，同值忽略。也可预先维护 best、second；</p><p>新标签比 best 小时，旧 best 要参与 second 的竞争；新值等于 best 时决不能写进 second。</p>
+<h3 id="K064-s3">3. 跟做：两条最短路也只占一个槽位</h3>
+<p>边 1→2(2)、1→3(2)、2→4(3)、3→4(3)、1→4(7)。到 4 的距离候选是 5、5、7。堆里实际可能有两个 5，第一次接受 5 后第二次应跳过；</p><p>7 成为第二标签。用第 6 区程序输入 4 5 1 4 和上述五边，输出 5 7。</p>
+<h3 id="K064-s4">4. 改一条规则：允许折返与禁止折返</h3>
+<p>只有一条无向边 1—2，长 7。最短是 7；若允许折返，1→2→1→2 长 21，是严格次短。若要求简单路径，则没有第二条。用这个例子检验你读到的是哪一种模型。</p>
+<aside class="quiz"><form data-correct="1" data-good="对，两个 5 共用一个距离槽。" data-bad="要求长度严格更大，而不是另一条路线。"><fieldset><legend>点一下自测：三条路长 5、5、8，严格次短是多少？</legend><label><input required type="radio" name="answer" value="0"> 5</label><label><input required type="radio" name="answer" value="1"> 8</label><label><input required type="radio" name="answer" value="2"> 不存在</label></fieldset><button type="submit">检查我的判断</button><p class="feedback" id="K064-feedback" role="status"></p></form></aside>
+<section class="v5main" id="K064-offline-v5"><h3>独立过关：不用打开洛谷</h3><p>路线图 S→A(1)、A→T(3)、S→B(2)、B→T(2)、S→T(6)，无反向边。求严格次短；若删去直达边还有严格次短吗？</p><details><summary>做完再看结果与错因</summary><p>原图是 6。删去直达后只剩费用 4，不存在严格次短。 若答 4，把本题“严格”圈出来；本课允许重复行走，但这张无环图走不出额外路线。</p></details><p><a href="#K064-reason-v5">卡住时回看本节推导</a> · <a rel="next" href="T09.html">过关后继续下一节</a></p></section><h3 id="K064-s5">5. 洛谷上机实践（先完成离线过关）</h3><p>先读原题，自己写出输入、输出和一道边界样例。用 Dev-C++ 按 C++14 编写，跑过样例再提交。</p><ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P2865">P2865《Roadblocks G》</a><p class="v4-meta">洛谷收录 USACO 题 </p><details><summary>卡住再看：从哪一步入手</summary><p>维护两种严格不同的路程。题目对重复走路有说明，别把并列最短算作次短。</p></details></li></ol><h3 id="K064-s6">6. 核对与回补</h3><p>先用手算对照一个最小例和一个边界例。若样例过了但评测未通过，回看本课最小例，找出程序出现不同结果的第一步，再提交。</p><p>暂时不能联网，可先完成课末三个不看答案的建模小例，联网后再补交。手算通过不等于通过原题评测。</p><p>这道题可能在原课末解析中再出现。请先独立提交，再看下面的解析。</p><h3 id="K064-s7">7. 真题解析：<a href="https://www.luogu.com.cn/problem/P2865" rel="noopener noreferrer">USACO 2006 Roadblocks · 洛谷 P2865</a></h3>
+<p>n≤5000、m≤10^5，边为正权无向，保证有严格次短且允许折返。按两个不同标签扩展，不需要删掉所有最短路用过的边（次短也可以共享）。</p><p>下面改用松弛式：候选更小则把旧 best 与它交换；交换后旧 best 若夹在新 best 和 second 之间，更新第二槽。</p><p>手算 [单边 7]：源的首标签 0，2 首标签 7，回到 1 的次标签 14，再到 2 得 21。时间 O(n+(m+1)log(m+2))、空间 O(n+m)。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;functional&gt;
+#include &lt;iostream&gt;
+#include &lt;queue&gt;
+#include &lt;utility&gt;
+#include &lt;vector&gt;
+using namespace std;
+struct Edge {int v,w;};
+int main() {
+    ios::sync_with_stdio(false);cin.tie(nullptr);
+    int n,m;cin&gt;&gt;n&gt;&gt;m;
+    vector&lt;vector&lt;Edge&gt;&gt; g(n+1);
+    while (m--) {
+        int u,v,w;cin&gt;&gt;u&gt;&gt;v&gt;&gt;w;
+        g[u].push_back({v,w});g[v].push_back({u,w});
+    }
+    const long long INF=1LL&lt;&lt;60;
+    vector&lt;long long&gt; best(n+1,INF),second(n+1,INF);
+    using Item=pair&lt;long long,int&gt;;
+    priority_queue&lt;Item,vector&lt;Item&gt;,greater&lt;Item&gt;&gt; q;
+    best[1]=0;q.push({0,1});
+    while (!q.empty()) {
+        auto p=q.top();q.pop();
+        int u=p.second;
+        if (p.first!=best[u] &amp;&amp; p.first!=second[u]) continue; // 两槽都不吻合才过期
+        for (const auto &amp;e:g[u]) {
+            long long cand=p.first+e.w;
+            if (cand&lt;best[e.v]) {
+                swap(cand,best[e.v]); // 旧最短保留给下一次比较
+                q.push({best[e.v],e.v});
+            }
+            if (best[e.v]&lt;cand &amp;&amp; cand&lt;second[e.v]) {
+                second[e.v]=cand;q.push({cand,e.v});
+            }
+        }
+    }
+    cout&lt;&lt;second[n]&lt;&lt;&#x27;\n&#x27;;
+}</code></pre></div>
+<section class="v3-practice" id="K064-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：严格比最短更长的路线</b></p><p>A→D 有三条互不共享内部点的路线，长度 3、3、5。严格次短是多少？</p><details><summary>做过再看：建模提示与核对</summary><p>对同一终点按不同距离维护前两名，排除最短距离的并列。答案 5。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：最短可并列时统计方案</b></p><p>A→B→D 和 A→C→D 都长 2，A→D 直达长 3。要求“不同路线也算名次”，第二名长度和最短路线数量分别多少？</p><details><summary>做过再看：建模提示与核对</summary><p>先分清按长度去重还是按路线计名次；正权边可沿距离递增方向计最短方案。答案 2、2。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：同点两种到法都要保留</b></p><p>S→X 可走费用 2 或 4 的两条边，X→T 花 1，S→T 直达花 9。找严格次短路。</p><details><summary>做过再看：建模提示与核对</summary><p>不能只让 X 的最短状态继续前进；X 的次短 4 也贡献 T 的候选 5。答案 5。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc245/tasks/abc245_g">《Foreign Friends》</a> <span class="v3-source">AtCoder ABC 245 G</span><p>找出不与该点同乡的最近热门城市</p><details><summary>卡住时看一条提示</summary><p>按热门城市所属国区分候选来源；每点保留不同来源国的两个最短候选，两个同国候选不够。</p></details></li></ol></section><p class="jumps lesson-next"><a href="K063.html#K063">上一节：分层图与资源状态最短路</a> · <a href="#course-nav">回到课程目录</a> · <a href="T09.html#T09">下一节：最短路模型综合</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-72">返回目录</a><a rel="prev" href="K063.html">← 上一节</a><a rel="next" href="T09.html">下一节 →</a></nav></div><script src="../assets/js-0c5172b91d4e.js" defer></script></body></html>

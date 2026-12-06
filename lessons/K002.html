@@ -1,0 +1,63 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>输入输出与顺序结构 · V5 自学版</title><link rel="stylesheet" href="../assets/css-efd5b33c86ee.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K002">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 2 / 144 节 · K002</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-2">返回目录</a><a rel="prev" href="K001.html">← 上一节</a><a rel="next" href="K003.html">下一节 →</a></nav><main><article id="K002" aria-labelledby="K002-heading">
+<h2 id="K002-heading">K002 输入输出与顺序结构</h2><div class="v5main">
+<section id="K002-v2" aria-labelledby="K002-v2-head"><h3 id="K002-v2-head" class="v5label">V5 · 自学正文</h3><p class="v5lead">活动还有 73 分钟，倒计时牌该显示 1 小时 13 分钟。下次只改输入为 120，怎样让同一份程序给出新结果？</p><p><strong>先修自查：</strong>能用 K001 的方法编译运行，知道 cout 不会自动换行。 <a href="K001.html#K001-s4">回上一节做自查</a></p></section>
+<section id="K002-think"><h3 id="K002-s1">1. 先用纸笔把分钟拆开</h3>
+<p>73 里装得下 1 个完整的 60，还剩 13。拿到数字、算整份和余下、把结果写出来。这就是今天的三步。</p><figure><pre>读进来 73 → 装 1 个整小时 → 剩 13 分钟 → 输出 1 13</pre><figcaption>先拿到数，再计算，最后输出。</figcaption></figure>
+<p><strong>先想一想：</strong>只输入 59，应输出什么？</p><details><summary>答完再看</summary><p><code>0 59</code>。连一个完整小时都不够。</p></details>
+</section>
+<section id="K002-reason"><h3 id="K002-s2">2. 把读入、计算、输出写进程序</h3>
+<p>变量像贴了名字的格子。<code>int total;</code> 给整数留个叫 total 的格子。<code>cin &gt;&gt; total;</code> 把输入的数放进去。</p><p>两个整数相除时，今天只用非负数：<code>/</code> 给能装下的整份，<code>%</code> 给剩下多少。</p><pre><code class="language-cpp">#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    int total;
+    cin &gt;&gt; total;
+    // 整数商给整小时，余数给剩余分钟。
+    int hours = total / 60;
+    int minutes = total % 60;
+    cout &lt;&lt; hours &lt;&lt; &#x27; &#x27; &lt;&lt; minutes &lt;&lt; &#x27;\n&#x27;;
+    return 0;
+}
+</code></pre>
+<p><strong>先想一想：</strong>输入 60 时，<code>total / 60</code> 和 <code>total % 60</code> 分别是什么？</p><details><summary>答完再看</summary><p>分别是 1 和 0。余数为 0 也需要照题意输出。</p></details>
+</section>
+<section id="K002-transfer"><h3 id="K002-s3">3. 换两个输入，不改代码</h3>
+<p>先自己输入 0，再输入 121。看到什么就记什么，不要改代码。输出之间的 <code>' '</code> 是一个空格。</p><p>如果题目要按顺序读两个整数，可以写 <code>cin &gt;&gt; n &gt;&gt; k;</code>，它先填 n，再填 k，两个数之间可以有空格。先分别声明这两个变量。</p><p>题目只要两个数，就不要输出“请输入分钟”或“答案是”。评测会把这些话一起比较。</p>
+<p><strong>先想一想：</strong>如果把计算放在 cin 之前，会怎样？</p><details><summary>答完再看</summary><p>还没有读到数字，不能用 total 计算。按读入、计算、输出的顺序重排。</p></details>
+</section>
+<section id="K002-s4"><h3>4. 独立过关：帮图书角分书</h3>
+<p>输入两个整数 <code>n k</code>，分别是书的本数和每盒能装的本数。<code>0 ≤ n ≤ 1000</code>，<code>1 ≤ k ≤ 1000</code>。输出装满的盒数和没装进满盒的书数，中间一个空格。不要把 60 或样例数字写在程序里。</p><p><strong>样例输入</strong></p><pre>23 6</pre><p><strong>样例输出</strong></p><pre>3 5</pre>
+<details><summary>想了两分钟仍卡住：看一条提示</summary><p>自己用纸算 4 本、每盒 7 本；再算 14 本、每盒 7 本。用这两个输入去查程序。</p></details></section>
+<section id="K002-s5"><h3>5. 运行后自查</h3><p>先在 Dev-C++ 用 C++14 编译运行，再试下面的输入。做过才展开，别把示例代码当自己的答案。</p><p><strong>加测：</strong>4 7</p>
+<details><summary>运行后看预期结果</summary><p>0 4；输入 14 7 则输出 2 0。</p></details></section>
+<section id="K002-s6"><h3>6. 卡住时查哪一步？</h3><dl id="K002-feedback">
+<dt><strong>总是按 60 算</strong></dt><dd>回第 2 步，把固定的一份改成第二个输入；先读两个量，再算。 <a href="#K002-s2">回第 2 步</a></dd>
+<dt><strong>没有余书却输出 1</strong></dt><dd>试 14 7，检查余下的是 <code>n % k</code>，不是盒数。 <a href="#K002-s2">回第 2 步</a></dd>
+</dl><p><strong>下一节：</strong>今天的输入都小。下一节把数字变大，看看为什么算式没写错，电脑还是可能算错。 <a rel="next" href="K003.html">接着学</a></p></section>
+</div><section class="v5supp" aria-label="正式作业与经典解析"><h3>选做 · 到洛谷提交正式题</h3><p>先做完第 4–5 步的离线过关。下面是外站作业；若同页有详解，它只算跟练，不算独立过关题。</p>
+<ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/B3834">B3834《长方形面积》</a><p class="v4-meta">GESP 2023.03 一级 <a href="https://gesp.ccf.org.cn/101/1010/index.html">赛事档案</a></p><details><summary>卡住再看：从哪一步入手</summary><p>按题面顺序读入长和宽，用统一单位计算乘积，只输出要求的结果。</p></details></li></ol>
+<details class="v5classic"><summary>看课末经典题解析（先独立试做）</summary>
+<h3 id="K002-s7">7. 经典训练题解析：<a href="https://www.luogu.com.cn/problem/P1421" rel="noopener noreferrer">洛谷 P1421 小玉买文具</a></h3>
+<p><strong>读题和直观思路：</strong> 用 a 元 b 角尽量买多支标价 1 元 9 角的笔。可以一支支减钱，但要反复处理元和角的借位。</p>
+<p><strong>知识点和建模：</strong> 先统一为角，得到 10a+b；一支 19 角。将总金额除以 19，只取可以完整支付的支数。剩下的金额不足 19，继续买就不够，所以这是最大值。</p><p>原题 a≤10000，b≤9；普通 32 位 int 足够。</p>
+<p><strong>手算和边界：</strong> 4 元 0 角是 40 角，可买 2 支；1 元 8 角买 0 支；1 元 9 角刚好 1 支。用 1 8 和 1 9 这对只差一角的输入检查边界。</p>
+<details>
+<summary>核对标准 C++14 参考解</summary>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;iostream&gt;
+using namespace std; // 直接使用标准库里的 cin、cout 等名字。
+
+int main() {
+    int yuan = 0, jiao = 0;
+    cin &gt;&gt; yuan &gt;&gt; jiao;
+    // 用角作为统一单位，避免把元和角直接相加。
+    int money = yuan * 10 + jiao;
+    // 整除得可完整支付的笔数；余下不足 19 角，不够再买一支。
+    cout &lt;&lt; money / 19 &lt;&lt; &#x27;\n&#x27;;
+    return 0;
+}</code></pre></div>
+<p>时间与额外空间均为 O(1)。把钱错写成 yuan+jiao 时，输入 1 9 会得到 0，这是最小诊断点。</p>
+</details>
+
+</details></section>
+<section class="v3-practice" id="K002-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：数量转价格</b></p><p>食堂买 4 个包子，每个 3 元。读入数量和单价，输出应付金额。</p><details><summary>做过再看：建模提示与核对</summary><p>先读数量和单价，再相乘；答案 12。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：由总量推余量</b></p><p>纸箱里起初有 12 瓶水，领出 5 瓶，再放回 2 瓶。输出最终瓶数。</p><details><summary>做过再看：建模提示与核对</summary><p>用一个变量记当前数，按事件顺序减再加；答案 9。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：有依赖的流水账</b></p><p>手工组原有 14 张纸，新增 6 张，用其中四分之一做封面，问剩多少张。</p><details><summary>做过再看：建模提示与核对</summary><p>先更新总量为 20，再取当前量的四分之一；答案 15。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>先做 · 从熟悉的规则入手</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc086/tasks/abc086_a">《Product》</a> <span class="v3-source">AtCoder ABC 086 A</span><p>乘积奇偶</p><details><summary>卡住时看一条提示</summary><p>依次读入两个数，根据乘积奇偶打印一个固定单词。写完先分别跑 3 4 和 3 5；只复制数字、不打印提示语。</p></details></li><li><a href="https://atcoder.jp/contests/abc170/tasks/abc170_a">《Five Variables》</a> <span class="v3-source">AtCoder ABC 170 A</span><p>找到唯一的零</p><details><summary>卡住时看一条提示</summary><p>输入顺序不是答案本身；先找零所在的下标，再把下标换成题目从 1 开始的位置。</p></details></li></ol><details class="v3-more"><summary>本档还有 1 道选做赛题</summary><ol class="v3-reals" start="3"><li><a href="https://www.luogu.com.cn/problem/P14357">《拼数》</a> <span class="v3-source">2025 CSP-J 第二轮 第 1 题</span><p>筛出数字、按降序拼成字符串输出；不要转成固定宽度整数</p><details><summary>卡住时看一条提示</summary><p>用 0 和重复数字测首位与长度。</p></details></li></ol></details></section><p class="jumps lesson-next"><a href="K001.html#K001">上一节：编译环境与第一个程序</a> · <a href="#course-nav">回到课程目录</a> · <a href="K003.html#K003">下一节：整数类型与运算表达式</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-2">返回目录</a><a rel="prev" href="K001.html">← 上一节</a><a rel="next" href="K003.html">下一节 →</a></nav></div><script src="../assets/js-08e89142476a.js" defer></script></body></html>

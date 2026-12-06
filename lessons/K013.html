@@ -1,0 +1,83 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>vector与动态存储 · V5 自学版</title><link rel="stylesheet" href="../assets/css-efd5b33c86ee.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K013">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 13 / 144 节 · K013</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-13">返回目录</a><a rel="prev" href="K012.html">← 上一节</a><a rel="next" href="K014.html">下一节 →</a></nav><main><article id="K013" aria-labelledby="K013-heading">
+<h2 id="K013-heading">K013 · vector 与动态存储</h2><div class="v5main">
+<section id="K013-v2" aria-labelledby="K013-v2-head"><h3 id="K013-v2-head" class="v5label">V5 · 自学正文</h3><p class="v5lead">体育组有一批报名号，但只保留偶数编号。读之前不知道会留下几个，怎样按收到的顺序存下来？</p><p><strong>先修自查：</strong>会用数组下标定位，能用循环与 if 筛选。 <a href="K012.html#K012-s4">回上一节做自查</a></p></section>
+<section id="K013-think"><h3 id="K013-s1">1. 先数已经放进去的格子</h3>
+<p><code>vector&lt;int&gt; a;</code> 是空的整数表；<code>a.push_back(8);</code> 把 8 加到尾部。</p><figure><pre>开始：        []
+追加 8：      [8]
+再追加 12：   [8][12]
+下标：         0   1</pre><figcaption>有几个元素就有几个可访问的下标。</figcaption></figure>
+<p><strong>先想一想：</strong>刚建好空 vector，能写 <code>a[0] = 8;</code> 吗？</p><details><summary>答完再看</summary><p>不能。下标不是用来创建格子的；先 push_back。</p></details>
+</section>
+<section id="K013-reason"><h3 id="K013-s2">2. 先判断，再决定是否追加</h3>
+<p>每次读到一个编号 x。如果它是偶数，就把 x 放到尾端；奇数不占位置。加入 <code>#include &lt;vector&gt;</code> 后可以使用 vector。</p><pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+using namespace std;
+
+int main() {
+    int n;
+    cin &gt;&gt; n;
+    vector&lt;int&gt; kept;
+    for (int i = 0; i &lt; n; ++i) {
+        int x;
+        cin &gt;&gt; x;
+        // 奇数不占存储位置，偶数放在当前的尾巴之后。
+        if (x % 2 == 0) kept.push_back(x);
+    }
+    if (kept.empty()) cout &lt;&lt; &quot;NONE\n&quot;;
+    else cout &lt;&lt; kept.back() &lt;&lt; &#x27;\n&#x27;;
+    return 0;
+}
+</code></pre>
+<p><strong>先想一想：</strong>输入 5、8、9、12，最后的第 2 个元素是几？下标呢？</p><details><summary>答完再看</summary><p>12，下标为 1。输入的位置和留下后的下标不相同。</p></details>
+</section>
+<section id="K013-transfer"><h3 id="K013-s3">3. 空表也要有约定</h3>
+<p>可以用 <code>a.empty()</code> 判断是否为空。只有非空才能用 <code>a.back()</code> 取最后一个，或用 <code>a.pop_back()</code> 删最后一个。</p>
+<p><strong>先想一想：</strong>全是奇数时还可以取 back 吗？</p><details><summary>答完再看</summary><p>不可以，先按题目规定处理空表。</p></details>
+</section>
+<aside class="quiz"><form data-correct="2" data-good="正确。原来三格的下标是 0、1、2；追加后是 3。" data-bad="a(3) 不是预留，而是已经有三格。追加不覆盖这三格。"><fieldset><legend>点一下自测：vector&lt;int&gt; a(3); 之后执行 a.push_back(7);，7 在哪里？</legend><label><input required type="radio" name="answer" value="0"> a[0]</label><label><input required type="radio" name="answer" value="1"> a[2]</label><label><input required type="radio" name="answer" value="2"> a[3]</label></fieldset><button type="submit">检查答案</button><p class="feedback" id="K013-feedback" role="status"></p></form></aside>
+<section id="K013-s4"><h3>4. 独立过关：倒序播报达标号码</h3>
+<p>读入 n、门槛 k，再读 n 个非负整数（n 为 0 至 100，所有数至多 10000）。只保留大于等于 k 的数，按留下顺序的反向输出；没有就输出 NONE。相同的值保留每一次。</p><p><strong>样例输入</strong></p><pre>5 5
+7 2 5 7 1</pre><p><strong>样例输出</strong></p><pre>7 5 7</pre>
+<details><summary>想了两分钟仍卡住：看一条提示</summary><p>只删尾部不会碰到中间的格子。先在纸上写出保留结果，再决定怎样倒着取。</p></details></section>
+<section id="K013-s5"><h3>5. 运行后自查</h3><p>先在 Dev-C++ 用 C++14 编译运行，再试下面的输入。做过才展开，别把示例代码当自己的答案。</p><p><strong>加测：</strong>2 10，随后输入 3 4</p>
+<details><summary>运行后看预期结果</summary><p>NONE；输入 3 5 后接 5 5 1，输出 5 5。</p></details></section>
+<section id="K013-s6"><h3>6. 卡住时查哪一步？</h3><dl id="K013-repair">
+<dt><strong>错误访问空表</strong></dt><dd>回第 3 步，先试 n=0 和全部未达标两种情况。 <a href="#K013-s3">回第 3 步</a></dd>
+<dt><strong>与输入顺序相同</strong></dt><dd>回第 1 步，标出最后一个加入的元素。 <a href="#K013-s1">回第 1 步</a></dd>
+</dl><p><strong>下一节：</strong>筛选条件用一次还能看懂，规则重复出现时，下一节把它写成可以调用的函数。 <a rel="next" href="K014.html">接着学</a></p></section>
+</div><section class="v5supp" aria-label="正式作业与经典解析"><h3>选做 · 到洛谷提交正式题</h3><p>先做完第 4–5 步的离线过关。下面是外站作业；若同页有详解，它只算跟练，不算独立过关题。</p>
+<ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P5727">P5727《冰雹猜想》</a><p class="v4-meta">洛谷基础题 </p><details><summary>卡住再看：从哪一步入手</summary><p>中途产生多少项事先不确定，可以用 vector 逐项加入；按题目要求的方向输出。</p></details></li></ol>
+<details class="v5classic"><summary>看课末经典题解析（先独立试做）</summary>
+<h3 id="K013-s7">7. 经典训练题解析 · P5727 冰雹猜想</h3>
+<p>原题入口：<a href="https://www.luogu.com.cn/problem/P5727" rel="noopener noreferrer">洛谷 P5727 · 冰雹猜想</a>。</p>
+<p><strong>离线练习题意：</strong> 输入 n（1–100）。按奇数乘 3 加 1、偶数除以 2，直到首次到达 1，把整个序列倒序输出，含 1 和原始 n。输入 2 应输出 1 2。</p>
+<details>
+<summary>先尝试，再展开课末题解</summary>
+<p>给定 n（1–100），偶数除 2、奇数乘 3 加 1，直到首次出现 1；把整条序列倒着输出。这里只按题目有限数据模拟，并不证明猜想对所有正整数成立。</p>
+<p>生成时直接打印只能得到正序。先将初始 n 存入 vector，每步算出下一项，再存下一项，抵达 1 停止。</p><p>例 6→3→10→5→16→8→4→2→1，答案从 1 开始，6 最后输出；初始已是 1 时序列长度恰为 1。</p><p>因为每次恰按奇偶做一步，列表含且只含规定的路径，逆序遍历不改变任何数。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+using namespace std;
+int main() {
+    long long x;
+    cin &gt;&gt; x;
+    vector&lt;long long&gt; seq;
+    seq.push_back(x);  // 初值也属于序列，不能漏掉 n=1。
+    while (x != 1) {
+        if (x % 2 == 0) x /= 2;
+        else x = 3*x + 1;
+        seq.push_back(x);  // 更新后记录，末尾的 1 也会加入。
+    }
+    for (size_t i = seq.size(); i &gt; 0; --i) {
+        if (i != seq.size()) cout &lt;&lt; &#x27; &#x27;;
+        cout &lt;&lt; seq[i - 1];  // i 是未输出前缀的长度，末项下标是 i-1。
+    }
+    cout &lt;&lt; &#x27;\n&#x27;;
+    return 0;
+}</code></pre></div>
+<p>设路径有 L 项，时间与额外空间 O(L)，不要简单说 O(n)：序列也可能往上走。测试 1→1、2→<code>1 2</code>、3→<code>1 2 4 8 16 5 10 3</code>。</p><p>若 1 不见了，检查是在更新前记录，还是更新后记录。</p>
+</details>
+
+</details></section>
+<section class="v3-practice" id="K013-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：不定长追加</b></p><p>班级按登记先后收 3、8、5 三张报名卡，最后报名者编号多少？</p><details><summary>做过再看：建模提示与核对</summary><p>每次把编号追加到 vector，查末尾前确保非空；答案 5。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：各组人数不同</b></p><p>红蓝两队分别报名甲、乙、丙，顺序为红甲、蓝乙、红丙。输出红队名单。</p><details><summary>做过再看：建模提示与核对</summary><p>每组独立用一个动态列表，追加到对应组；答案 甲、丙。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：按规则收集留下项</b></p><p>读入 8、3、2、5、4，保留偶数且后半段顺序不乱。不能边扫描边让剩余元素前移。</p><details><summary>做过再看：建模提示与核对</summary><p>用第二个动态列表依次添加合格者；答案 8 2 4。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc250/tasks/abc250_c?lang=en">《Adjacent Swaps》</a> <span class="v3-source">AtCoder ABC 250 C</span><p>相邻交换后定位</p><details><summary>卡住时看一条提示</summary><p>同时保存「位置到球」和「球到位置」；每次只交换一对球，却要把两个方向都记对。</p></details></li></ol></section><p class="jumps lesson-next"><a href="K012.html#K012">上一节：string操作与字符串模拟</a> · <a href="#course-nav">回到课程目录</a> · <a href="K014.html#K014">下一节：函数与参数传递</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-13">返回目录</a><a rel="prev" href="K012.html">← 上一节</a><a rel="next" href="K014.html">下一节 →</a></nav></div><script src="../assets/js-08e89142476a.js" defer></script></body></html>

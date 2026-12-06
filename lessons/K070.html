@@ -1,0 +1,92 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tarjan强连通分量 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K070">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 80 / 144 节 · K070</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-80">返回目录</a><a rel="prev" href="T10.html">← 上一节</a><a rel="next" href="K071.html">下一节 →</a></nav><main><article id="K070" aria-labelledby="K070-heading">
+<h2 id="K070-heading">80 · K070 Tarjan 强连通分量</h2><section class="v2" id="K070-v2" aria-labelledby="K070-v2-head">
+<p class="v2-badge">新版 · 一步一步学</p><h3 id="K070-v2-head">Tarjan强连通分量</h3><p class="v2-scene">校园箭头只准单向走。想把一群「从任意一栋都能绕回彼此」的楼圈起来。</p>
+<p class="v2-pre">卡在前面的做法，可回看：<a href="K024.html">K024 DFS回溯与剪枝</a>、<a href="K055.html">K055 图的存储与连通遍历</a>。</p>
+<section id="K070-think"><h4>1. 先用纸笔试</h4><p>A→B→C→A 应圈在一起吗？</p><details><summary>写完再核对</summary><p>是；每栋都能沿环到其他楼再回来。</p></details></section>
+<section id="K070-reason"><h4>2. 沿着同一个问题再想一步</h4><p>如果另有 C→D，却没有从 D 回来的路，D 会进这一圈吗？</p><details class="v2-hint"><summary>卡住时先看一条提示</summary><p>单独画从圈内到 D 的箭头，再试着画一条相反方向的回路。</p></details><details><summary>试过再看理由</summary><p>不会；可从圈内出去，不等于能从外面回来。</p></details></section>
+<figure class="v3-diagram"><figcaption>能去也能回，才放进同一个盒子</figcaption><ol><li><span>箭头</span><strong>A→B→C→A，另有 C→D</strong></li><li><span>圈内</span><strong>A 到 C、C 到 A 都有路，所以 A B C 在同一组</strong></li><li><span>圈外</span><strong>D 没有回路出去，单独成组</strong></li><li><span>缩后图</span><strong>[A B C] → [D]</strong></li></ol><p>只问“从 A 能不能到 D”会把四点都算进来，为什么那不是强连通？</p></figure><section id="K070-transfer"><h4>3. 不看解答，再做一个</h4><p>A→B、B→A、B→C，强连通分量有哪些？</p><details><summary>做完看结果与回补</summary><p>{A,B} 和 {C}。C 单独一组，不需要自环。</p><p>卡在名词或做法：先对照第 1 步的核对；卡在计算或顺序：重新手推第 2 步，不先看代码。 <a href="#K070-think">回到第 1 步</a> · <a href="#K070-reason">回到第 2 步</a></p></details></section>
+<details class="v2-history"><summary>想知道这方法从哪来？</summary><p>塔扬的论文讨论如何利用深度优先搜索处理图的问题，包括找出有向图的强连通分量。我们先不用背术语：沿校园箭头走出去后，如果还有路回来，两边才可能属于同一块。 <a href="https://www.cs.cmu.edu/~cdm/resources/Tarjan1972-sccs.pdf" rel="noopener noreferrer">塔扬论文原文</a></p></details></section><p class="v3-quick"><a href="#K070-models">跳到课末建模与选做题 ↓</a></p><h3 class="v2-next">继续：程序、练习和课末题</h3>
+<p class="jumps" aria-label="本课跳转"><a href="#K070-offline-v5">独立过关</a> · <a href="#K070-s6">核对与回补</a> · <a href="#K070-s7">课末题</a></p>
+<p class="goal">105 分钟。能从“互相可达”得到划分，手推 dfn、low、两个栈；尤其能解释已出分量栈的边为什么不更新 low。</p>
+<h3 id="K070-s1">1. 先修自查</h3>
+<p>1→2 并不能说明 2→1。若互相可达，点就属于同一个强连通分量（SCC）。单点按零条边可到自己，也构成一个分量。先回第 62 节复习有向邻接表以及保存 DFS 下一条边。</p>
+<section class="v5main" id="K070-reason-v5"><h3>先做一道小题，再看公式</h3><p>递归栈表示哪些函数没返回，但还有一摞点是“还没确定属于哪个强连通块”。有时函数已经返回，点仍留在这摞里。 <a href="K022.html#K022-s2">卡住时回看前置知识</a></p><p>有边 1→2、2→1、2→3。2 能回到 1，但 3 回不来。搜索先走到 3 时，3 会与 2 一起弹出吗？</p><details><summary>写完再核对</summary><p>不会，3 自成一个块先弹出；回到 2 后，1 和 2 才一起封成一个块。</p></details></section><h3 id="K070-s2">2. 访问编号不等于分量编号</h3>
+<p>dfn[u] 是第一次进入 u 的时间编号。low[u] 从 dfn[u] 开始：沿树边进入子节点 v，等它返回再吸收 low[v]；</p><p>遇到已经进入但还没归属 SCC 的 v，吸收 dfn[v]，不是直接照搬 low[v]；若 v 已归属，则忽略这个方向的边。</p><p>后一类只证明 u 可到已封闭分量，不证明对方还能返回。</p>
+<p>有两个栈：调用栈记录 DFS 还在哪一层；待归属栈记录尚未归属的点。一个点可以已经从 DFS 返回，却仍在待归属栈。</p><p>当 u 返回时 low[u]=dfn[u]，待归属栈从顶到 u 形成一个完整分量：这段子搜索中的未归属点与 u 属于同一尚未封闭的回路结构，出不了更早的待归属祖先。</p><p>正是“仍未封闭”这个限制，使得单向跨分量不会误并。</p>
+<h3 id="K070-s3">3. 跟做：出栈之后的边</h3>
+<p>按顶点编号开新 DFS，按下面输入顺序遍历边：1→2、2→1、2→3、3→4、4→3、5→3。</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">事件</th><th scope="col">要记的改变</th></tr></thead>
+<tbody>
+<tr><td>2 看见待归属的 1</td><td>low[2] 变 1</td></tr>
+<tr><td>4 看见待归属的 3</td><td>low[4] 变 3</td></tr>
+<tr><td>3 返回</td><td>封闭 {3,4}</td></tr>
+<tr><td>2 返回</td><td>仍待归属；继续向 1 报 low=1</td></tr>
+<tr><td>1 返回</td><td>封闭 {1,2}</td></tr>
+<tr><td>5 看见已归属的 3</td><td>不降低 low[5]，自己封闭</td></tr>
+</tbody></table></div>
+<p>第 7 区首行输入 5 6 和上述六边，输出首行 3，随后三行 1 2、3 4、5。分量弹出的顺序不一定是题面输出顺序。网页可逐步核对两种栈；</p><p>不用网页时，从“2 返回”这一行问自己：调用栈里已经没了 2，但待归属栈是否还能有 2？</p>
+<aside class="quiz walkthrough" data-kind="scc"><h4>Tarjan：一次返回，两个栈不同时退</h4><p>用本课第 3 区的五点图。先猜 2 从 DFS 返回时是否已经属于一个 SCC。</p><pre class="walk-state" aria-label="当前步骤数据"></pre><p class="walk-feedback feedback" role="status"></p><button class="walk-back" type="button">上一步</button> <button class="walk-next" type="button">下一步</button> <button class="walk-reset" type="button">重新开始</button></aside>
+<h3 id="K070-s4">4. 改一条边：合并还是不合并</h3>
+<p>再加 4→2，则从 {3,4} 能回 {1,2}，变成 {1,2,3,4}。若只再加一次 2→3（重边），仍是两块。用“是否两向都有路”判断，不用图看起来近不近。</p>
+<section class="v5main" id="K070-offline-v5"><h3>独立过关：不用打开洛谷</h3><p>有向展馆 1→2、2→3、3→1、3→4、4→5、5→4。写各强连通分量，并说明为什么单向边 3→4 不把它们合并。</p><details><summary>做完再看结果与错因</summary><p>分成 {1,2,3} 与 {4,5}；后者回不到前者，强连通必须双方都可达。 若整个图只得到一块，任选 4 和 1，分别试能否来回，检查是否误当无向。</p></details><p><a href="#K070-reason-v5">卡住时回看本节推导</a> · <a rel="next" href="K071.html">过关后继续下一节</a></p></section><h3 id="K070-s5">5. 洛谷上机实践（先完成离线过关）</h3><p>先读原题，自己写出输入、输出和一道边界样例。用 Dev-C++ 按 C++14 编写，跑过样例再提交。</p><ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/B3609">B3609《【模板】强连通分量》</a><p class="v4-meta">洛谷模板题 · 洛谷评级：普及+/提高- </p><details><summary>卡住再看：从哪一步入手</summary><p>同一组要能有向互达；先画两组之间只有单向箭头的反例，再按题面要求输出分组。</p></details></li></ol><h3 id="K070-s6">6. 核对与回补</h3><p>先用手算对照一个最小例和一个边界例。若样例过了但评测未通过，回看本课最小例，找出程序出现不同结果的第一步，再提交。</p><p>暂时不能联网，可先完成课末三个不看答案的建模小例，联网后再补交。手算通过不等于通过原题评测。</p><p>这道题可能在原课末解析中再出现。请先独立提交，再看下面的解析。</p><h3 id="K070-s7">7. 经典题解析：<a href="https://www.luogu.com.cn/problem/B3609" rel="noopener noreferrer">洛谷 B3609 强连通分量</a></h3>
+<p>最多 10^4 点、10^5 边，可重边和自环。逐点求可达再两两对照太慢；Tarjan 每点进出各栈一次，每边扫描一次。</p><p>原题要求块内按编号升序、整块按最小编号顺序输出：直接从小到大扫顶点建成员表，再从小到大发现首次出现的块即可，不必排序。</p><p>用第 3 区对照“先弹 3,4，不先输出 3,4”。时间 O(n+m)，空间 O(n+m)。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;vector&gt;
+using namespace std;
+vector&lt;int&gt; tarjan(const vector&lt;vector&lt;int&gt;&gt;&amp; g,int &amp;cnt) {
+    int n=static_cast&lt;int&gt;(g.size())-1,clock=0;
+    vector&lt;int&gt; dfn(n+1),low(n+1),id(n+1),call,pending;
+    vector&lt;size_t&gt; next(n+1);
+    cnt=0;
+    auto enter=[&amp;](int u) {
+        dfn[u]=low[u]=++clock;
+        call.push_back(u);pending.push_back(u);
+    };
+    for (int s=1;s&lt;=n;++s) if (!dfn[s]) {
+        enter(s);
+        while (!call.empty()) {
+            int u=call.back();
+            if (next[u]&lt;g[u].size()) {
+                int v=g[u][next[u]++];
+                if (!dfn[v]) enter(v); // 子调用结束后才合并 low
+                else if (!id[v]) low[u]=min(low[u],dfn[v]); // 已访问、仍待归属
+            } else {
+                if (dfn[u]==low[u]) {
+                    ++cnt;
+                    int v;
+                    do {
+                        v=pending.back();pending.pop_back();id[v]=cnt;
+                    } while (v!=u); // 刚好封闭一个强连通分量
+                }
+                call.pop_back();
+                if (!call.empty()) {
+                    int p=call.back();
+                    low[p]=min(low[p],low[u]); // 回到父帧，合并树边的结果
+                }
+            }
+        }
+    }
+    return id;
+}
+int main() {
+    ios::sync_with_stdio(false);cin.tie(nullptr);
+    int n,m;cin&gt;&gt;n&gt;&gt;m;
+    vector&lt;vector&lt;int&gt;&gt; g(n+1);
+    while (m--) {int u,v;cin&gt;&gt;u&gt;&gt;v;g[u].push_back(v);}
+    int c;auto id=tarjan(g,c);
+    vector&lt;vector&lt;int&gt;&gt; members(c+1);
+    for (int i=1;i&lt;=n;++i) members[id[i]].push_back(i);
+    cout&lt;&lt;c&lt;&lt;&#x27;\n&#x27;;
+    for (int i=1;i&lt;=n;++i) {
+        const auto &amp;a=members[id[i]];
+        if (a.front()!=i) continue; // 只有块的最小编号负责输出
+        for (size_t j=0;j&lt;a.size();++j) {
+            if (j) cout&lt;&lt;&#x27; &#x27;;
+            cout&lt;&lt;a[j];
+        }
+        cout&lt;&lt;&#x27;\n&#x27;;
+    }
+}</code></pre></div>
+<section class="v3-practice" id="K070-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：找可以互相到达的组</b></p><p>单向路为 A→B、B→A、B→C、C→D、D→C。哪些站在同一个强连通分量？</p><details><summary>做过再看：建模提示与核对</summary><p>只要能来回才是一组，单向跨过去不等于合组。答案 {A,B}、{C,D}。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：分辨已出栈的点</b></p><p>按 A、B、C 顺序启动 DFS，边有 B→A、B→C、C→B。回到已经完成并出栈的 A 时，可以更新 B 的 low 吗？</p><details><summary>做过再看：建模提示与核对</summary><p>已经出栈的点属于封闭的旧组，不能用这条边更新 low。A 单独，B、C 成组。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：找唯一可能的汇合圈</b></p><p>A→B、B→A、B→C、D→C。有没有一个区域能被每个点到达？</p><details><summary>做过再看：建模提示与核对</summary><p>压成强连通分量后看出边；这里只有 C 所属分量是汇，所有点能到 C。再添一个孤点就不再有唯一汇。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc245/tasks/abc245_f?lang=en">《Endless Walk》</a> <span class="v3-source">AtCoder ABC 245 F</span><p>找出能够一直行走的起点</p><details><summary>卡住时看一条提示</summary><p>有限图上的无穷行走终会重复进入有向环；先缩强连通分量或逆着删无出边点，再标出能到环的点。</p></details></li></ol></section><p class="jumps lesson-next"><a href="#course-nav">回到课程目录</a> · <a href="K071.html#K071">下一节：缩点与DAG应用</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-80">返回目录</a><a rel="prev" href="T10.html">← 上一节</a><a rel="next" href="K071.html">下一节 →</a></nav></div><script src="../assets/js-177c484bb610.js" defer></script></body></html>

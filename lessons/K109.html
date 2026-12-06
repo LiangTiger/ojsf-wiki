@@ -1,0 +1,62 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>积性函数与线性筛扩展 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K109">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 126 / 144 节 · K109</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-126">返回目录</a><a rel="prev" href="K108.html">← 上一节</a><a rel="next" href="K110.html">下一节 →</a></nav><main><article id="K109" aria-labelledby="K109-heading">
+<h2 id="K109-heading">第 126 节｜K109 积性函数与线性筛扩展</h2><section class="v2" id="K109-v2" aria-labelledby="K109-v2-head">
+<p class="v2-badge">新版 · 一步一步学</p><h3 id="K109-v2-head">积性函数与线性筛扩展</h3><p class="v2-scene">整理 1 到 N 的号码，要看一个号码有哪些因数。两个互质的编号合在一起，因数可以分别拼合。</p>
+<p class="v2-pre">卡在前面的做法，可回看：<a href="K035.html">K035 素数筛与线性筛</a>、<a href="K034.html">K034 GCD和质因数分解</a>。</p>
+<section id="K109-think"><h4>1. 先用纸笔试</h4><p>4 的正因数有哪些？9 呢？</p><details><summary>写完再核对</summary><p>4 有 1、2、4；9 有 1、3、9。</p></details></section>
+<section id="K109-reason"><h4>2. 沿着同一个问题再想一步</h4><p>4 和 9 互质，36 的因数个数为什么是 3×3？</p><details><summary>试过再看理由</summary><p>每个因数恰好由一个 4 的因数和一个 9 的因数相乘得到。</p></details></section>
+<section id="K109-transfer"><h4>3. 不看解答，再做一个</h4><p>12=4×3，因数有几个？若用 12=6×2 还能直接把两边因数个数相乘吗？</p><details><summary>做完看结果与回补</summary><p>6 个；6 与 2 不互质，直接乘会重复。</p><p>卡在名词或做法：先对照第 1 步的核对；卡在计算或顺序：重新手推第 2 步，不先看代码。 <a href="#K109-think">回到第 1 步</a> · <a href="#K109-reason">回到第 2 步</a></p></details></section>
+</section><p class="v3-quick"><a href="#K109-models">跳到课末建模与选做题 ↓</a></p><h3 class="v2-next">继续：程序、练习和课末题</h3>
+<p class="jumps" aria-label="本课跳转"><a href="#K109-offline-v5">独立过关</a> · <a href="#K109-s6">核对与回补</a> · <a href="#K109-s7">课末题</a></p>
+<p class="goal">目标：能区分 p 整除 i 与不整除，在线性筛乘上一个质因子时更新 φ、μ。建议 80 分钟。</p>
+<h3 id="K109-s1">1. 起点检查（8 分钟）</h3>
+<p>1…6 里只有 1、5 与 6 互质，所以 φ(6)=2。若 n=1，φ(1)=1。回忆线性筛为何遇到第一个整除 i 的质数即停止。</p>
+<section class="v5main" id="K109-reason-v5"><h3>先做一道小题，再看公式</h3><p>筛表里每个合数已知道归到哪个最小质因子。现在统计与它互质的数：只有共享某个质因子的倍数需要划去。 <a href="K035.html#K035-s3">卡住时回看前置知识</a></p><p>1 到 8 中，哪些数与 8 互质？为什么不用把偶数逐个做 GCD？</p><details><summary>写完再核对</summary><p>1、3、5、7；8 的唯一质因子是 2，排除 2 的倍数就够。</p></details></section><h3 id="K109-s2">2. 积性不等于无条件相乘（17 分钟）</h3>
+<p>若 gcd(x,y)=1，φ(xy)=φ(x)φ(y)：模 xy 的一个剩余类对应模 x、模 y 的一对剩余类，且互质性等价于两边都互质。φ(p^k)=p^k−p^(k−1)，因为排除 p 的倍数。</p>
+<p>μ(1)=1；若含任何平方质因子，μ(n)=0；否则 n 有 k 个不同质因子，μ(n)=(−1)^k。只有互质相乘时，平方因子判定和质因子个数都能分开看。线性筛每次造 x=i×p：</p>
+<ul>
+<li>p 不整除 i：φ[x]=φ[i](p−1)、μ[x]=−μ[i]，因为多了一个新的质因子。</li>
+<li>p 整除 i：φ[x]=pφ[i]、μ[x]=0，因为把 p 的指数增加一，并出现 p²。</li>
+</ul>
+<p>每个合数只由“最小质因子 p 和剩余因子 i”造一次：内层只试到 i 的最小质因子。筛表时先分清“新质因子加入”与“旧质因子指数变大”；总时间 O(n)，并不逐个完全分解。</p>
+<h3 id="K109-s3">3. 手推（12 分钟）</h3>
+<p>i=3 时 p=2 不整除，得到 6，φ=2×1=2、μ=1；再 p=3 整除，得到 9，φ=2×3=6、μ=0，停止。</p><p>i=6 时 p=2 整除，得到 12，φ=2×2=4、μ=0。不能用 φ(3)²=4 算 φ(9)。</p>
+<h3 id="K109-s4">4. 改一点再做（8 分钟）</h3>
+<p>要问多个区间内的 μ 总和，不必每次重算筛，先补 P[i]=P[i−1]+μ[i]。注意 μ 可为负；前缀不一定单调。</p>
+<section class="v5main" id="K109-offline-v5"><h3>独立过关：不用打开洛谷</h3><p>求 1 到 12 中与 12 互质的数；再问用 φ(3)×φ(4) 有没有资格求 φ(12)，用 φ(2)×φ(6) 呢？</p><details><summary>做完再看结果与错因</summary><p>1、5、7、11 共 4。3 与 4 互质可以；2 与 6 不互质不能套公式。 若把公因子分作两个独立事件，用具体的 2、6 看非互质时为何重复限制。</p></details><p><a href="#K109-reason-v5">卡住时回看本节推导</a> · <a rel="next" href="K110.html">过关后继续下一节</a></p></section><h3 id="K109-s5">5. 洛谷上机实践（先完成离线过关）</h3><p>先读原题，自己写出输入、输出和一道边界样例。用 Dev-C++ 按 C++14 编写，跑过样例再提交。</p><ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P2158">P2158《仪仗队》</a><p class="v4-meta">SDOI 2008 </p><details><summary>卡住再看：从哪一步入手</summary><p>把能看见的方向对应成互质数对；分别处理坐标轴与内部点，防止多计一次。</p></details></li></ol><h3 id="K109-s6">6. 核对与回补</h3><p>先用手算对照一个最小例和一个边界例。若样例过了但评测未通过，回看本课最小例，找出程序出现不同结果的第一步，再提交。</p><p>暂时不能联网，可先完成课末三个不看答案的建模小例，联网后再补交。手算通过不等于通过原题评测。</p><p>这道题可能在原课末解析中再出现。请先独立提交，再看下面的解析。</p><h3 id="K109-s7">7. 真题解析｜P2158 仪仗队</h3>
+<p><a href="https://www.luogu.com.cn/problem/P2158" rel="noopener noreferrer">题面</a>。n≤40000。把观察位置最近的角点当坐标原点，它不参与计数；其余点坐标在 [0,n−1]。一条射线只看到第一个点，等价于 gcd(x,y)=1。</p><p>n=1 没有其它点，答案 0；否则两个坐标轴各一个，另有 (1,1)。按 max(x,y)=k≥2 分两条边，各有 φ(k) 个互质点，故 3+2∑φ(k)。</p><p>n=3 时答案 5。时间 O(n)，空间 O(n)；本题用 φ 即可，代码保留 μ 以便迁移练习。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+using namespace std;
+struct Sieve{
+    vector&lt;int&gt; lp,phi,mu,primes;
+    explicit Sieve(int n):lp(n+1),phi(n+1),mu(n+1){
+        phi[1]=1; mu[1]=1;
+        for(int i=2;i&lt;=n;++i){
+            if(!lp[i]){
+                lp[i]=i; primes.push_back(i);
+                phi[i]=i-1; mu[i]=-1; // i 为质数。
+            }
+            for(int p:primes){
+                if(p&gt;n/i) break; // 用除法判断上界，避免 i*p 越界。
+                int x=i*p;
+                lp[x]=p;
+                if(i%p==0){
+                    phi[x]=phi[i]*p; mu[x]=0; // p² 整除 x。
+                    break; // x 只由最小质因子 p 生成一次。
+                }
+                phi[x]=phi[i]*(p-1); mu[x]=-mu[i]; // p 与 i 互质。
+            }
+        }
+    }
+};
+int main(){
+    int n;
+    if(!(cin&gt;&gt;n)) return 0;
+    if(n==1){cout&lt;&lt;0&lt;&lt;&#x27;\n&#x27;;return 0;}
+    Sieve s(n-1);
+    long long ans=3; // 两条坐标轴与 (1,1)。
+    for(int k=2;k&lt;n;++k) ans+=2LL*s.phi[k];
+    cout&lt;&lt;ans&lt;&lt;&#x27;\n&#x27;;
+}</code></pre></div>
+<section class="v3-practice" id="K109-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：由素因子数互质者</b></p><p>编号 1 至 12，有多少个编号和 12 互质？</p><details><summary>做过再看：建模提示与核对</summary><p>只有素因子 2、3 要避开；可列 1、5、7、11 共 4 个。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：重复乘一个已含的素数</b></p><p>分解 6 后再乘 2 得 12，求欧拉函数 φ(12)，为什么不再扣一次偶数比例？</p><details><summary>做过再看：建模提示与核对</summary><p>2 已是 6 的素因子，扩大 2 倍只多一层幂，按筛法 φ(12)=2φ(6)=4。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：用互质因子合计约数个数</b></p><p>12 个糖果能均分给哪些人数？不用逐个试除，先算有多少合法人数。</p><details><summary>做过再看：建模提示与核对</summary><p>12=2²×3；每个约数独立选 2 的指数 0/1/2 与 3 的指数 0/1，共 6 个。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc084/tasks/abc084_d?lang=en">《2017-like Number》</a> <span class="v3-source">AtCoder ABC 084 D</span><p>双重素数性质与区间计数</p><details><summary>卡住时看一条提示</summary><p>先筛出素数，逐个标记满足两个素性条件的位置；多次区间询问不用重复判素。</p></details></li><li><a href="https://atcoder.jp/contests/abc162/tasks/abc162_e">《Sum of gcd of Tuples (Hard)》</a> <span class="v3-source">AtCoder ABC 162 E</span><p>每个 GCD 的确切计数</p><details><summary>卡住时看一条提示</summary><p>先数所有数都被 g 整除的序列，再按倍数从大到小减去 GCD 严格更大的序列。</p></details></li></ol><details class="v3-more"><summary>本档还有 2 道选做赛题</summary><ol class="v3-reals" start="3"><li><a href="https://atcoder.jp/contests/abc177/tasks/abc177_e?lang=en">《Coprime》</a> <span class="v3-source">AtCoder ABC 177 E</span><p>逐对互质与全体互质</p><details><summary>卡住时看一条提示</summary><p>若同一质因子在两个数中出现，两数不互质；如果逐对失败，再求全体 GCD 区分情况。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P9750">《一元二次方程》</a> <span class="v3-source">2023 CSP-J 第二轮 第 3 题</span><p>整数判别式、提取平方因子、分数约分、严格格式</p><details><summary>卡住时看一条提示</summary><p>先分根的类型，再做输出；不可只用浮点串代替精确表达。</p></details></li></ol></details></section><p class="jumps lesson-next"><a href="K108.html#K108">上一节：加乘原理与组合数</a> · <a href="#course-nav">回到课程目录</a> · <a href="K110.html#K110">下一节：同余与模逆元</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-126">返回目录</a><a rel="prev" href="K108.html">← 上一节</a><a rel="next" href="K110.html">下一节 →</a></nav></div><script src="../assets/js-a5c4e2a89a7c.js" defer></script></body></html>

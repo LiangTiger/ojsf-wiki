@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>K043 · 完全背包交互练习</title>
+<style>
+:root{color-scheme:light;--ink:#142842;--muted:#4a5d70;--line:#ccd9e5;--navy:#173f75;--paper:#fff;--surface:#edf4fb;--orange:#984109}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--surface);color:var(--ink);font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif}
+main{width:min(100% - 28px,870px);margin:auto;padding:30px 0 42px}
+header,p{margin:0 0 12px}h1,h2{margin:0 0 9px;line-height:1.27}h1{font-size:clamp(29px,6vw,43px)}h2{font-size:22px}
+.kicker{color:var(--navy);font-size:14px;letter-spacing:.12em;font-weight:750;margin-bottom:8px}
+.tag{display:inline-block;color:var(--navy);background:#e4eefc;border-radius:3px;padding:2px 9px;font-size:14px;margin-right:4px}
+.sub{color:var(--muted)} .card{background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:14px 0;padding:clamp(14px,4vw,25px)}
+.buttons{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+button,select,input{font:inherit}button,input,select{min-height:44px}
+button{cursor:pointer;border:1px solid #a6b9cf;background:white;color:var(--ink);border-radius:6px;padding:7px 13px;font-weight:650}
+button.primary{background:var(--navy);border-color:var(--navy);color:white}
+button[aria-pressed=true]{background:#e6effb;color:var(--navy);border-color:var(--navy);box-shadow:inset 0 -2px var(--navy)}
+button:disabled{cursor:not-allowed;color:#526477;background:#f1f5fa;border-color:#ccd8e4;opacity:.8}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #9e470c;outline-offset:3px}
+input,select{border:1px solid #9eafc1;border-radius:6px;padding:5px 9px;background:white;color:var(--ink)}
+input[type=number]{width:110px} .row{display:flex;flex-wrap:wrap;gap:7px 10px;align-items:center;margin:10px 0}.row label{font-weight:650}
+.reply{min-height:2em;margin:7px 0 0;color:var(--navy);font-weight:650}
+.wrap{overflow:auto}table{width:100%;min-width:450px;table-layout:fixed;border-collapse:collapse;margin:9px 0 6px;text-align:center}
+caption{text-align:left;font-weight:700;padding:0 0 6px}
+td,th{border:1px solid var(--line);padding:5px 3px}th[scope=row]{text-align:left;width:126px;padding-left:8px}thead th{background:#f3f7fa}
+td.source{border:2px dashed var(--orange);background:#fff2e6;color:#723006;font-weight:750}
+td.target{outline:2px solid var(--navy);outline-offset:-2px;background:#e4eefc;font-weight:750}
+small{display:block;font-size:13px;color:var(--muted)}
+#trace{min-height:4.1em;margin:.3em 0}.separator{border-top:1px solid var(--line);margin:14px 0 10px}
+fieldset{border:0;padding:0;margin:0} legend{padding:0;font-weight:700;margin:0 0 4px}
+.option{display:flex;align-items:center;gap:9px;min-height:44px;cursor:pointer}.option input{margin:0;min-height:0;accent-color:var(--navy)}
+[hidden]{display:none!important}
+footer{color:var(--muted);font-size:14px}
+@media(max-width:480px){main{padding-top:22px}th[scope=row]{width:97px}.card{border-radius:9px}table{min-width:358px}td,th{padding:5px 2px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<p class="kicker">OJSF 信息学 Wiki · K043</p>
+<h1>这一格读的是哪一轮？</h1>
+<p class="sub">先猜，再动手走一遍。对比两种循环方向，找出同一物品能不能被反复取用。</p>
+<span class="tag">动态规划</span><span class="tag">纸笔也能跟做</span>
+</header>
+
+<section class="card" aria-labelledby="h-predict">
+<h2 id="h-predict">1. 选方向，先预测</h2>
+<div class="row"><label for="example">例子</label><select id="example"><option value="0">重量 2、价值 3、容量 6</option><option value="1">重量 3、价值 4、容量 7</option></select></div>
+<p id="scenario">背包容量 6，只有一种物品，重量 2，价值 3。上一轮还没加入任何物品，整行是 0。</p>
+<div class="buttons" role="group" aria-label="选择容量循环方向">
+<button id="up" type="button" aria-pressed="true">小到大 · 正序</button>
+<button id="down" type="button" aria-pressed="false">大到小 · 倒序</button>
+</div>
+<form id="prediction">
+<div class="row"><label for="guess">这次最高价值是</label><input id="guess" type="number" min="0" step="1" inputmode="numeric" required><button class="primary" type="submit">提交预测</button></div>
+</form>
+<p class="reply" id="predReply" role="status">可以先在纸上算。提交前，不显示最终答案。</p>
+</section>
+
+<section class="card" aria-labelledby="h-step">
+<h2 id="h-step">2. 逐格更新 DP</h2>
+<p class="sub">实线框是本步更新的格子；虚线框是本步读取的格子。</p>
+<div class="wrap"><table id="states"><caption>背包容量与对应的最大价值</caption><thead id="cols"></thead><tbody id="rows"></tbody></table></div>
+<p id="trace" role="status"></p>
+<div class="buttons">
+<button class="primary" id="step" type="button" disabled>下一步</button>
+<button id="back" type="button" disabled>上一步</button>
+<button id="reset" type="button">重新预测</button>
+</div>
+<p id="verdict" class="reply" role="status"></p>
+</section>
+
+<section class="card" aria-labelledby="h-quiz">
+<h2 id="h-quiz">3. 换个条件，不背答案</h2>
+<form id="quiz">
+<fieldset><legend>现在每种物品只能选一次。更新容量 6 时，较小容量 4 应该来自哪里？</legend>
+<label class="option"><input type="radio" name="source" value="current" required>本轮：可能已经用过当前物品</label>
+<label class="option"><input type="radio" name="source" value="old">上一轮：尚未使用当前物品</label>
+</fieldset>
+<button type="submit">检查我的理由</button>
+</form>
+<p class="reply" id="quizReply" role="status"></p>
+</section>
+<footer>离线演示，不登录，不上传答案。回讲义继续写完整的标准 C++14 程序。</footer>
+</main>
+<script>
+'use strict';
+// 演示只处理「上一轮全零、当前仅一种物品」的两个固定例子。
+const CASES = [{w:2,v:3,cap:6},{w:3,v:4,cap:7}];
+function plan({w,v,cap}, forward) {
+  const a = Array(cap+1).fill(0);
+  const steps = [{a:a.slice()}];
+  for(let j=forward?w:cap;forward?j<=cap:j>=w;j+=forward?1:-1){
+    const from=j-w, value=a[from], before=a[j];
+    // 正序时，from 在本轮可更新区间才属于新状态；更小的格子保持 0。
+    const current=forward && from>=w;
+    a[j]=Math.max(before,value+v);
+    steps.push({a:a.slice(),j,from,value,before,current});
+  }
+  return steps;
+}
+const el = id => document.getElementById(id);
+let idx=0,forward=true,at=0,guess=null,steps=plan(CASES[0],true);
+function stamp(){
+  const {w,v,cap}=CASES[idx], state=steps[at], n=steps.length-1;
+  el('scenario').textContent='背包容量 '+cap+'，只有一种物品，重量 '+w+'，价值 '+v+'。上一轮还没加入任何物品，整行是 0。';
+  el('up').setAttribute('aria-pressed',String(forward));
+  el('down').setAttribute('aria-pressed',String(!forward));
+  const values=Array.from({length:cap+1},(_,i)=>i);
+  el('cols').innerHTML='<tr><th scope="col">容量</th>'+values.map(i=>'<th scope="col">'+i+'</th>').join('')+'</tr>';
+  // 仅用固定标签与模拟生成的数字组装表格，不把用户输入插入 HTML。
+  const line = (name, vals, old) => '<tr><th scope="row">'+name+'</th>'+vals.map((x,i)=>{
+    const cls=at&&i===state.from&&old===!forward?'source':!old&&at&&i===state.j?'target':'';
+    const note=cls==='source'?'<small>读取</small>':cls==='target'?'<small>更新</small>':'';
+    return '<td class="'+cls+'">'+x+note+'</td>';
+  }).join('')+'</tr>';
+  el('rows').innerHTML=line('上一轮',values.map(()=>0),true)+line('当前数组',state.a,false);
+  el('step').disabled=guess===null||at>=n;
+  el('back').disabled=at===0;
+  if(!at){
+    el('trace').textContent=guess===null?'先提交预测，再开始逐格演示。':'预测已记下。点「下一步」，观察第一格读哪里的值。';
+  } else {
+    const source=state.current?'本轮已经更新的值':forward?'本轮中仍为 0 的较小容量':'上一轮还未被覆盖的值';
+    el('trace').textContent='第 '+at+' / '+n+' 步：算容量 '+state.j+'，读取容量 '+state.from+'（'+source+' '+state.value+'）。比较 '+state.before+' 和 '+state.value+' + '+v+'，留下 '+state.a[state.j]+'。';
+  }
+  el('verdict').textContent=at===n?'最后结果是 '+state.a[cap]+'。'+(guess===state.a[cap]?'你的预测正确。':'你的预测是 '+guess+'。找出从第几步开始和你的手算不同。'):'';
+}
+function reset(){
+  guess=null;at=0;steps=plan(CASES[idx],forward);el('guess').value='';
+  el('predReply').textContent='可以先在纸上算。提交前，不显示最终答案。';stamp();
+}
+el('example').addEventListener('change',e=>{idx=Number(e.target.value);reset();});
+el('up').addEventListener('click',()=>{if(!forward){forward=true;reset();}});
+el('down').addEventListener('click',()=>{if(forward){forward=false;reset();}});
+el('reset').addEventListener('click',()=>{reset();el('guess').focus();});
+el('prediction').addEventListener('submit',e=>{
+  e.preventDefault();
+  const n=el('guess').valueAsNumber;
+  if(!Number.isSafeInteger(n)||n<0)return;
+  guess=n;at=0;
+  el('predReply').textContent='已记下你的预测 '+n+'，走到最后再核对。';
+  stamp();el('step').focus();
+});
+el('step').addEventListener('click',()=>{if(guess!==null&&at<steps.length-1){++at;stamp();}});
+el('back').addEventListener('click',()=>{if(at){--at;stamp();}});
+el('quiz').addEventListener('submit',e=>{
+  e.preventDefault();
+  const chosen=new FormData(e.currentTarget).get('source');
+  el('quizReply').textContent=chosen==='old'?
+    '对。容量 4 要还没用过当前物品，所以读上一轮。容量从大到小，正好保留这格。':
+    '再想一步：如果容量 4 已经用过当前物品，再加一件会拿了几件？切到倒序，看第一步读的是哪一行。';
+});
+stamp();
+</script>
+</body>
+</html>

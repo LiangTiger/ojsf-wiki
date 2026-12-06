@@ -1,0 +1,82 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>枚举与模拟建模 · V5 自学版</title><link rel="stylesheet" href="../assets/css-efd5b33c86ee.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K020">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 21 / 144 节 · K020</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-21">返回目录</a><a rel="prev" href="K019.html">← 上一节</a><a rel="next" href="K021.html">下一节 →</a></nav><main><article id="K020" aria-labelledby="K020-heading">
+<h2 id="K020-heading">K020 · 枚举与模拟建模</h2><div class="v5main">
+<section id="K020-v2" aria-labelledby="K020-v2-head"><h3 id="K020-v2-head" class="v5label">V5 · 自学正文</h3><p class="v5lead">食堂有两排不同的菜，午餐要从每排各选一份。怎样找齐所有刚好花 12 元的搭配？</p><p><strong>先修自查：</strong>知道两层循环怎样走，能用 K019 的办法估计要试多少次。 <a href="K019.html#K019-s4">回上一节做自查</a></p></section>
+<section id="K020-think"><h3 id="K020-s1">1. 先把候选列全</h3>
+<p>第一排有 2 道，第二排有 3 道。固定第一排的一道，试遍第二排，再换第一排的下一道。这样每个组合都碰到，且只碰到一次。</p><figure><pre>        第二排 C  D  E
+第一排 A      AC AD AE
+第一排 B      BC BD BE</pre><figcaption>候选是两张菜牌的位置。价格一样也仍然是不同的菜。</figcaption></figure>
+<p><strong>先想一想：</strong>三份和四份各选一份，要检查几次？</p><details><summary>答完再看</summary><p>12 次。如果题目改成同一排选两道，先定两个位置 i &lt; j，不能把 A+B、B+A 重复算。</p></details>
+</section>
+<section id="K020-reason"><h3 id="K020-s2">2. 先定候选，再写检查</h3>
+<p>每次先选一对位置，再检查价格之和。这段演示只问总共有多少种，不用保存组合。第一行输入两排数量和目标总价，随后输入两排价格，输出刚好达到目标的种数。</p><pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+using namespace std;
+int main() {
+    int n, m, budget;
+    cin &gt;&gt; n &gt;&gt; m &gt;&gt; budget;
+    vector&lt;int&gt; a(n), b(m);
+    for (int &amp;x : a) cin &gt;&gt; x;
+    for (int &amp;y : b) cin &gt;&gt; y;
+    int count = 0;
+    for (int x : a) {
+        // 固定第一排的一份，再试第二排的每一份。
+        for (int y : b) {
+            if (x + y == budget) ++count;
+        }
+    }
+    cout &lt;&lt; count &lt;&lt; &#x27;\n&#x27;;
+}
+</code></pre>
+<p><strong>先想一想：</strong>第一排价格 5、5，第二排只有 7，预算正好 12，有几种？</p><details><summary>答完再看</summary><p>两种。若题目只算不同的价格搭配，答案才是一种。</p></details>
+</section>
+<section id="K020-transfer"><h3 id="K020-s3">3. 说明每一步之后留下什么</h3>
+<p>枚举是在找谁有资格；模拟是在执行一串动作。比如从第 2 块地砖出发，规则是先向右走一格，再把朝向转成左。更新后位置是 3，朝向是左；下一条动作从这个状态接着做。</p>
+<p><strong>先想一想：</strong>下一条还是‘往当前朝向走一格’，会到哪块？</p><details><summary>答完再看</summary><p>第 2 块。每次都应读刚更新的状态，不是重新从起点出发。</p></details>
+</section>
+<section id="K020-s4"><h3>4. 独立过关：图书角套餐</h3>
+<p>输入 n、m（1 至 20）、预算 b（1 至 200），再各输入一排价格，每个价格为 1 至 100。仍然每排各买一份。这次输出总价不超过 b 的方案数，以及这些方案中最贵的总价。无方案输出 <code>0 0</code>。</p><p><strong>样例输入</strong></p><pre>2 3 11
+4 7
+3 4 8</pre><p><strong>样例输出</strong></p><pre>4 11</pre>
+<details><summary>想了两分钟仍卡住：看一条提示</summary><p>按菜牌划表，先划掉太贵的格，再在留下的总价中取最大。</p></details></section>
+<section id="K020-s5"><h3>5. 运行后自查</h3><p>先在 Dev-C++ 用 C++14 编译运行，再试下面的输入。做过才展开，别把示例代码当自己的答案。</p><p><strong>加测：</strong>1 1 10 后接 8 和 3；再把预算改成 11</p>
+<details><summary>运行后看预期结果</summary><p>依次为 0 0、1 11。</p></details></section>
+<section id="K020-s6"><h3>6. 卡住时查哪一步？</h3><dl id="K020-feedback">
+<dt><strong>相同价格只算了一次</strong></dt><dd>回第 1 步，按位置而不是按价格列候选。 <a href="#K020-s1">回第 1 步</a></dd>
+<dt><strong>漏掉刚好够付的组合</strong></dt><dd>回第 2 步，把等于预算单独拿出来试。 <a href="#K020-s2">回第 2 步</a></dd>
+</dl><p><strong>下一节：</strong>列完再挑是枚举。若题目只求做出一个合格方案，下一节试着直接构造。 <a rel="next" href="K021.html">接着学</a></p></section>
+</div><section class="v5supp" aria-label="正式作业与经典解析"><h3>选做 · 到洛谷提交正式题</h3><p>先做完第 4–5 步的离线过关。下面是外站作业；若同页有详解，它只算跟练，不算独立过关题。</p>
+<ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P11228">P11228《地图探险》</a><p class="v4-meta">CSP-J 2024 · 洛谷评级：普及- <a href="https://www.noi.cn/zxzy/lnzl/">赛事档案</a></p><details><summary>卡住再看：从哪一步入手</summary><p>把位置、朝向、到访记录分开。纸上检查转向那一步有没有同时移格，以及起点是否要计入。</p></details></li></ol>
+<details class="v5classic"><summary>看课末经典题解析（先独立试做）</summary>
+<h3 id="K020-s7">7. 真题解析：NOIP 1998 普及组《三连击》</h3>
+<p><a href="https://www.luogu.com.cn/problem/P1008" rel="noopener noreferrer">洛谷 P1008 · 三连击</a>。不用输入。输出所有三元组 a、b、c，都是三位数，比例 1:2:3，合起来恰好使用数字 1 到 9 各一次。</p><p>按 a 升序，每组三个数一行。例 192、384、576 满足要求，但不是唯一解。</p>
+<details>
+<summary>尝试后看：为什么只枚举一个数</summary>
+<p>直接枚举 a、b、c 会从大量不满足比例的组合里筛选。已知 a 后，b=2a 与 c=3a 都唯一，且 c≤999 给出 a≤333，a 必须三位因此 a≥100。</p><p>对三个数拆位，只要出现 0 或重复就失败；都三位，九个数字无 0 且互不相同，就用齐了 1–9。以 a=192 手推 192、384、576，九个数字各出现一次；</p><p>取 a=100 会立即被 0 排除。a 升序枚举也自动满足输出顺序。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;iostream&gt;
+using namespace std;
+bool valid(int a, int b, int c) {
+    bool used[10] = {};
+    int nums[3] = {a,b,c};
+    for (int x : nums) {
+        for (int i = 0; i &lt; 3; ++i) {
+            int digit = x%10;
+            if (digit == 0 || used[digit]) return false;
+            used[digit] = true;  // 三个数共用一张表，不能逐数清空。
+            x /= 10;
+        }
+    }
+    return true;
+}
+int main() {
+    // 三个位数由 a 唯一决定，c 最大也不能超过 999。
+    for (int a = 100; a &lt;= 333; ++a) {
+        if (valid(a,2*a,3*a)) cout &lt;&lt; a &lt;&lt; &#x27; &#x27; &lt;&lt; 2*a &lt;&lt; &#x27; &#x27; &lt;&lt; 3*a &lt;&lt; &#x27;\n&#x27;;
+    }
+    return 0;
+}</code></pre></div>
+<p>最多 234×9 次取位检查，额外空间固定。可用手工复核每组比例与九位互异；若输出中出现同一数字跨两个数重复，检查 used 的生命周期。</p>
+</details>
+
+</details></section>
+<section class="v3-practice" id="K020-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：加条件枚举选项</b></p><p>只有 2 元和 3 元的两种券，恰付 7 元。各可取几张？</p><details><summary>做过再看：建模提示与核对</summary><p>枚举 2 元券的张数，再检查剩额能否被 3 整除；答案 2 张 2 元、1 张 3 元。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：按时间更新状态</b></p><p>旧屏幕在第 1 格，指令右、右、左，边界是 1 到 2，撞边就不动。最终在第几格？</p><details><summary>做过再看：建模提示与核对</summary><p>一步执行一条指令，坐标为 2、2、1；最终第 1 格。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：枚举参数并做完整模拟</b></p><p>两台机器速度分别每分钟 1 件和 2 件，分别最多运行 2、3 分钟；恰做 5 件，最少总运行时长？</p><details><summary>做过再看：建模提示与核对</summary><p>枚举两机分钟数并算产量，1 分钟与 2 分钟共 3 分钟最少。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>先做 · 从熟悉的规则入手</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc144/tasks/abc144_b">《81》</a> <span class="v3-source">AtCoder ABC 144 B</span><p>九九乘法表能否做出 N</p><details><summary>卡住时看一条提示</summary><p>两层循环代表两个独立的因数；注意因数只允许 1 到 9。</p></details></li><li><a href="https://atcoder.jp/contests/abc241/tasks/abc241_c?lang=en">《Connect 6》</a> <span class="v3-source">AtCoder ABC 241 C</span><p>沿固定方向找 6 格</p><details><summary>卡住时看一条提示</summary><p>枚举起点和直线方向；只要 6 格中已有至少 4 个标记就能补成连续 6 个。</p></details></li></ol><details class="v3-more"><summary>本档还有 4 道选做赛题</summary><ol class="v3-reals" start="3"><li><a href="https://atcoder.jp/contests/abc276/tasks/abc276_b">《Adjacency List》</a> <span class="v3-source">AtCoder ABC 276 B</span><p>每座营地直接相连的营地</p><details><summary>卡住时看一条提示</summary><p>一条路记录两头，把每个点的邻居放在同一组；排序与计数分别处理。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P17827">《旅游》</a> <span class="v3-source">2026 CSP-J 第二轮 第 1 题</span><p>拆座位号、按过道位置分类、坐标/编号换算</p><details><summary>卡住时看一条提示</summary><p>手算两侧边界和排号变化。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P7909">《分糖果》</a> <span class="v3-source">2021 CSP-J 第二轮 第 1 题</span><p>整除取模；用同一余数周期判断能不能达到最大余数</p><details><summary>卡住时看一条提示</summary><p>卡整周期边界，写出 L=R 的反例。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P9748">《小苹果》</a> <span class="v3-source">2023 CSP-J 第二轮 第 1 题</span><p>把一次次拿苹果改写为每轮人数变化</p><details><summary>卡住时看一条提示</summary><p>先手推几轮，检查最后一个苹果在哪轮拿走。</p></details></li></ol></details><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc249/tasks/abc249_c">《Just K》</a> <span class="v3-source">AtCoder ABC 249 C</span><p>一个字母恰好出现在 K 个被选词里</p><details><summary>卡住时看一条提示</summary><p>枚举挑了哪些词。对每个词里的字母给相应计数加一；最后数有几种字母的计数刚好等于 K。</p></details></li><li><a href="https://atcoder.jp/contests/abc369/tasks/abc369_c">《Count Arithmetic Subarrays》</a> <span class="v3-source">AtCoder ABC 369 C</span><p>等差连续段计数</p><details><summary>卡住时看一条提示</summary><p>相邻差值相等的连续段中任选首尾；延长一位时只增加以新位置为右端点的区间。</p></details></li></ol><details class="v3-more"><summary>本档还有 3 道选做赛题</summary><ol class="v3-reals" start="3"><li><a href="https://www.luogu.com.cn/problem/P11228">《地图探险》</a> <span class="v3-source">2024 CSP-J 第二轮 第 2 题</span><p>按规则一步一步移动、转向、记录到过的位置</p><details><summary>卡住时看一条提示</summary><p>墙、边界、转向后不移动等规则分别手推。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P11229">《小木棍》</a> <span class="v3-source">2024 CSP-J 第二轮 第 3 题</span><p>最少位数与字典序分开；可用可行性/最短长度 DP 后构造</p><details><summary>卡住时看一条提示</summary><p>给出前导零反例、无解例与一题变式。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P7911">《网络连接》</a> <span class="v3-source">2021 CSP-J 第二轮 第 3 题</span><p>不是网络协议题，是文本解析、格式校验和映射</p><details><summary>卡住时看一条提示</summary><p>补分隔符、前导零、越界、重号、错误优先级测试。</p></details></li></ol></details><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li><a href="https://www.luogu.com.cn/problem/P11362">《遗失的赋值》</a> <span class="v3-source">2024 NOIP 第 2 题</span><p>将合法性约束转为计数组合/DP</p><details><summary>卡住时看一条提示</summary><p>先枚举并按唯一来源分类；不把模板课视作覆盖整题证明。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P7912">《小熊的果篮》</a> <span class="v3-source">2021 CSP-J 第二轮 第 4 题</span><p>朴素分块删除；要高效维护相邻存活位置和连续块</p><details><summary>卡住时看一条提示</summary><p>先手删，再学用数组保存前驱、后继；不能只会 queue。</p></details></li></ol><details class="v3-more"><summary>本档还有 3 道选做赛题</summary><ol class="v3-reals" start="3"><li><a href="https://www.luogu.com.cn/problem/P7962">《方差》</a> <span class="v3-source">2021 NOIP 第 3 题</span><p>相邻差的等价变换；搜索或更深状态优化</p><details><summary>卡住时看一条提示</summary><p>只把小规模验证设为近端目标，不能把暴搜标为满分。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P8817">《假期计划》</a> <span class="v3-source">2022 CSP-S 第二轮 第 1 题</span><p>等权可达预处理；中间点枚举与端点 Top-k 候选排重</p><details><summary>卡住时看一条提示</summary><p>用 5 个点证明为什么不能只保留单个最佳候选。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P9752">《密码锁》</a> <span class="v3-source">2023 CSP-S 第二轮 第 1 题</span><p>小状态枚举加判定，或从记录反推候选</p><details><summary>卡住时看一条提示</summary><p>正向枚举与反向生成用随机小数据互验。</p></details></li></ol></details></section><p class="jumps lesson-next"><a href="K019.html#K019">上一节：复杂度与程序验证</a> · <a href="#course-nav">回到课程目录</a> · <a href="K021.html#K021">下一节：构造与不变量</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-21">返回目录</a><a rel="prev" href="K019.html">← 上一节</a><a rel="next" href="K021.html">下一节 →</a></nav></div><script src="../assets/js-08e89142476a.js" defer></script></body></html>

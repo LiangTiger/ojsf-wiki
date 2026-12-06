@@ -1,0 +1,66 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dijkstra与堆优化 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K061">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 69 / 144 节 · K061</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-69">返回目录</a><a rel="prev" href="K060.html">← 上一节</a><a rel="next" href="K062.html">下一节 →</a></nav><main><article id="K061" aria-labelledby="K061-heading">
+<h2 id="K061-heading">69 · K061 Dijkstra 与堆优化</h2><section class="v2" id="K061-v2" aria-labelledby="K061-v2-head">
+<p class="v2-badge">新版 · 一步一步学</p><h3 id="K061-v2-head">Dijkstra与堆优化</h3><p class="v2-scene">从教室到体育馆，直走 8 分钟；经食堂两段只要 3 和 2 分钟。</p>
+<p class="v2-pre">卡在前面的做法，可回看：<a href="K028.html">K028 贪心与交换论证</a>、<a href="K052.html">K052 二叉堆与优先队列</a>、<a href="K055.html">K055 图的存储与连通遍历</a>。</p>
+<section id="K061-think"><h4>1. 先用纸笔试</h4><p>最快走哪条？为什么不能只数路段？</p><details><summary>写完再核对</summary><p>经食堂，5 分钟；边数少不代表耗时少。</p></details></section>
+<section id="K061-reason"><h4>2. 沿着同一个问题再想一步</h4><p>所有路段时间不为负，当前暂定时间最小的楼，为什么可以先定下来？</p><details class="v2-hint"><summary>卡住时先看一条提示</summary><p>先把还没确定的楼按暂定时间排一下。到最靠前那栋以前，能不能在后半段把时间减回来？</p></details><details><summary>试过再看理由</summary><p>从别的未确定楼绕过去，已经至少花和它一样久，再加非负时间，不可能更快。</p></details></section>
+<figure class="v3-diagram"><figcaption>把暂定最短的未确认点拿出来</figcaption><ol><li><span>正时长路线</span><strong>S→A=5，S→B=2，B→A=1</strong></li><li><span>先从 S 写记录</span><strong>A=5，B=2</strong></li><li><span>先确认 B</span><strong>B 已是最短 2，再发现到 A 只需 3</strong></li><li><span>再确认 A</span><strong>从堆里读到旧记录 A=5 时跳过</strong></li></ol><p>如果边可以给负时间，后来出发也可能追回，不能再依赖这套“先确认”的理由。</p></figure><section id="K061-transfer"><h4>3. 不看解答，再做一个</h4><p>A→B=2，A→C=5，B→C=1，C 最快多久？</p><details><summary>做完看结果与回补</summary><p>3；堆里旧的 5 还可能存在，但不能按它再次确认。</p><p>卡在名词或做法：先对照第 1 步的核对；卡在计算或顺序：重新手推第 2 步，不先看代码。 <a href="#K061-think">回到第 1 步</a> · <a href="#K061-reason">回到第 2 步</a></p></details></section>
+<details class="v2-history"><summary>想知道这方法从哪来？</summary><p>迪杰斯特拉在 1959 年的论文里讨论了图中的最短路径。本课的校园地图和论文问的是同类问题：同一终点可能从不同方向到，怎样不把所有路线都试一遍？ <a href="https://doi.org/10.1007/BF01386390" rel="noopener noreferrer">迪杰斯特拉 1959 年原论文</a></p></details></section><p class="v3-quick"><a href="#K061-models">跳到课末建模与选做题 ↓</a></p><h3 class="v2-next">继续：程序、练习和课末题</h3>
+<p class="jumps" aria-label="本课跳转"><a href="#K061-offline-v5">独立过关</a> · <a href="#K061-s6">核对与回补</a> · <a href="#K061-s7">课末题</a></p>
+<p class="goal">100 分钟。用反例区分“第一次发现”“第一次以最小且有效的标签弹出”。用非负权证明后者，而不是把“有权图”一律交给 Dijkstra。</p>
+<h3 id="K061-s1">1. 先修自查</h3>
+<p>从 1 出发，1→2 权 10，1→3 权 2，3→2 权 1。第一次看到 2 的候选是 10，真正最短为 3。这里不是每条边代价一样的 BFS；若一入堆就把 2 永久标记，会错。</p>
+<section class="v5main" id="K061-reason-v5"><h3>先做一道小题，再看公式</h3><p>把堆的优先级改成从起点到某点的候选距离。边长非负时，每次最短的有效候选不必等一条更远的路绕回来。 <a href="K052.html#K052-s2">卡住时回看前置知识</a></p><p>S→A(7)、S→B(2)、B→A(1)。堆里 A 的 7 没删除，后来出现 A 的 3。弹到 7 时要做什么？</p><details><summary>写完再核对</summary><p>跳过：它不是当前最优 dist[A]。相同点可入堆多次，只有与当前距离相等的条目能继续试着更新。</p></details></section><h3 id="K061-s2">2. 暂定距离和已确定距离</h3>
+<p>最小堆保存 (候选距离,点)。每次取全局最小候选；若距离不是当前 dist[u]，那是旧条目，跳过。</p><p>其余条目能用于松弛：若 dist[u]+w&lt;dist[v]，更新 v 并推新条目。无需修改堆里旧条目。路径正好相等时不用再入堆；严格小于可避免零权环不断重复压堆。</p>
+<p>为什么有效最小条目可确定？假设到 u 有更短路，沿这条路从源出发找第一个未确定的点 x。它前面的点已被确定并松弛过 x。</p><p>非负边保证这段前缀不长于整条更短路径，所以 x 应该比 u 更早出堆，矛盾。</p><p>负边会破坏这一步：1→2(2)、1→3(5)、3→2(−10)，点 2 若在弹出时直接定案就会得 2，真正答案是 −5。</p>
+<h3 id="K061-s3">3. 跟做：旧堆项不是新答案</h3>
+<p>输入 4 5 1，边为 1 2 10、1 3 2、3 2 1、2 4 0、3 4 6。第 7 区程序输出 0 3 2 3。</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">弹出</th><th scope="col">更新</th><th scope="col">记忆点</th></tr></thead>
+<tbody>
+<tr><td>(0,1)</td><td>dist[2]=10、dist[3]=2</td><td>这里只是入堆</td></tr>
+<tr><td>(2,3)</td><td>dist[2]=3、dist[4]=8</td><td>旧 10 不必从堆中删除</td></tr>
+<tr><td>(3,2)</td><td>dist[4]=3</td><td>权 0 合法</td></tr>
+<tr><td>(3,4)</td><td>无</td><td>有效标签</td></tr>
+<tr><td>(8,4)、(10,2)</td><td>跳过</td><td>已被更小标签替代</td></tr>
+</tbody></table></div>
+<aside class="quiz walkthrough" data-kind="dijkstra"><h4>Dijkstra：看清待处理标签与过期条目</h4><p>用本节的 4 点 5 边例子。先预测哪个点先出堆，再检查弹出的条目是否仍有效。</p><pre class="walk-state" aria-label="当前步骤数据"></pre><p class="walk-feedback feedback" role="status"></p><button class="walk-back" type="button">上一步</button> <button class="walk-next" type="button">下一步</button> <button class="walk-reset" type="button">重新开始</button></aside>
+<h3 id="K061-s4">4. 改一条规则：同价时选边少的路线</h3>
+<p>路线代价从单个距离变为二元组 (总距离,边数)，按字典序比较。例如 (4,1) 优于 (4,3) 但不优于 (3,8)。走一条边的增量为 (w,1)；</p><p>w≥0 时非负（甚至 w=0 也会增加边数），因此同样能按最小有效标签确定。不能只用距离判断旧条目：同距离但边数更多的条目照样过期。</p>
+<section class="v5main" id="K061-offline-v5"><h3>独立过关：不用打开洛谷</h3><p>有向路 S→A(5)、S→B(0)、B→A(2)、A→C(1)、B→C(8)，D 无路。从 S 输出到 A、B、C、D 的距离，不可达写 −1。</p><details><summary>做完再看结果与错因</summary><p>2、0、3、−1。B 虽距 0，也必须正常处理它的出边。 若 A 固定成 5，检查是否在入堆而非取到当前有效最短距离时就把点定死。</p></details><p><a href="#K061-reason-v5">卡住时回看本节推导</a> · <a rel="next" href="K062.html">过关后继续下一节</a></p></section><h3 id="K061-s5">5. 洛谷上机实践（先完成离线过关）</h3><p>先读原题，自己写出输入、输出和一道边界样例。用 Dev-C++ 按 C++14 编写，跑过样例再提交。</p><ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P4779">P4779《【模板】单源最短路径（标准版）》</a><p class="v4-meta">洛谷模板题 </p><details><summary>卡住再看：从哪一步入手</summary><p>用邻接表和小根堆；同一节点的旧距离再次弹出时，先判断是否已过时。</p></details></li></ol><h3 id="K061-s6">6. 核对与回补</h3><p>先用手算对照一个最小例和一个边界例。若样例过了但评测未通过，回看本课最小例，找出程序出现不同结果的第一步，再提交。</p><p>暂时不能联网，可先完成课末三个不看答案的建模小例，联网后再补交。手算通过不等于通过原题评测。</p><p>这道题可能在原课末解析中再出现。请先独立提交，再看下面的解析。</p><h3 id="K061-s7">7. 经典题解析：<a href="https://www.luogu.com.cn/problem/P4779" rel="noopener noreferrer">洛谷 P4779 单源最短路（标准版）</a></h3>
+<p>n≤10^5、m≤2×10^5、非负权，保证起点到各点可达。矩阵既浪费空间又会把找候选和枚举出边变成大量无用扫描。</p><p>用邻接表存真实有向边，用小根堆维护最小候选，每次有效弹出才处理出边。第 3 区手算说明重入堆和过期判断是正常机制。</p><p>每条边至多引发一次成功松弛，时间 O(n+(m+1)log(m+2))，空间 O(n+m)；输入大时使用快速流。</p><p>此题不需要输出不可达占位符，若换成别的题要重新读输出要求。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;functional&gt;
+#include &lt;iostream&gt;
+#include &lt;queue&gt;
+#include &lt;utility&gt;
+#include &lt;vector&gt;
+using namespace std;
+struct Edge { int v,w; };
+int main() {
+    ios::sync_with_stdio(false); cin.tie(nullptr);
+    int n,m,s; cin &gt;&gt; n &gt;&gt; m &gt;&gt; s;
+    vector&lt;vector&lt;Edge&gt;&gt; g(n+1);
+    while (m--) {
+        int u,v,w; cin &gt;&gt; u &gt;&gt; v &gt;&gt; w; g[u].push_back({v,w}); // 只存题意方向
+    }
+    const long long INF=1LL&lt;&lt;60;
+    vector&lt;long long&gt; dist(n+1,INF);
+    using Item=pair&lt;long long,int&gt;;
+    priority_queue&lt;Item,vector&lt;Item&gt;,greater&lt;Item&gt;&gt; pq;
+    dist[s]=0; pq.push({0,s});
+    while (!pq.empty()) {
+        Item top=pq.top(); pq.pop();
+        long long d=top.first;
+        int u=top.second;
+        if (d!=dist[u]) continue; // 丢掉已经被更小标签替换的旧项
+        for (const Edge &amp;e:g[u]) if (d+e.w&lt;dist[e.v]) {
+            dist[e.v]=d+e.w; pq.push({dist[e.v],e.v}); // 更短才更新
+        }
+    }
+    for (int v=1;v&lt;=n;++v) {
+        if (v&gt;1) cout &lt;&lt; &#x27; &#x27;;
+        cout &lt;&lt; dist[v];
+    }
+    cout &lt;&lt; &#x27;\n&#x27;;
+}</code></pre></div>
+<section class="v3-practice" id="K061-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：非负路费下找最省路线</b></p><p>A→B 3 元，A→C 9 元，B→C 2 元。A 到 C 最少花多少钱？</p><details><summary>做过再看：建模提示与核对</summary><p>小根堆优先处理当前距离最小的点，B 会把 C 的暂记 9 改为 5。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：接最近的校车站</b></p><p>校车站 A、D；路是 A—B 长 3、D—B 长 1、B—C 长 2、A—C 长 9。C 离最近校车站有多远？</p><details><summary>做过再看：建模提示与核对</summary><p>所有车站先以 0 距离入堆，相当于增加一个零权超级源。C 离 D 距离 3。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：给最短路线附上第二标准</b></p><p>A→B 花 1、B→C 花 1、A→C 花 2。若先最省钱、相同再选最少路段，怎么记状态？</p><details><summary>做过再看：建模提示与核对</summary><p>距离用（费用，路段数）按字典序比较，更新时同时维护。直达 C 为（2，1），优于（2，2）。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc340/tasks/abc340_d?lang=en">《Super Takahashi Bros.》</a> <span class="v3-source">AtCoder ABC 340 D</span><p>走到下一格或跳到指定格</p><details><summary>卡住时看一条提示</summary><p>位置是点，两种付费行动是出边；不是沿编号做 DP，因为传送可能往回。</p></details></li></ol><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc227/tasks/abc227_d">《Project Planning》</a> <span class="v3-source">AtCoder ABC 227 D</span><p>最大可组建团队数</p><details><summary>卡住时看一条提示</summary><p>测 X 个团队时，第 i 类成员最多用 min(A_i,X) 人；总供给要至少达到 KX。</p></details></li><li><a href="https://atcoder.jp/contests/abc245/tasks/abc245_g">《Foreign Friends》</a> <span class="v3-source">AtCoder ABC 245 G</span><p>找出不与该点同乡的最近热门城市</p><details><summary>卡住时看一条提示</summary><p>按热门城市所属国区分候选来源；每点保留不同来源国的两个最短候选，两个同国候选不够。</p></details></li></ol><details class="v3-more"><summary>本档还有 4 道选做赛题</summary><ol class="v3-reals" start="3"><li><a href="https://www.luogu.com.cn/problem/P17832">《地铁》</a> <span class="v3-source">2026 CSP-S 第二轮 第 2 题</span><p>从站点建图换成以线路为点，处理多次询问</p><details><summary>卡住时看一条提示</summary><p>先做小图暴力，再用线路数上限决定 Floyd 的维度。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P7916">《交通规划》</a> <span class="v3-source">2021 CSP-S 第二轮 第 4 题</span><p>课程最短路等仅为前置；涉及最小割/平面图对偶等进阶路线</p><details><summary>卡住时看一条提示</summary><p>列省选延伸，不作为七年级完课承诺。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P8820">《数据传输》</a> <span class="v3-source">2022 CSP-S 第二轮 第 4 题</span><p>树链路径、动态规划合并；可用 min-plus 矩阵/相关路径优化</p><details><summary>卡住时看一条提示</summary><p>先练树剖与方向，满分解不是普通矩阵乘法模板。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P9751">《旅游巴士》</a> <span class="v3-source">2023 CSP-J 第二轮 第 4 题</span><p>站点和时间余数组成状态；出发限制改变能用的边</p><details><summary>卡住时看一条提示</summary><p>先模拟小图，说明两次同站不一定是同状态。</p></details></li></ol></details></section><p class="jumps lesson-next"><a href="K060.html#K060">上一节：Floyd与多源最短路</a> · <a href="#course-nav">回到课程目录</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-69">返回目录</a><a rel="prev" href="K060.html">← 上一节</a><a rel="next" href="K062.html">下一节 →</a></nav></div><script src="../assets/js-a11ea7e92495.js" defer></script></body></html>

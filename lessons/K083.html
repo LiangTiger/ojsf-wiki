@@ -1,0 +1,60 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>树的直径与重心 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K083">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 95 / 144 节 · K083</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-95">返回目录</a><a rel="prev" href="K082.html">← 上一节</a><a rel="next" href="K084.html">下一节 →</a></nav><main><article id="K083" aria-labelledby="K083-heading">
+<h2 id="K083-heading">95 · K083 树的直径与重心</h2><section class="v2" id="K083-v2" aria-labelledby="K083-v2-head">
+<p class="v2-badge">新版 · 一步一步学</p><h3 id="K083-v2-head">树的直径与重心</h3><p class="v2-scene">一片只有唯一小路的园区，想知道哪两处离得最远，以及哪里适合分成几片管理。</p>
+<p class="v2-pre">卡在前面的做法，可回看：<a href="K081.html">K081 树与二叉树的存储遍历</a>、<a href="K028.html">K028 贪心与交换论证</a>。</p>
+<section id="K083-think"><h4>1. 先用纸笔试</h4><p>5 个点排成一条链，每段长 1，最长路多长？</p><details><summary>写完再核对</summary><p>4，从链的一头走到另一头。</p></details></section>
+<section id="K083-reason"><h4>2. 沿着同一个问题再想一步</h4><p>如果去掉中间第 3 个点，会剩哪里？</p><details><summary>试过再看理由</summary><p>两段各 2 个点；最大的一块只有 2 个点。</p></details></section>
+<section id="K083-transfer"><h4>3. 不看解答，再做一个</h4><p>4 个点排成链，删哪个点能让剩下最大块最小？</p><details><summary>做完看结果与回补</summary><p>删第 2 或第 3 个，最大块都是 2。</p><p>卡在名词或做法：先对照第 1 步的核对；卡在计算或顺序：重新手推第 2 步，不先看代码。 <a href="#K083-think">回到第 1 步</a> · <a href="#K083-reason">回到第 2 步</a></p></details></section>
+</section><p class="v3-quick"><a href="#K083-models">跳到课末建模与选做题 ↓</a></p><h3 class="v2-next">继续：程序、练习和课末题</h3>
+<p class="jumps" aria-label="本课跳转"><a href="#K083-offline-v5">独立过关</a> · <a href="#K083-s6">核对与回补</a> · <a href="#K083-s7">课末题</a></p>
+<p class="goal">100 分钟。直径问最远两点；重心问删去一点后最大分量的最小值。另认清“到最远点最近”的树中心并非同一概念。</p>
+<h3 id="K083-s1">1. 先修自查</h3>
+<p>链 1—2—3—4 的直径是 3 条边；删去 2 或 3，最大分量大小都是 2，因此 2、3 是重心。星型树通常只有一个重心。若题目把直径按节点数计，最后要把边数加 1。</p>
+<section class="v5main" id="K083-reason-v5"><h3>先做一道小题，再看公式</h3><p>直径找最长的两点距离；重心关心删掉一个点后最大那块多大。它们回答的问题不同。 <a href="K081.html#K081-s2">卡住时回看前置知识</a></p><p>四点链 A—B—C—D。最长路几条边？删 B 与删 A 后，最大剩余块各几人？</p><details><summary>写完再核对</summary><p>直径有 3 条边。删 B 最大块为 2，删 A 为 3；中间点更适合做重心。</p></details></section><h3 id="K083-s2">2. 两次最远搜索与一次子树统计</h3>
+<p>无权树先从任意 s 找最远 x，再从 x 找最远 y；距离为直径。证明思路：任选一条直径 a—b，以 s 为根，t 为 a 与 b 的最近公共祖先。</p><p>x 的深度至少与 a、b 一样大；若 x 在 t 的子树内，可挑一个端点 v，使 x 与 v 的公共祖先为 t，换掉另一个端点不会缩短；</p><p>若 x 在子树外，它到 a 或 b 的最近公共祖先在 t 之上，换端点更不会缩短。所以 x 可以成为某条直径端点。这个论证依赖边长非负让深度不降；不能用于任意负权树。</p>
+<p>求重心时任意定根。删 u 后，孩子各贡献 sz[v]，父方向贡献 n−sz[u]；取这些数字的最大值，最后最小化。不能漏父方向。</p>
+<h3 id="K083-s3">3. 跟做：同一树三个问题</h3>
+<p>树有链 1—2—3—4—5，另外 2 连 6、7、8。直径长 4，中心为 3（最远点距离为 2）；</p><p>删 2 后最大分量 {3,4,5} 大小 3，删 3 后左面 5 点，所以唯一重心是 2。</p><p>第 6 区程序输入 8 和七条边，输出 4 / 2 / 3，三行分别为直径、最小编号的重心及对应最大分量大小。</p>
+<h3 id="K083-s4">4. 改一条规则：重心与全体距离和</h3>
+<p>在无权树中，把集合点从 u 移到邻点 v，若 v 方向所在块有 s 个点，距离和变化 n−2s：该块每点近 1，其他每点远 1。若某块超过一半就往该块走能改善；</p><p>若各块都不超过一半，沿任何后续方向的块只会变小，不能再改善。于是最小距离和的点正是重心，一样多时取编号小者。</p>
+<section class="v5main" id="K083-offline-v5"><h3>独立过关：不用打开洛谷</h3><p>无权树边 AB、BC、CD、CE、EF。写一条直径并数边，再找所有重心。</p><details><summary>做完再看结果与错因</summary><p>例如 A→B→C→E→F，长度 4；重心只有 C，删 C 后最大块为 2。 若最后把直径点数写成长度，重新数边；判重心还要数父亲一侧。</p></details><p><a href="#K083-reason-v5">卡住时回看本节推导</a> · <a rel="next" href="K084.html">过关后继续下一节</a></p></section><h3 id="K083-s5">5. 洛谷上机实践（先完成离线过关）</h3><p>先读原题，自己写出输入、输出和一道边界样例。用 Dev-C++ 按 C++14 编写，跑过样例再提交。</p><ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P1395">P1395《会议》</a><p class="v4-meta">洛谷树重心题 </p><details><summary>卡住再看：从哪一步入手</summary><p>树重心和直径中点不是同一个定义；本题注意距离总和和题面并列规则。</p></details></li></ol><h3 id="K083-s6">6. 核对与回补</h3><p>先用手算对照一个最小例和一个边界例。若样例过了但评测未通过，回看本课最小例，找出程序出现不同结果的第一步，再提交。</p><p>暂时不能联网，可先完成课末三个不看答案的建模小例，联网后再补交。手算通过不等于通过原题评测。</p><p>这道题可能在原课末解析中再出现。请先独立提交，再看下面的解析。</p><h3 id="K083-s7">7. 经典题解析：<a href="https://www.luogu.com.cn/problem/P1395" rel="noopener noreferrer">洛谷 P1395 会议</a></h3>
+<p>n≤5×10^4，最小化到其他所有点的距离和，不是最小化最远距离。逐点 BFS 最坏 O(n²)，可先找重心，再从重心 BFS 一遍求总和。</p><p>第 3 区在 2 开会，距离和 1+0+1+2+3+1+1+1=10。4 点链选 2，和 4。交付程序用 long long 汇总；O(n) 时间、空间。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;utility&gt;
+#include &lt;vector&gt;
+using namespace std;
+vector&lt;int&gt; bfs(const vector&lt;vector&lt;int&gt;&gt;&amp; g,int s) {
+    vector&lt;int&gt; d(g.size(),-1),q(1,s);
+    d[s]=0;
+    for (size_t i=0;i&lt;q.size();++i) for (int v:g[q[i]]) if (d[v]&lt;0) {
+        d[v]=d[q[i]]+1;q.push_back(v); // 无权树上按层扩展
+    }
+    return d;
+}
+pair&lt;int,int&gt; center(const vector&lt;vector&lt;int&gt;&gt;&amp; g) {
+    int n=static_cast&lt;int&gt;(g.size())-1;
+    vector&lt;int&gt; pa(n+1),q(1,1),sz(n+1,1),big(n+1);
+    for (size_t i=0;i&lt;q.size();++i) for (int v:g[q[i]]) if (v!=pa[q[i]]) {
+        pa[v]=q[i];q.push_back(v);
+    }
+    for (int i=n-1;i&gt;0;--i) {
+        int u=q[i],p=pa[u];sz[p]+=sz[u];big[p]=max(big[p],sz[u]);
+    }
+    pair&lt;int,int&gt; ans={n+1,0};
+    for (int u=1;u&lt;=n;++u)
+        ans=min(ans,{max(big[u],n-sz[u]),u}); // 比较最大分量，其次比较编号
+    return ans;
+}
+int main() {
+    ios::sync_with_stdio(false);cin.tie(nullptr);
+    int n;cin&gt;&gt;n;
+    vector&lt;vector&lt;int&gt;&gt; g(n+1);
+    for (int i=1;i&lt;n;++i) {int u,v;cin&gt;&gt;u&gt;&gt;v;g[u].push_back(v);g[v].push_back(u);}
+    auto info=center(g);
+    auto d=bfs(g,info.second);
+    long long ans=0;for (int u=1;u&lt;=n;++u) ans+=d[u];
+    cout&lt;&lt;info.second&lt;&lt;&#x27; &#x27;&lt;&lt;ans&lt;&lt;&#x27;\n&#x27;;
+}</code></pre></div>
+<section class="v3-practice" id="K083-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：找最远一对</b></p><p>公园步道 1—2—3—4，另有 2—5；每条长 1。最远长度是多少？</p><details><summary>做过再看：建模提示与核对</summary><p>从 1 找到一个最远点 4，再从 4 找最远点，可取 1 或 5，长度 3。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：拆分时让最大组最小</b></p><p>学校联络边 1—2—3—4—5，撤掉哪位联系人能让剩下最大组最小？</p><details><summary>做过再看：建模提示与核对</summary><p>检查删点后各连通块；删 3 剩两个大小 2 的组，最优。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：区分人数重心和距离中心</b></p><p>路 1—2—3—4—5，各边依次长 1、1、1、9。只在顶点设站，按最大路程选哪站？按拆分人数找重心又在哪？</p><details><summary>做过再看：建模提示与核对</summary><p>按人数看两侧规模，删 3 后两边各 2 点；按距离看最远站，顶点 4 的最大路程 9 最小。两个答案不同。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li><a href="https://www.luogu.com.cn/problem/P11363">《树的遍历》</a> <span class="v3-source">2024 NOIP 第 3 题</span><p>将边遍历建模成计数，树上重复贡献统计；换根为一种路线</p><details><summary>卡住时看一条提示</summary><p>先用链、星形和小树核对，不以会写 DFS 当达标。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P17834">《研发基地》</a> <span class="v3-source">2026 CSP-S 第二轮 第 4 题</span><p>树形结构、二分判定和路径覆盖类信息维护</p><details><summary>卡住时看一条提示</summary><p>先练判定的单调性及树上覆盖；独立题解不当普通基础达标项。</p></details></li></ol></section><p class="jumps lesson-next"><a href="K082.html#K082">上一节：DFS序与子树区间</a> · <a href="#course-nav">回到课程目录</a> · <a href="K084.html#K084">下一节：倍增祖先与LCA</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-95">返回目录</a><a rel="prev" href="K082.html">← 上一节</a><a rel="next" href="K084.html">下一节 →</a></nav></div><script src="../assets/js-c1e3f9435fed.js" defer></script></body></html>

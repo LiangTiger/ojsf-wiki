@@ -1,0 +1,58 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>中国剩余定理与合并同余 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K115">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 132 / 144 节 · K115</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-132">返回目录</a><a rel="prev" href="K114.html">← 上一节</a><a rel="next" href="K116.html">下一节 →</a></nav><main><article id="K115" aria-labelledby="K115-heading">
+<h2 id="K115-heading">第 132 节｜K115 中国剩余定理与合并同余</h2><section class="v2" id="K115-v2" aria-labelledby="K115-v2-head">
+<p class="v2-badge">新版 · 一步一步学</p><h3 id="K115-v2-head">中国剩余定理与合并同余</h3><p class="v2-scene">两个校铃各按周期响。想找满足两张余数要求的最早时刻。</p>
+<p class="v2-pre">卡在前面的做法，可回看：<a href="K110.html">K110 同余与模逆元</a>、<a href="K111.html">K111 扩展欧几里得与方程</a>。</p>
+<section id="K115-think"><h4>1. 先用纸笔试</h4><p>t 除以 3 余 1、除以 4 余 2，先列哪些候选？</p><details><summary>写完再核对</summary><p>从满足第一个条件的 1、4、7、10……开始，10 满足第二项。</p></details></section>
+<section id="K115-reason"><h4>2. 沿着同一个问题再想一步</h4><p>把 10 加 12，两个余数会变吗？</p><details class="v2-hint"><summary>卡住时先看一条提示</summary><p>不急着列所有时刻。先问两个条件各让时刻是奇数还是偶数。</p></details><details><summary>试过再看理由</summary><p>不会；12 同时是 3 和 4 的倍数。</p></details></section>
+<figure class="v3-diagram"><figcaption>两张排班表不一定能对齐</figcaption><ol><li><span>表一</span><strong>第 2、5、8、11…天（除以 3 余 2）</strong></li><li><span>表二</span><strong>第 3、7、11、15…天（除以 4 余 3）</strong></li><li><span>结果</span><strong>第一次撞在 11，之后同一天隔 12 天再来</strong></li></ol><p>换成“除以 4 余 1”和“除以 6 余 0”，一个要求奇数，一个要求偶数，不存在同一天。</p></figure><section id="K115-transfer"><h4>3. 不看解答，再做一个</h4><p>t 除以 4 余 1、除以 6 余 2，有解吗？</p><details><summary>做完看结果与回补</summary><p>没有：第一个要求奇数，第二个要求偶数；非互质条件冲突。</p><p>卡在名词或做法：先对照第 1 步的核对；卡在计算或顺序：重新手推第 2 步，不先看代码。 <a href="#K115-think">回到第 1 步</a> · <a href="#K115-reason">回到第 2 步</a></p></details></section>
+</section><p class="v3-quick"><a href="#K115-models">跳到课末建模与选做题 ↓</a></p><h3 class="v2-next">继续：程序、练习和课末题</h3>
+<p class="jumps" aria-label="本课跳转"><a href="#K115-offline-v5">独立过关</a> · <a href="#K115-s6">核对与回补</a> · <a href="#K115-s7">课末题</a></p>
+<p class="goal">目标：遇到同余组逐条合并，先验能否兼容，再求新余数与周期。建议 80 分钟。</p>
+<h3 id="K115-s1">1. 起点检查（8 分钟）</h3>
+<p>x≡2 (mod 4) 的数是 2、6、10、14…；将所有答案写成 x=2+4t。增加一个同余条件，就是给 t 增加限制。</p>
+<section class="v5main" id="K115-reason-v5"><h3>先做一道小题，再看公式</h3><p>每多一条余数条件，就在已有合格的那一串数里挑。两种周期不是互质时，可能没有任何重合点。 <a href="K111.html#K111-s2">卡住时回看前置知识</a></p><p>x 模 4 余 1，列 1、5、9、13……。若还要模 6 余 3，第一个同时合格的数是哪一个？</p><details><summary>写完再核对</summary><p>9。合格后的周期是 4 与 6 的最小公倍数 12，不是二者乘积 24。</p></details></section><h3 id="K115-s2">2. 合并只需一道同余方程（17 分钟）</h3>
+<p>已有 x≡r (mod M)，新条件 x≡b (mod a)。代 x=r+Mt，得到 Mt≡b−r (mod a)。d=gcd(M,a) 若不整除 b−r 就无解；</p><p>否则用扩展欧几里得求 t 的一个代表 t0∈[0,a/d)，更新 r←r+Mt0、M←M(a/d)。r 始终在 [0,M)，所有解为 r+kM。</p>
+<p>若模数两两互质，d 恒为 1，不冲突，此时周期为各模数乘积；不互质时先用 (4,2),(6,3) 反查冲突，不保证有解，也不能用乘积代替最小公倍数。</p><p>初始 (r,M)=(0,1)，表示所有整数。逐条合并后，所维护的解集既不会增加不合法解，也不会遗漏旧约束中的新合法解。</p>
+<h3 id="K115-s3">3. 手推（12 分钟）</h3>
+<p>x≡2 (mod 4)，x≡4 (mod 6)。设 x=2+4t，得到 4t≡2 (mod 6)。除以 d=2，模数也变成 3：2t≡1 (mod 3)，故 t≡2。</p><p>代表 x=10，周期 12。若第二个余数换成 3，右端差 1 不能被 2 整除，无解。</p>
+<aside class="quiz walkthrough new-walk" data-kind="crt"><h4>交互手推 · 先预测，再点下一步</h4><pre class="walk-state" aria-label="当前步骤数据"></pre><p class="walk-feedback" role="status"></p><button type="button" class="walk-back" disabled>上一步</button> <button type="button" class="walk-next">下一步</button> <button type="button" class="walk-reset" disabled>重新开始</button><noscript>脚本未运行，仍可按本节第 3 部分在纸上演算。</noscript></aside>
+<h3 id="K115-s4">4. 改一点再做（8 分钟）</h3>
+<p>重复写同一模数时，两个标准余数一致则不增加周期，否则立即无解。练习：先有 x≡0 (mod 12)，求最小非负解与最小正解，分别是 0 和 12，务必看输出定义。</p>
+<section class="v5main" id="K115-offline-v5"><h3>独立过关：不用打开洛谷</h3><p>找最小非负 x：模 6 余 2 且模 8 余 4。再把第二个余数改为 3，判断是否有解。</p><details><summary>做完再看结果与错因</summary><p>原题 20。改后无解，模 6 余 2 的数都是偶数，模 8 余 3 的都是奇数。 若强行约掉一个模数，先查公因子是否整除两个余数的差。</p></details><p><a href="#K115-reason-v5">卡住时回看本节推导</a> · <a rel="next" href="K116.html">过关后继续下一节</a></p></section><h3 id="K115-s5">5. 洛谷上机实践（先完成离线过关）</h3><p>先读原题，自己写出输入、输出和一道边界样例。用 Dev-C++ 按 C++14 编写，跑过样例再提交。</p><ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P1495">P1495《【模板】中国剩余定理（CRT）/ 曹冲养猪》</a><p class="v4-meta">洛谷模板题 </p><details><summary>卡住再看：从哪一步入手</summary><p>先核对原题模数条件。这一题使用互质情形；讲义保留任意模数时如何判断冲突。</p></details></li></ol><h3 id="K115-s6">6. 核对与回补</h3><p>先用手算对照一个最小例和一个边界例。若样例过了但评测未通过，回看本课最小例，找出程序出现不同结果的第一步，再提交。</p><p>暂时不能联网，可先完成课末三个不看答案的建模小例，联网后再补交。手算通过不等于通过原题评测。</p><p>这道题可能在原课末解析中再出现。请先独立提交，再看下面的解析。</p><h3 id="K115-s7">7. 真题解析｜P1495 曹冲养猪</h3>
+<p><a href="https://www.luogu.com.cn/problem/P1495" rel="noopener noreferrer">题面</a>。n≤10，模数≤10^5，两两互质，乘积≤10^18。这里仍使用逐条合并，不要求背求和形式。原题输出最小非负解，不输出周期。</p><p>示例 (3,1),(5,1),(7,2) 得 16。每条合并的时间 O(log max(M,a)+1)，额外递归空间为欧几里得层数。只在已知总模数乘积界内使用本实现。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;iostream&gt;
+using namespace std;
+long long norm(long long x,long long m){
+    x%=m;
+    return x&lt;0?x+m:x;
+}
+long long egcd(long long a,long long b,long long&amp; x,long long&amp; y){
+    if(b==0){x=1;y=0;return a;}
+    long long u,v;
+    long long d=egcd(b,a%b,u,v);
+    x=v;y=u-(a/b)*v; // 按 a%b=a-(a/b)*b 回代。
+    return d;
+}
+bool mergeCongruence(long long&amp; r,long long&amp; M,long long a,long long b){
+    b=norm(b,a);
+    long long u,v,d=egcd(M,a,u,v), delta=b-r;
+    if(delta%d) return false;
+    long long step=a/d;
+    // t 的范围压到 [0,step)，相乘前两个因子都小于 a。
+    long long t=norm(norm(delta/d,step)*norm(u,step),step);
+    r+=M*t; // r 原本 &lt;M，所以新 r 在 [0,M*step)。
+    M*=step;
+    return true;
+}
+int main(){
+    int n;
+    if(!(cin&gt;&gt;n)) return 0;
+    long long r=0,M=1;
+    while(n--){
+        long long a,b;cin&gt;&gt;a&gt;&gt;b;
+        if(!mergeCongruence(r,M,a,b)){cout&lt;&lt;&quot;Impossible\n&quot;;return 0;}
+    }
+    cout&lt;&lt;r&lt;&lt;&#x27;\n&#x27;;
+}</code></pre></div>
+<section class="v3-practice" id="K115-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：两条周期线索找同一天</b></p><p>编号 x 除 3 余 2，除 5 余 1。最小正数是多少？</p><details><summary>做过再看：建模提示与核对</summary><p>先列 2、5、8、11，再看除 5 的余数；11。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：共享因子的条件合并</b></p><p>两张便条说 x 除 4 余 1、除 6 余 3；最小正 x 和下一解？</p><details><summary>做过再看：建模提示与核对</summary><p>余数差是 gcd(4,6)=2 的倍数，可以合并；9、21，两解隔 12。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：一眼识别无解</b></p><p>排班日编号除 4 余 1，又除 6 余 2，能否同时满足？</p><details><summary>做过再看：建模提示与核对</summary><p>前者要求奇数，后者要求偶数；余数差不能被公约数 2 整除，无解。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc193/tasks/abc193_e?lang=en">《Oversleeping》</a> <span class="v3-source">AtCoder ABC 193 E</span><p>两个周期活动何时首次重叠</p><details><summary>卡住时看一条提示</summary><p>枚举两个开放时间段内可能的余数，再合并两条同余；余数差不满足公因数约束时无解。</p></details></li></ol></section><p class="jumps lesson-next"><a href="K114.html#K114">上一节：Catalan与错排等递推</a> · <a href="#course-nav">回到课程目录</a> · <a href="K116.html#K116">下一节：费马与欧拉定理</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-132">返回目录</a><a rel="prev" href="K114.html">← 上一节</a><a rel="next" href="K116.html">下一节 →</a></nav></div><script src="../assets/js-49bbc1534465.js" defer></script></body></html>

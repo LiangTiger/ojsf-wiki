@@ -1,0 +1,37 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>加乘原理与组合数 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K108">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 125 / 144 节 · K108</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-125">返回目录</a><a rel="prev" href="T17.html">← 上一节</a><a rel="next" href="K109.html">下一节 →</a></nav><main><article id="K108" aria-labelledby="K108-heading">
+<h2 id="K108-heading">第 125 节｜K108 加乘原理与组合数</h2><section class="v2" id="K108-v2" aria-labelledby="K108-v2-head">
+<p class="v2-badge">新版 · 一步一步学</p><h3 id="K108-v2-head">加乘原理与组合数</h3><p class="v2-scene">运动会上要选 1 款上衣和 1 款鞋，也可能只写一项备选用品。</p>
+<p class="v2-pre">卡在前面的做法，可回看：<a href="K036.html">K036 模运算与快速幂</a>、<a href="K099.html">K099 计数DP与不重不漏</a>。</p>
+<section id="K108-think"><h4>1. 先用纸笔试</h4><p>2 款衣、3 款鞋，任选一套有几种？</p><details><summary>写完再核对</summary><p>6 种；每一款衣都能配三款鞋。</p></details></section>
+<section id="K108-reason"><h4>2. 沿着同一个问题再想一步</h4><p>若改为衣或鞋只拿一件，有几种？</p><details><summary>试过再看理由</summary><p>5 种；两个互不重合的选择类相加。</p></details></section>
+<section id="K108-transfer"><h4>3. 不看解答，再做一个</h4><p>4 名学生选 2 名不分先后，有几组？</p><details><summary>做完看结果与回补</summary><p>6 组；有序选 4×3，再除以 2。</p><p>卡在名词或做法：先对照第 1 步的核对；卡在计算或顺序：重新手推第 2 步，不先看代码。 <a href="#K108-think">回到第 1 步</a> · <a href="#K108-reason">回到第 2 步</a></p></details></section>
+</section><p class="v3-quick"><a href="#K108-models">跳到课末建模与选做题 ↓</a></p><h3 class="v2-next">继续：程序、练习和课末题</h3>
+<p class="jumps" aria-label="本课跳转"><a href="#K108-offline-v5">独立过关</a> · <a href="#K108-s6">核对与回补</a> · <a href="#K108-s7">课末题</a></p>
+<p class="goal">目标：先说明“算的是哪些对象”，再判断互斥分类相加还是按步骤相乘。建议 70 分钟。</p>
+<h3 id="K108-s1">1. 起点检查（7 分钟）</h3>
+<p>从 4 名学生里选 2 人，不分先后；AB、BA 是同一组。若要选组长和副组长，则不同。先说题目区分的是人员集合还是角色。</p>
+<section class="v5main" id="K108-reason-v5"><h3>先做一道小题，再看公式</h3><p>写方案时先判断是“二选一的类别”还是“先做 A 再做 B”。同一个对象能落两类时，不能直接把数量相加。 <a href="K024.html#K024-s1">卡住时回看前置知识</a></p><p>4 人中选正副班长。为什么是 4×3？若两个人不区分职务，为什么要除以 2？</p><details><summary>写完再核对</summary><p>岗位不同，先定一位后还有 3 位；若无岗位，两个人的两种顺序表示同一个小组。</p></details></section><h3 id="K108-s2">2. 加法与乘法的前提（16 分钟）</h3>
+<p>加法用于互不相交的类别，例如包含学生 A 或不包含 A。若类别有重叠，直接相加会重复。</p><p>乘法用于顺次构造，每一步对已有选择有固定数量的下一步：从 4 人选组长，再从剩下 3 人选副组长是 4×3；若不同首选导致第二步选数不同，要先分情况再加。</p>
+<p>组合数用 C(n,k) 表示 n 人里选 k 个无序子集。固定某一人：不选 TA 有 C(n−1,k)，选 TA 有 C(n−1,k−1)。</p><p>两类互斥，得到 Pascal 递推。空选与全选各有一种，所以 C(n,0)=C(n,n)=1，C(n,k)=0 当 k 越出 [0,n]。</p>
+<h3 id="K108-s3">3. 手推（10 分钟）</h3>
+<p>C(5,2) 以是否选 A 分：不选 C(4,2)=6；选 C(4,1)=4，总数 10。</p><p>再把长 13 的条从 12 个间隙选 11 个切开：只留 1 处不切，等价于确定唯一长 2 的那段，共 12 种。</p>
+<h3 id="K108-s4">4. 改一点再做（8 分钟）</h3>
+<p>若切成 12 段后允许单段长为 0，就不是“从原来的 L−1 个不同间隙选切点”的题了：重复的切位置甚至端点都可能出现。原题每段至少长 1，不能偷换。</p>
+<section class="v5main" id="K108-offline-v5"><h3>独立过关：不用打开洛谷</h3><p>3 个主菜和 2 个汤。只选其一时有多少种？选一个主菜加一个汤又多少种？再问从 5 人任选两位无职务搭档。</p><details><summary>做完再看结果与错因</summary><p>依次 5、6、10。 若把“选其一”乘起来，画一张写两类的列表；若把搭档写成 20，划掉顺序反转的重复项。</p></details><p><a href="#K108-reason-v5">卡住时回看本节推导</a> · <a rel="next" href="K109.html">过关后继续下一节</a></p></section><h3 id="K108-s5">5. 洛谷上机实践（先完成离线过关）</h3><p>先读原题，自己写出输入、输出和一道边界样例。用 Dev-C++ 按 C++14 编写，跑过样例再提交。</p><ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/AT_abc185_c">AT_abc185_c《Duodecim Ferra》</a><p class="v4-meta">AtCoder ABC185 C，洛谷收录 </p><details><summary>卡住再看：从哪一步入手</summary><p>把切分正整数长度变成从内部间隙选隔板，先画一个更短的小例说明为什么不重复。</p></details></li></ol><h3 id="K108-s6">6. 核对与回补</h3><p>先用手算对照一个最小例和一个边界例。若样例过了但评测未通过，回看本课最小例，找出程序出现不同结果的第一步，再提交。</p><p>暂时不能联网，可先完成课末三个不看答案的建模小例，联网后再补交。手算通过不等于通过原题评测。</p><h3 id="K108-s7">7. 真题解析｜AtCoder ABC185 C Duodecim Ferra</h3>
+<p><a href="https://atcoder.jp/contests/abc185/tasks/abc185_c" rel="noopener noreferrer">原题</a>。给一根整数长 L 的棒，按位置区分切法，切成 12 个正整数长度段。用 11 个不同的内部整数切点唯一确定切法，故求 C(L−1,11)。</p><p>原题 12≤L≤200，要求精确值，不取模。每步从旧行读 C(i−1,j−1)，一维数组用 j 逆序。O(11L) 时间、O(12) 空间；</p><p>C(199,11) 及这张表内其余值均小于 long long 上界。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;vector&gt;
+using namespace std;
+int main(){
+    int L;
+    if(!(cin&gt;&gt;L)) return 0;
+    vector&lt;long long&gt; c(12);
+    c[0]=1;
+    for(int i=1;i&lt;L;++i)
+        for(int j=min(11,i);j&gt;=1;--j)
+            c[j]+=c[j-1]; // 逆序，读上一个 i 的组合数。
+    cout&lt;&lt;c[11]&lt;&lt;&#x27;\n&#x27;;
+}</code></pre></div>
+<section class="v3-practice" id="K108-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：分情况相加</b></p><p>食堂可任选一种餐：有 3 种面、2 种饭，面与饭不重叠，共几种？</p><details><summary>做过再看：建模提示与核对</summary><p>这两类互斥，做两个数之和；5 种。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：分步骤相乘</b></p><p>3 件上衣搭配 2 条裤子，每套各选一件，有多少套？</p><details><summary>做过再看：建模提示与核对</summary><p>一件上衣都可配两条，模型是连续两个选择；3×2=6。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：无顺序小组不该算两遍</b></p><p>从 5 位学生挑两人打扫，不分班长，几种？若一人为班长又几种？</p><details><summary>做过再看：建模提示与核对</summary><p>不分角色用组合数 C(5,2)=10；有角色同一组两种，共 20。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc145/tasks/abc145_d">《Knight》</a> <span class="v3-source">AtCoder ABC 145 D</span><p>两种步幅的网格路线</p><details><summary>卡住时看一条提示</summary><p>先由终点坐标反推两种步数；只有它们都是非负整数时，才从总步数中选一种步的位置。</p></details></li><li><a href="https://atcoder.jp/contests/abc156/tasks/abc156_d">《Bouquet》</a> <span class="v3-source">AtCoder ABC 156 D</span><p>扣去指定大小的集合</p><details><summary>卡住时看一条提示</summary><p>所有非空子集的数量是 2^n−1；再减去两种大小的组合数，运算要保持模数范围。</p></details></li></ol></section><p class="jumps lesson-next"><a href="T17.html#T17">上一节：字符串与平衡树训练</a> · <a href="#course-nav">回到课程目录</a> · <a href="K109.html#K109">下一节：积性函数与线性筛扩展</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-125">返回目录</a><a rel="prev" href="T17.html">← 上一节</a><a rel="next" href="K109.html">下一节 →</a></nav></div><script src="../assets/js-a5c4e2a89a7c.js" defer></script></body></html>

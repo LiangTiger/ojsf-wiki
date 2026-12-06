@@ -1,0 +1,33 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DP状态定义专项 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-1fa8cd79d320.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#T04">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 45 / 144 节 · T04</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-45">返回目录</a><a rel="prev" href="K041.html">← 上一节</a><a rel="next" href="K042.html">下一节 →</a></nav><main><article id="T04" aria-labelledby="T04-heading">
+<h2 id="T04-heading">T04 · DP 状态定义专项</h2><section class="v5main" id="T04-offline-v5"><h3>独立过关：不用打开洛谷</h3><p>第 0 级出发，第 4 级结束，每次跨 1 或 2 级，第 2 级不能踩。独立列全路线，并写一句不含“第 i 项答案”的精确状态定义。</p><details><summary>做完再看结果与错因</summary><p>只有 0→1→3→4。状态可以写为“从地面出发，合法落在第 i 级的走法数”，第 0 级为 1，第 2 级为 0。 若少数或重数，用最后一跳分组；若状态写不清，把目标和当前位置都写进去。</p></details><p><a href="#T04-reason-v5">卡住时回看本节推导</a> · <a rel="next" href="K042.html">过关后继续下一节</a></p></section><section class="v5main" id="T04-reason-v5"><h3>回补后复测：换一个条件</h3><p>同样是台阶，改不只是数字，而是题目要的结果。先区分每个状态记次数还是最少代价。 <a href="K037.html#K037-s1">卡住时回看前置知识</a></p><p>从地面到第 4 级，每次跨 1 或 2 级；第 2 级不能踩。把独立任务里的目标改成最少几次跨步，并写出一条最短路线。</p><details><summary>写完再核对</summary><p>3 次，例如 0→1→3→4；2 次要两次跨 2，踩到坏格。空位置或不可达不能用同一个数来伪装成可用方案。</p></details></section><section class="v2" id="T04-v2" aria-labelledby="T04-v2-head">
+<p class="v2-badge">新版 · 这节先做什么</p><h3 id="T04-v2-head">DP状态定义专项</h3><p class="v2-scene">选修活动想预测接下来能拿到几分。只记录已经用了多少时间，有时还不够。</p>
+<p class="v2-pre">卡在前面的做法，可回看：<a href="K041.html">K041 网格DP与方案数</a>。</p>
+<section id="T04-think"><h4>1. 先用纸笔试</h4><p>若下一步能不能选取决于昨天有没有选，状态只记天数够吗？</p><details><summary>写完再核对</summary><p>不够，还要记昨天是否选，否则不同情况会被当成同一个。</p></details></section>
+<section id="T04-reason"><h4>2. 写一条可以检查的理由</h4><p>若只求走到格子的路线总数，路径细节都要存吗？</p><details><summary>试过再看理由</summary><p>不需要；在规则固定时可记录当前格子和到达数。</p></details></section>
+<figure class="v3-diagram"><figcaption>状态写清：“到当前位置”不是“见过当前位置”</figcaption><ol><li><span>题目</span><strong>从台阶 0 到台阶 3，每次走 1 或 2 格，台阶 2 不能站</strong></li><li><span>状态</span><strong>dp[i] 数的是最终停在 i 的方法数</strong></li><li><span>填表</span><strong>dp[0]=1，dp[1]=1，dp[2]=0，dp[3]=dp[2]+dp[1]=1</strong></li><li><span>检查</span><strong>路线只能 0→1→3</strong></li></ol><p>跨过台阶 2 不等于站上台阶 2，别把所有从 1 到 3 的路线也划掉。</p></figure><section id="T04-transfer"><h4>3. 不看解答，再做一个</h4><p>给出一个反例：两条路线到同个位置，什么时候不能合并？</p><details><summary>做完看结果与回补</summary><p>例如其中一条已用完一次通行券，另一条没用；未来选择不一样。</p><p>如果没想出来，回看第 1 步先定目标，第 2 步再写一条能检查的理由。 <a href="#T04-think">回到第 1 步</a> · <a href="#T04-reason">回到第 2 步</a></p></details></section>
+</section><p class="v3-quick"><a href="#T04-models">跳到课末建模与选做题 ↓</a></p><h3 class="v2-next">继续：打开本节原训练材料</h3>
+<p class="jumps" aria-label="本课跳转"><a href="#T04-s6">核对与回补</a> · <a href="#T04-s7">课末题</a></p>
+<p class="goal">建议 90 分钟：5 分钟读题，60 分钟独立编写，25 分钟核对与重做。三题为课程原创，使用 Dev-C++ / C++14。先写状态句，再写代码。</p>
+<h3 id="T04-s1">1. 正式训练：按由易到难提交</h3><p>先不打开题解。每题先写模型，再挑一组能手算的输入。建议先做第一题，其余题从小数据起步。</p><ol class="v4-tasks"><li><b>任务 A：</b><a href="https://www.luogu.com.cn/problem/P1115">P1115《最大子段和》</a><p class="v4-meta">洛谷经典题 · 洛谷评级：普及- </p><details><summary>卡住再看：从哪一步入手</summary><p>状态必须是以当前位置结尾的最大和；不要在全负数时把空区间的 0 当合法结果。</p></details></li><li><b>任务 B：</b><a href="https://www.luogu.com.cn/problem/P10287">P10287《最长不下降子序列》</a><p class="v4-meta">GESP 七级样题 <a href="https://gesp.ccf.org.cn/101/1010/index.html">赛事档案</a></p><details><summary>卡住再看：从哪一步入手</summary><p>比较允许相等和不允许相等的差别，用三个相等值测试；不要用严格递增题的边界替代。</p></details></li><li><b>任务 C：</b><a href="https://www.luogu.com.cn/problem/P1002">P1002《过河卒》</a><p class="v4-meta">NOIP 2002 普及组 · 洛谷评级：普及- <a href="https://www.noi.cn/zxzy/lnzl/">赛事档案</a></p><details><summary>卡住再看：从哪一步入手</summary><p>先标出不能进入的格子，再从可到达的上一格累加方案。检查起点与马的位置。</p></details></li></ol><p>交卷后记录：通过哪一题、哪一步卡住、用哪个最小样例复现。原题有子任务时按原题计分，不再沿用自编卷分值。</p><p>下面的建模小例用于自查，不是正式提交题，离线也能做。</p><span id="T04-s2"></span><span id="T04-s3"></span><span id="T04-s4"></span><span id="T04-s5"></span><span id="T04-s6"></span><h3 id="T04-s7">7. 课末另题：数字三角形</h3>
+<p><a href="https://www.luogu.com.cn/problem/P1216" rel="noopener noreferrer">洛谷 P1216 · 数字三角形</a>。从顶点走到最底行，每次走左下或右下，最大化路径和。r≤1000，各数 0–100。例三行 [2]、[7,1]、[3,9,4]，答案 18。</p>
+<details>
+<summary>完成测评后再看：从底部往上填</summary>
+<p>从顶向下枚举路线会指数增长。改为 f[i][j] 表示从 (i,j) 到底行的最大和。底行只能选本格；其他格的后继是下一行同列或下一列，选更大后继加本格。</p><p>自下而上保证两后继已算，每个起点的所有路径被按第一步分为两类。样例倒数第二行算成 16、10，顶点得 18。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+int main() {
+    int r;
+    cin &gt;&gt; r;
+    vector&lt;vector&lt;int&gt;&gt; a(r+1,vector&lt;int&gt;(r+1,0));
+    for (int i=1;i&lt;=r;++i) for (int j=1;j&lt;=i;++j) cin &gt;&gt; a[i][j];
+    for (int i=r-1;i&gt;=1;--i) for (int j=1;j&lt;=i;++j)
+        a[i][j]+=max(a[i+1][j],a[i+1][j+1]);  // 下一行已变成两条后继的最优值。
+    cout &lt;&lt; a[1][1] &lt;&lt; &#x27;\n&#x27;;
+    return 0;
+}</code></pre></div>
+<p>时间、空间 O(r²)。r=1 时只输出顶点值。方向和 K041 的“从固定起点到当前格”不同，但处理顺序仍由依赖决定。</p>
+</details>
+<section class="v3-practice" id="T04-models"><h2>赛后建模小例（手算自查，不用提交）</h2><p>先完成原训练，交卷或复盘后再做下列变式。原卷仍不附答案。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：说清状态存的是什么</b></p><p>有总限额 4 元的午点，物品分别 1 元味道值 2、3 元味道值 5。允许少花也允许都不买。怎样理解 dp[4]？</p><details><summary>做过再看：建模提示与核对</summary><p>存总价不超过 4 元的最优味道值，不等于一定花光；本例最优 7。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：引入最后一步需要的信息</b></p><p>口令每位可填 A 或 B，连续两位不得都是 A。长 3 的口令有几种？</p><details><summary>做过再看：建模提示与核对</summary><p>状态加上末尾字母，当前可选取决于上一位；共有 5 种。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：避免把不可达当作零分</b></p><p>只可用重量 2 或 4 的物品，各自价值是 0 或 3；要求装满 3。dp[3]=0 能表示结果吗？</p><details><summary>做过再看：建模提示与核对</summary><p>不可达和价值为零要分开存，初始仅空背包可达；重量 3 无解。</p></details></div></section><p class="jumps lesson-next"><a href="K041.html#K041">上一节：网格DP与方案数</a> · <a href="#course-nav">回到课程目录</a> · <a href="K042.html#K042">下一节：0-1背包与空间压缩</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-45">返回目录</a><a rel="prev" href="K041.html">← 上一节</a><a rel="next" href="K042.html">下一节 →</a></nav></div><script src="../assets/js-e759e8764b72.js" defer></script></body></html>

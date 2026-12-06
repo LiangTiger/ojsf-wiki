@@ -1,0 +1,54 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>单调栈与最近关系 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K050">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 56 / 144 节 · K050</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-56">返回目录</a><a rel="prev" href="K049.html">← 上一节</a><a rel="next" href="K051.html">下一节 →</a></nav><main><article id="K050" aria-labelledby="K050-heading">
+<h2 id="K050-heading">56 · K050 单调栈与最近关系</h2><section class="v2" id="K050-v2" aria-labelledby="K050-v2-head">
+<p class="v2-badge">新版 · 一步一步学</p><h3 id="K050-v2-head">单调栈与最近关系</h3><p class="v2-scene">同学按顺序站在操场，想知道每个人右边第一个比自己高的人在哪。</p>
+<p class="v2-pre">卡在前面的做法，可回看：<a href="K017.html">K017 栈与队列基础应用</a>、<a href="K019.html">K019 复杂度与程序验证</a>。</p>
+<section id="K050-think"><h4>1. 先用纸笔试</h4><p>身高 3、3、5，第一个 3 右边先遇到谁符合？</p><details><summary>写完再核对</summary><p>第三个位置 5。第二个 3 不算更高。</p></details></section>
+<section id="K050-reason"><h4>2. 沿着同一个问题再想一步</h4><p>新来一个 5，哪些还没找到答案的人可以立即结束等待？</p><details class="v2-hint"><summary>卡住时先看一条提示</summary><p>一旦有人找到了第一位更高的人，他还需要继续等以后的人吗？记住这里不算同高。</p></details><details><summary>试过再看理由</summary><p>等在栈顶且严格更矮的人；反复处理直到顶端不比 5 矮。</p></details></section>
+<figure class="v3-diagram"><figcaption>找右边第一个更高的人</figcaption><ol><li><span>站队身高</span><strong>[5] [2] [4] [7]</strong></li><li><span>读到 4</span><strong>把等着找高个子的 2 弹出，2 的答案是 4；5 留栈</strong></li><li><span>读到 7</span><strong>4 和 5 都可弹出，答案是 7</strong></li><li><span>读完</span><strong>7 没找到更高的人</strong></li></ol><p>若把第二人的 2 改成 4，等高并不是更高；两个 4 都要等 7。</p></figure><section id="K050-transfer"><h4>3. 不看解答，再做一个</h4><p>序列 4、2、4，给出前两个人的严格右侧更高位置。</p><details><summary>做完看结果与回补</summary><p>第一个没有；第二个在位置 3。</p><p>卡在名词或做法：先对照第 1 步的核对；卡在计算或顺序：重新手推第 2 步，不先看代码。 <a href="#K050-think">回到第 1 步</a> · <a href="#K050-reason">回到第 2 步</a></p></details></section>
+</section><p class="v3-quick"><a href="#K050-models">跳到课末建模与选做题 ↓</a></p><h3 class="v2-next">继续：程序、练习和课末题</h3>
+<p class="jumps" aria-label="本课跳转"><a href="#K050-offline-v5">独立过关</a> · <a href="#K050-s6">核对与回补</a> · <a href="#K050-s7">课末题</a></p>
+<p class="goal">90 分钟。看到“右边第一个严格更大”，能写出暴力、解释为何一个位置出栈就定案，并根据“等于算不算”改条件。</p>
+<h3 id="K050-s1">1. 先修自查</h3>
+<p>栈只能从顶端进出。若依次压入下标 1、2、3，先拿到的是 3。若输出要求是下标，栈里存下标，通过 a[下标] 比大小。把重复的值 3、3 误当同个位置，会丢答案。</p>
+<section class="v5main" id="K050-reason-v5"><h3>先做一道小题，再看公式</h3><p>栈先别装整个答案，而是装还在等更高对象的下标。新高楼出现，只处理它确实能解答的楼。 <a href="K017.html#K017-s1">卡住时回看前置知识</a></p><p>楼高 2、5、5、6。哪一座楼是第一座 5 的右侧首个严格较高楼？同高楼会不会替它结单？</p><details><summary>写完再核对</summary><p>第 4 座。第 3 座等高，不应弹出第 2 座。</p></details></section><h3 id="K050-s2">2. 谁在等，谁来回答</h3>
+<p>从左到右观察。栈保存还找不到答案的下标，按下标递增、对应值不增。来到 i，若栈顶值小于 a[i]，i 是它遇到的第一个严格更大的位置，给它填答案并弹出；</p><p>一直处理到不满足，再压入 i。若顶都不小于 a[i]，下面的值更不会小于它。</p>
+<p>“最近”来自访问顺序：任何更早的严格更大元素早已结算该下标。每个下标只进一次、出至多一次，虽然一轮可能连弹，合计 O(n)。</p>
+<h3 id="K050-s3">3. 跟做：相等不能回答</h3>
+<div class="table-scroll"><table><thead><tr><th scope="col">读到</th><th scope="col">弹出并填答案</th><th scope="col">栈底→栈顶的下标</th></tr></thead>
+<tbody>
+<tr><td>1:3</td><td>无</td><td>1</td></tr>
+<tr><td>2:3</td><td>无，3 不严格大于 3</td><td>1,2</td></tr>
+<tr><td>3:2</td><td>无</td><td>1,2,3</td></tr>
+<tr><td>4:5</td><td>依次给 3、2、1 填 4</td><td>4</td></tr>
+</tbody></table></div>
+<p>用第 7 区程序输入 4 和 3 3 2 5，输出 4 4 4 0。把 5 删除再跑，前三个答案都应是 0。若把弹出条件写成 ≤，第 1 个位置会被 2 错误结算。</p><p>教练验收先收一列下标答案，再收一列对应值；二者不可互换。</p>
+<h3 id="K050-s4">4. 改一条规则：向左问且允许相等</h3>
+<p>现在要“左边最近且值 ≥ 当前”。从左到右依然可以做，但栈角色变成候选历史。先删掉小于当前的栈顶：它对当前无用，对未来也可被更近、且更大的当前元素替代。</p><p>然后仍在栈顶的就是最近候选，记完再压当前下标。因为允许相等，遇到相等先不弹。</p>
+<aside class="quiz"><form data-correct="1" data-good="对，相等不能结算；找不到用 0。" data-bad="区分“相等”和“更大”，也区分位置和数值。"><fieldset><legend>点一下自测：值 [7,7]，求右侧首个严格更大的下标。第 1 项答案是什么？</legend><label><input required type="radio" name="answer" value="0"> 2</label><label><input required type="radio" name="answer" value="1"> 0</label><label><input required type="radio" name="answer" value="2"> 7</label></fieldset><button type="submit">检查我的判断</button><p class="feedback" id="K050-feedback" role="status"></p></form></aside>
+<section class="v5main" id="K050-offline-v5"><h3>独立过关：不用打开洛谷</h3><p>楼高 4、2、4、3、5。对每座楼写右侧第一个严格更高的位置（从 1 开始），没有写 0。再把要求改成“不矮于”，只算第 1 座。</p><details><summary>做完再看结果与错因</summary><p>严格时 5、3、5、5、0；不矮于时第 1 座答案是 3。 若把第 3 座作为第 1 座严格更高结果，回查弹栈等号的处理。</p></details><p><a href="#K050-reason-v5">卡住时回看本节推导</a> · <a rel="next" href="K051.html">过关后继续下一节</a></p></section><h3 id="K050-s5">5. 洛谷上机实践（先完成离线过关）</h3><p>先读原题，自己写出输入、输出和一道边界样例。用 Dev-C++ 按 C++14 编写，跑过样例再提交。</p><ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P5788">P5788《【模板】单调栈》</a><p class="v4-meta">洛谷模板题 </p><details><summary>卡住再看：从哪一步入手</summary><p>题目找右边第一个严格更大者，不是大于等于。相等值用反例检查。</p></details></li></ol><h3 id="K050-s6">6. 核对与回补</h3><p>先用手算对照一个最小例和一个边界例。若样例过了但评测未通过，回看本课最小例，找出程序出现不同结果的第一步，再提交。</p><p>暂时不能联网，可先完成课末三个不看答案的建模小例，联网后再补交。手算通过不等于通过原题评测。</p><p>这道题可能在原课末解析中再出现。请先独立提交，再看下面的解析。</p><h3 id="K050-s7">7. 经典题解析：<a href="https://www.luogu.com.cn/problem/P5788" rel="noopener noreferrer">洛谷 P5788 单调栈</a></h3>
+<p>n 可达 300 万，逐项往右扫最坏 O(n²)。目标是每个位置右边最近的严格更大下标，决策无需比较距离数值，只要在扫描中第一次遇到即可。</p><p>用 vector 当栈保存待结算下标；第 3 区演示相等时保持等待以及一次多弹。复杂度 O(n)，空间 O(n)。所有未结算下标保留 0；n=1 也输出 0。</p><p>关闭流同步、用换行字符而不是逐次 endl。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+using namespace std;
+int main() {
+    ios::sync_with_stdio(false); cin.tie(nullptr);
+    int n; cin &gt;&gt; n;
+    vector&lt;int&gt; a(n + 1), ans(n + 1), pending;
+    pending.reserve(n);
+    for (int i = 1; i &lt;= n; ++i) {
+        cin &gt;&gt; a[i];
+        while (!pending.empty() &amp;&amp; a[pending.back()] &lt; a[i]) {
+            // 第一次遇到严格更大的值，结算的是被弹出的位置
+            ans[pending.back()] = i;
+            pending.pop_back();
+        }
+        pending.push_back(i);
+    }
+    for (int i = 1; i &lt;= n; ++i) {
+        if (i &gt; 1) cout &lt;&lt; &#x27; &#x27;;
+        cout &lt;&lt; ans[i];
+    }
+    cout &lt;&lt; &#x27;\n&#x27;;
+}</code></pre></div>
+<section class="v3-practice" id="K050-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：找右边第一个更高的位置</b></p><p>排队的高度是 3、1、4、2。每人右边第一个严格更高的人是几号？没有用 0。</p><details><summary>做过再看：建模提示与核对</summary><p>未找到更高者的人留栈，遇到较高键就依次弹出其能解决的位置。答案 3、3、0、0。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：找柱子能撑多宽</b></p><p>柱高依次为 2、1、3、3；选连续一段，矩形以段中最矮柱为高。最大面积？</p><details><summary>做过再看：建模提示与核对</summary><p>计算每根柱遇到左边和右边严格更矮的位置，允许跨过同高柱。两根 3 连用得面积 6。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：按字典序删掉指定张数</b></p><p>数字牌依次为 4、2、3、1。只能删两张，保留原相对顺序。最小的两位数是什么？</p><details><summary>做过再看：建模提示与核对</summary><p>尚可删牌时，较小的新牌可以让前面的较大牌出栈；删除名额用完就不能再弹。答案 21。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc359/tasks/abc359_e">《Water Tank》</a> <span class="v3-source">AtCoder ABC 359 E</span><p>水要第一次流过每扇挡板</p><details><summary>卡住时看一条提示</summary><p>加进一扇较高挡板时，前面一段矮挡板的水位都被它抬高。栈中每项记录一段的高度和长度，弹掉的段合并计算新水量。</p></details></li></ol><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc189/tasks/abc189_c">《Mandarin Orange》</a> <span class="v3-source">AtCoder ABC 189 C</span><p>柱状图里能放的最大矩形</p><details><summary>卡住时看一条提示</summary><p>先把最低柱视为区间分治根；也可用单调栈找每根柱向两侧扩张的边界。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P18116">《勇者》</a> <span class="v3-source">2026 NOIP 第 2 题</span><p>预处理阻挡位置；跳过过程、倍增或等价快速推进</p><details><summary>卡住时看一条提示</summary><p>先做一次挑战的可信模拟，再检验跨查询复用的前提。</p></details></li></ol></section><p class="jumps lesson-next"><a href="K049.html#K049">上一节：离散化与有序集合</a> · <a href="#course-nav">回到课程目录</a> · <a href="K051.html#K051">下一节：单调队列与窗口最值</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-56">返回目录</a><a rel="prev" href="K049.html">← 上一节</a><a rel="next" href="K051.html">下一节 →</a></nav></div><script src="../assets/js-da5d0ec2778f.js" defer></script></body></html>

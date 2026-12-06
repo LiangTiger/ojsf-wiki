@@ -1,0 +1,77 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DFS序与子树区间 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K082">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 94 / 144 节 · K082</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-94">返回目录</a><a rel="prev" href="K081.html">← 上一节</a><a rel="next" href="K083.html">下一节 →</a></nav><main><article id="K082" aria-labelledby="K082-heading">
+<h2 id="K082-heading">94 · K082 DFS 序与子树区间</h2><section class="v2" id="K082-v2" aria-labelledby="K082-v2-head">
+<p class="v2-badge">新版 · 一步一步学</p><h3 id="K082-v2-head">DFS序与子树区间</h3><p class="v2-scene">给图书分类贴连续的号码。希望同一类下的所有书架号码挨在一起。</p>
+<p class="v2-pre">卡在前面的做法，可回看：<a href="K081.html">K081 树与二叉树的存储遍历</a>、<a href="K077.html">K077 线段树基础</a>。</p>
+<section id="K082-think"><h4>1. 先用纸笔试</h4><p>怎样安排编号能让某类编号不被别的类插进来？</p><details><summary>写完再核对</summary><p>沿着某类先把整个分支编号完，再进兄弟分支。</p></details></section>
+<section id="K082-reason"><h4>2. 沿着同一个问题再想一步</h4><p>为什么普通按层排号不能保证这点？</p><details><summary>试过再看理由</summary><p>它会先给同层的其他类编号，把这一类的后辈隔开。</p></details></section>
+<figure class="v3-diagram"><figcaption>把一个部门的人排成连续一段</figcaption><ol><li><span>树</span><strong>A 的孩子 B、C；B 的孩子 D、E</strong></li><li><span>进门次序</span><strong>A(1) B(2) D(3) E(4) C(5)</strong></li><li><span>B 子树的连续范围</span><strong>[2,4]，正好 B D E</strong></li><li><span>A 子树的范围</span><strong>[1,5]</strong></li></ol><p>为什么 C 不会插进 B 与 E 中间？DFS 会先扫完 B 的整个分支，才回来找 C。</p></figure><section id="K082-transfer"><h4>3. 不看解答，再做一个</h4><p>从 1 开始先序：R 的孩子 A、B，A 孩子 C。A 的子树编号范围？</p><details><summary>做完看结果与回补</summary><p>2 到 3，依次是 A、C。</p><p>卡在名词或做法：先对照第 1 步的核对；卡在计算或顺序：重新手推第 2 步，不先看代码。 <a href="#K082-think">回到第 1 步</a> · <a href="#K082-reason">回到第 2 步</a></p></details></section>
+</section><p class="v3-quick"><a href="#K082-models">跳到课末建模与选做题 ↓</a></p><h3 class="v2-next">继续：程序、练习和课末题</h3>
+<p class="jumps" aria-label="本课跳转"><a href="#K082-offline-v5">独立过关</a> · <a href="#K082-s6">核对与回补</a> · <a href="#K082-s7">课末题</a></p>
+<p class="goal">100 分钟。把树的子树变为数组上的连续区间，但不把任意两点之间的路径错当区间。</p>
+<h3 id="K082-s1">1. 先修自查</h3>
+<p>根 1 有孩子 2、3；2 有孩子 4、5。按孩子编号顺序做前序 DFS，访问 1、2、4、5、3；BFS 是 1、2、3、4、5。子树 2 在前序连续，在 BFS 中夹了 3。</p>
+<section class="v5main" id="K082-reason-v5"><h3>先做一道小题，再看公式</h3><p>前序第一次到一个点时给它编号。既然进了一个子树会把它整个走完才出来，这些编号就能连成一段。 <a href="K081.html#K081-s2">卡住时回看前置知识</a></p><p>A 的孩子按 B、C 排，B 又有 D、E 两个孩子。进点顺序 A B D E C，B 的编号和子树区间是什么？</p><details><summary>写完再核对</summary><p>从 1 计，B 编号 2，大小 3，区间 [2,4]。返回父亲不多加编号。</p></details></section><h3 id="K082-s2">2. 一次进入时间就够</h3>
+<p>进入 u 时写 in[u]=++timer，接着完整处理各孩子，返回父亲前不会访问子树外的点，因此子树正好落在 [in[u],in[u]+size[u]−1]。</p><p>这里的计时器每点只加一次，区间长正好是 size[u]。另有进出各加一次、或反复写父亲的欧拉序写法，不能直接把它们的下标当成本课数组位置。</p>
+<p>路径 4→2→1→3 的 DFS 编号为 3、2、1、5，中间缺 in[5]=4，不能靠一个子树区间直接表达。若换根，子树范围也可能变，本课根固定。</p>
+<h3 id="K082-s3">3. 跟做：建出映射表</h3>
+<div class="table-scroll"><table><thead><tr><th scope="col">u</th><th scope="col">in[u]</th><th scope="col">size</th><th scope="col">闭区间</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>1</td><td>5</td><td>[1,5]</td></tr>
+<tr><td>2</td><td>2</td><td>3</td><td>[2,4]</td></tr>
+<tr><td>3</td><td>5</td><td>1</td><td>[5,5]</td></tr>
+<tr><td>4</td><td>3</td><td>1</td><td>[3,3]</td></tr>
+<tr><td>5</td><td>4</td><td>1</td><td>[4,4]</td></tr>
+</tbody></table></div>
+<p>若点权按编号为 [1,2,3,4,5]，线性数组是 [1,2,4,5,3]。查子树 2 得 11；点 4 加 −3 后得 8。</p><p>把“点 4 的树上编号”和“线段位置 3”分别写在纸上，避免直接对 4 更新。</p>
+<h3 id="K082-s4">4. 改一条规则：冻结后的离线筛选</h3>
+<p>若不改权，问每个子树中比自己权高的节点数，可以只把权高的点的 in 放进 BIT。先转子树区间，再用第 91 节的按值扫描。题目允许同权时要同权整组先回答再激活；第 7 区原题保证互异。</p>
+<aside class="quiz"><form data-correct="1" data-good="对。兄弟的点可能夹在父节点与它的后代之间。" data-bad="想想根有两个孩子，其中第一个孩子还有孩子。"><fieldset><legend>点一下自测：同一子树在普通 BFS 访问序中一定连续吗？</legend><label><input required type="radio" name="answer" value="0"> 一定</label><label><input required type="radio" name="answer" value="1"> 不一定</label></fieldset><button type="submit">检查我的判断</button><p class="feedback" id="K082-feedback" role="status"></p></form></aside>
+<section class="v5main" id="K082-offline-v5"><h3>独立过关：不用打开洛谷</h3><p>根 1 的孩子依次 3、2；3 的孩子是 4，2 的孩子是 5。写进点序和以 2 为根的区间；再问只给 2 的子树每点加 7 会改哪几个编号。</p><details><summary>做完再看结果与错因</summary><p>序列 1、3、4、2、5；2 的区间是 [4,5]。要改的是进点编号 4、5，对应原顶点 2、5。 若改顶点 4、5，把原编号和进点编号分别写两行。</p></details><p><a href="#K082-reason-v5">卡住时回看本节推导</a> · <a rel="next" href="K083.html">过关后继续下一节</a></p></section><h3 id="K082-s5">5. 洛谷上机实践（先完成离线过关）</h3><p>先读原题，自己写出输入、输出和一道边界样例。用 Dev-C++ 按 C++14 编写，跑过样例再提交。</p><ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P3605">P3605《Promotion Counting P》</a><p class="v4-meta">洛谷收录 USACO 题 </p><details><summary>卡住再看：从哪一步入手</summary><p>把子树变成连续编号区间，再思考如何只统计分数严格更大的点。作为本课提高题。</p></details></li></ol><h3 id="K082-s6">6. 核对与回补</h3><p>先用手算对照一个最小例和一个边界例。若样例过了但评测未通过，回看本课最小例，找出程序出现不同结果的第一步，再提交。</p><p>暂时不能联网，可先完成课末三个不看答案的建模小例，联网后再补交。手算通过不等于通过原题评测。</p><p>这道题可能在原课末解析中再出现。请先独立提交，再看下面的解析。</p><h3 id="K082-s7">7. 真题解析：<a href="https://www.luogu.com.cn/problem/P3605" rel="noopener noreferrer">USACO 2017 Promotion Counting · 洛谷 P3605</a></h3>
+<p>n≤10^5，所有能力互异，给每人的父亲，根 1。朴素逐人遍历子树在长链上 O(n²)。</p><p>按能力降序处理节点：当前 BIT 只记录能力更高的已处理点，所以查询其子树区间，再把自己加入 BIT。</p><p>例恰用第 3 区树，能力 [1,2,3,4,5]、父亲序列 1,1,2,2，输出 4、2、0、0、0。O(n log(n+1))，空间 O(n)。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;utility&gt;
+#include &lt;vector&gt;
+using namespace std;
+class BIT {
+    int n;
+    vector&lt;long long&gt; t;
+    static int low(int x) {unsigned u=static_cast&lt;unsigned&gt;(x);return static_cast&lt;int&gt;(u&amp;-u);}
+public:
+    explicit BIT(int n):n(n),t(n+1,0) {}
+    void add(int x,long long v) {for (;x&lt;=n;x+=low(x)) t[x]+=v;}
+    long long sum(int x) const {long long s=0;for (;x&gt;0;x-=low(x)) s+=t[x];return s;}
+    long long range(int l,int r) const {return sum(r)-sum(l-1);}
+};
+void flatten(const vector&lt;vector&lt;int&gt;&gt;&amp; g,int root,vector&lt;int&gt;&amp; in,vector&lt;int&gt;&amp; sz) {
+    int n=static_cast&lt;int&gt;(g.size())-1;
+    vector&lt;int&gt; order,pa(n+1),st(1,root);
+    while (!st.empty()) {
+        int u=st.back();st.pop_back();
+        order.push_back(u);in[u]=static_cast&lt;int&gt;(order.size());
+        for (auto it=g[u].rbegin();it!=g[u].rend();++it) if (*it!=pa[u]) {
+            pa[*it]=u;st.push_back(*it); // 压栈反序，访问按原邻接顺序
+        }
+    }
+    for (int i=n-1;i&gt;0;--i) sz[pa[order[i]]]+=sz[order[i]]; // 反向累大小
+}
+int main() {
+    ios::sync_with_stdio(false);cin.tie(nullptr);
+    int n;cin&gt;&gt;n;
+    vector&lt;pair&lt;int,int&gt;&gt; ability(n);
+    for (int i=0;i&lt;n;++i) {cin&gt;&gt;ability[i].first;ability[i].second=i+1;}
+    vector&lt;vector&lt;int&gt;&gt; child(n+1);
+    for (int i=2;i&lt;=n;++i) {int p;cin&gt;&gt;p;child[p].push_back(i);}
+    vector&lt;int&gt; in(n+1),sz(n+1,1),ans(n+1);
+    flatten(child,1,in,sz);
+    sort(ability.rbegin(),ability.rend());
+    BIT bit(n);
+    for (auto z:ability) {
+        int u=z.second;
+        ans[u]=static_cast&lt;int&gt;(bit.range(in[u],in[u]+sz[u]-1)); // 先查严格更强者
+        bit.add(in[u],1);
+    }
+    for (int u=1;u&lt;=n;++u) cout&lt;&lt;ans[u]&lt;&lt;&#x27;\n&#x27;;
+}</code></pre></div>
+<section class="v3-practice" id="K082-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：把一个部门变成一段</b></p><p>根 A 有孩子 B、C；B 有孩子 D、E。按字母先后进入，第一次访问从 1 编号。B 管的人（含自己）在哪一段？</p><details><summary>做过再看：建模提示与核对</summary><p>先彻底走完一棵子树才返回；编号 A B D E C，B 对应 [2,4]。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：多次查区域人数</b></p><p>沿用上图，A/B/C/D/E 各有 1/2/3/4/5 人。只查询不修改，B 区多少人？</p><details><summary>做过再看：建模提示与核对</summary><p>把人数按进入顺序摆成 1、2、4、5、3，用前缀和查 [2,4]，得 11。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：员工调动只改一点</b></p><p>沿用上图，D 点人数由 4 改成 7，然后反复问 B 区人数。用什么维护，第一次问多少？</p><details><summary>做过再看：建模提示与核对</summary><p>入序号只建一次，D 是下标 3；树状数组让一个下标加 3，区间和为 14。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc202/tasks/abc202_e?lang=en">《Count Descendants》</a> <span class="v3-source">AtCoder ABC 202 E</span><p>查子树中指定深度的点数</p><details><summary>卡住时看一条提示</summary><p>同一深度的点按 DFS 进入时间存一组；子树的连续时间段内用两次二分计数。</p></details></li></ol></section><p class="jumps lesson-next"><a href="K081.html#K081">上一节：树与二叉树的存储遍历</a> · <a href="#course-nav">回到课程目录</a> · <a href="K083.html#K083">下一节：树的直径与重心</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-94">返回目录</a><a rel="prev" href="K081.html">← 上一节</a><a rel="next" href="K083.html">下一节 →</a></nav></div><script src="../assets/js-c1e3f9435fed.js" defer></script></body></html>

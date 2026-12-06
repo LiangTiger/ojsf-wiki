@@ -1,0 +1,55 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Manacher与回文半径 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K107">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 123 / 144 节 · K107</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-123">返回目录</a><a rel="prev" href="K106.html">← 上一节</a><a rel="next" href="T17.html">下一节 →</a></nav><main><article id="K107" aria-labelledby="K107-heading">
+<h2 id="K107-heading">第 123 节｜K107 Manacher 与回文半径</h2><section class="v2" id="K107-v2" aria-labelledby="K107-v2-head">
+<p class="v2-badge">新版 · 一步一步学</p><h3 id="K107-v2-head">Manacher与回文半径</h3><p class="v2-scene">检查一排颜色是否左右对称，刚量过一大段，不想在它里面重复量每一段。</p>
+<p class="v2-pre">卡在前面的做法，可回看：<a href="K012.html">K012 string操作与字符串模拟</a>、<a href="K019.html">K019 复杂度与程序验证</a>。</p>
+<section id="K107-think"><h4>1. 先用纸笔试</h4><p>ABBA 是以哪种中心对称？</p><details><summary>写完再核对</summary><p>中心在中间两个 B 之间，是偶数长度回文。</p></details></section>
+<section id="K107-reason"><h4>2. 沿着同一个问题再想一步</h4><p>某中心在已知大对称段内部，可以无条件照抄镜像半径吗？</p><details><summary>试过再看理由</summary><p>不能；复用部分最多到已知的右边界，超出后还要比较。</p></details></section>
+<figure class="v3-diagram"><figcaption>回文中心既可以落在字母，也可以落在缝里</figcaption><ol><li><span>奇数长 ABA</span><strong>中心 B → 左 A 和右 A 相等</strong></li><li><span>偶数长 ABBA</span><strong>中心在两个 B 之间 → B 与 B 相等 → A 与 A 相等</strong></li><li><span>统一记法</span><strong>A·B·B·A 的中间点可标为缝中心</strong></li></ol><p>若只枚举四个字母作中心，会漏掉整个 ABBA；练习给 AA 标出正确的中心。</p></figure><section id="K107-transfer"><h4>3. 不看解答，再做一个</h4><p>文字 ABA 的最长回文多长？ABBA 呢？</p><details><summary>做完看结果与回补</summary><p>3 和 4，分别是奇中心和偶中心。</p><p>卡在名词或做法：先对照第 1 步的核对；卡在计算或顺序：重新手推第 2 步，不先看代码。 <a href="#K107-think">回到第 1 步</a> · <a href="#K107-reason">回到第 2 步</a></p></details></section>
+</section><p class="v3-quick"><a href="#K107-models">跳到课末建模与选做题 ↓</a></p><h3 class="v2-next">继续：程序、练习和课末题</h3>
+<p class="jumps" aria-label="本课跳转"><a href="#K107-offline-v5">独立过关</a> · <a href="#K107-s6">核对与回补</a> · <a href="#K107-s7">课末题</a></p>
+<p class="goal">目标：先区分奇偶中心，再理解镜像半径只能借用到当前右端。建议 85 分钟。</p>
+<h3 id="K107-s1">1. 起点检查（8 分钟）</h3>
+<p>aba 的中心是 b，abba 的中心在两个 b 之间。若只对字符位置扩展，找不到第二种。全相同串暴力扩展会反复比较，最坏 Θ(n²)。</p>
+<section class="v5main" id="K107-reason-v5"><h3>先做一道小题，再看公式</h3><p>回文不仅能以字母为中心，也能以两字间的缝为中心。先画出对称的格，再谈复用旧半径。 <a href="K012.html#K012-s1">卡住时回看前置知识</a></p><p>ABBA 的中心在哪？如果只在字母上向两侧扩会漏掉什么？</p><details><summary>写完再核对</summary><p>在中间两个 B 之间的缝；只用字母中心会漏掉整个偶数长度回文。</p></details></section><h3 id="K107-s2">2. 回文半径与镜像（18 分钟）</h3>
+<p>用 0 基下标，两次分开扫描。d1[i]=k 表示奇回文 [i−k+1,i+k−1]，长 2k−1；</p><p>d2[i]=k 表示以 i 左侧缝隙为中心的偶回文 [i−k,i+k−1]，长 2k；偶回文允许 k=0，表示这条缝隙没有非空偶回文。</p>
+<p>保存已经发现的、右端点最远的回文 [L,R]。i≤R 时，镜像在 L+R−i（奇）或 L+R−i+1（偶）。</p><p>可先借 k=min(镜像半径,R−i+1)，因为越过右端的部分没有对称性保证；再继续比较。每个位置至多一次最终失败；</p><p>若已贴边，成功比较会拓展新的右端，总成功扩展次数 O(n)（在镜像半径不足以触边时，下次在已知回文内比较会失败）。所以两次都线性。</p>
+<h3 id="K107-s3">3. 手推（12 分钟）</h3>
+<p>abba：d1=[1,1,1,1]，d2=[0,0,2,0]。d2[2] 先比 s[1] 与 s[2]（b=b），再比 s[0] 与 s[3]（a=a）。</p><p>填 k=2，所以区间 [0,3]。另拿 aaaaa 的奇回文：从 i=1 得 [0,2]；i=2 有镜像信息但只可先借 1，然后扩到 3，区间变 [0,4]。</p>
+<aside class="quiz walkthrough new-walk" data-kind="pal"><h4>交互手推 · 先预测，再点下一步</h4><pre class="walk-state" aria-label="当前步骤数据"></pre><p class="walk-feedback" role="status"></p><button type="button" class="walk-back" disabled>上一步</button> <button type="button" class="walk-next">下一步</button> <button type="button" class="walk-reset" disabled>重新开始</button><noscript>脚本未运行，仍可按本节第 3 部分在纸上演算。</noscript></aside>
+<h3 id="K107-s4">4. 改一点再做（8 分钟）</h3>
+<p>不只找最长，改数“按左右下标区分的全部非空回文子串”。一个奇中心半径 k 能给 k 种长度，一个偶中心也有 k 种；不同中心不会产出同一个下标区间。</p>
+<section class="v5main" id="K107-offline-v5"><h3>独立过关：不用打开洛谷</h3><p>ABBAA 的最长回文是什么？写一段偶数回文和一个长度 1 的奇数回文。把末尾 A 换成 B 再找最长。</p><details><summary>做完再看结果与错因</summary><p>原来最长 ABBA，偶回文 BB、奇回文 A 都可。改为 ABBAB 后最长仍为 ABBA。 若改后答整串，分别从两端对照 A 和 B；镜面长度不能越过已知边界。</p></details><p><a href="#K107-reason-v5">卡住时回看本节推导</a> · <a rel="next" href="T17.html">过关后继续下一节</a></p></section><h3 id="K107-s5">5. 洛谷上机实践（先完成离线过关）</h3><p>先读原题，自己写出输入、输出和一道边界样例。用 Dev-C++ 按 C++14 编写，跑过样例再提交。</p><ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P3805">P3805《【模板】Manacher 算法》</a><p class="v4-meta">洛谷模板题 </p><details><summary>卡住再看：从哪一步入手</summary><p>先手算 ABA、ABBA 两个串，再解释统一中心后的半径和原串长度怎样对应。</p></details></li></ol><h3 id="K107-s6">6. 核对与回补</h3><p>先用手算对照一个最小例和一个边界例。若样例过了但评测未通过，回看本课最小例，找出程序出现不同结果的第一步，再提交。</p><p>暂时不能联网，可先完成课末三个不看答案的建模小例，联网后再补交。手算通过不等于通过原题评测。</p><p>这道题可能在原课末解析中再出现。请先独立提交，再看下面的解析。</p><h3 id="K107-s7">7. 经典题解析｜P3805 Manacher</h3>
+<p><a href="https://www.luogu.com.cn/problem/P3805" rel="noopener noreferrer">题面</a>。n≤1.1×10^7；输入一行字符串，输出最长回文子串长度。每次只存一组半径，扫偶数时覆写奇数数组：此时只读本次已经计算的镜像位置。</p><p>时间 O(n)，额外空间一个 n 元 int 数组。输入 abba 输出 4。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+using namespace std;
+long long scan(const string&amp; s,bool even,vector&lt;int&gt;&amp; d,bool total){
+    int n=static_cast&lt;int&gt;(s.size());
+    int L=0,R=-1,shift=even?1:0;
+    long long answer=0;
+    for(int i=0;i&lt;n;++i){
+        int k=even?0:1;
+        if(i&lt;=R) k=min(d[L+R-i+shift],R-i+1); // 镜像只能保证右边界以内。
+        while(i-k-shift&gt;=0 &amp;&amp; i+k&lt;n &amp;&amp; s[i-k-shift]==s[i+k]) ++k;
+        d[i]=k;
+        if(total) answer+=k;
+        else answer=max(answer,2LL*k-(even?0:1));
+        if(i+k-1&gt;R){
+            L=i-k+1-shift;
+            R=i+k-1;
+        }
+    }
+    return answer;
+}
+int main(){
+    ios::sync_with_stdio(false);cin.tie(nullptr);
+    string s;
+    if(!(cin&gt;&gt;s)) return 0;
+    vector&lt;int&gt; d(s.size());
+    long long odd=scan(s,false,d,false), even=scan(s,true,d,false);
+    cout&lt;&lt;max(odd,even)&lt;&lt;&#x27;\n&#x27;;
+}</code></pre></div>
+<section class="v3-practice" id="K107-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：由中心向两边读</b></p><p>文字 aba 在第 2 位两边最多再扩几次？</p><details><summary>做过再看：建模提示与核对</summary><p>先看中心自己，再比最靠近的一对 a，之后到边界；扩 1 次、回文长 3。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：两个字之间也可以作中心</b></p><p>串 cabbaq 中最长回文是什么？</p><details><summary>做过再看：建模提示与核对</summary><p>在相邻字间也设中心或插入分隔符，两个 b 中间扩出 abba，长 4。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：从半径数出所有回文</b></p><p>串 aaa 有多少个回文子串（不同位置分别计数）？</p><details><summary>做过再看：建模提示与核对</summary><p>每个中心的不同合法半径是一段；长度 1 有 3 段、长度 2 有 2 段、长度 3 有 1 段，共 6。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>先做 · 从熟悉的规则入手</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc159/tasks/abc159_b">《String Palindrome》</a> <span class="v3-source">AtCoder ABC 159 B</span><p>整串与两半分别判断回文</p><details><summary>卡住时看一条提示</summary><p>先写独立的双指针判断，再确认两截不包括中间字符；规模小，不必先上 Manacher。</p></details></li></ol><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc331/tasks/abc331_f?lang=en">《Palindrome Query》</a> <span class="v3-source">AtCoder ABC 331 F</span><p>带改字的子串回文检查</p><details><summary>卡住时看一条提示</summary><p>维护正向和反向的区间哈希，查询时对齐幂次；哈希碰撞风险要说明，不能把单模当确定性证明。</p></details></li></ol></section><p class="jumps lesson-next"><a href="K106.html#K106">上一节：01-Trie与最大异或</a> · <a href="#course-nav">回到课程目录</a> · <a href="T17.html#T17">下一节：字符串与平衡树训练</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-123">返回目录</a><a rel="prev" href="K106.html">← 上一节</a><a rel="next" href="T17.html">下一节 →</a></nav></div><script src="../assets/js-a5c4e2a89a7c.js" defer></script></body></html>

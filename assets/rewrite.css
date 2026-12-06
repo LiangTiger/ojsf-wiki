@@ -1,0 +1,14 @@
+
+.v2{margin:1.2rem 0 2rem;padding:clamp(12px,3vw,26px);border:1px solid #bad7c7;border-radius:14px;background:#f5faf6;}
+.v2 .v2-badge{font-size:.9rem;color:#095741;font-weight:750;margin:0 0 .35rem;}
+.v2 h3{margin:.2rem 0 .65rem;font-size:clamp(1.28rem,3vw,1.65rem);}
+.v2 p{line-height:1.75;overflow-wrap:anywhere;}
+.v2 .v2-scene{font-size:1.05rem;font-weight:620;}
+.v2-pre{color:#405d51;}
+.v2 section{padding:.85rem 0;border-top:1px solid #cbded3;}
+.v2 h4{margin:.15rem 0 .4rem;}
+.v2 details{margin:.6rem 0;background:white;}
+.v2 summary{cursor:pointer;color:#075644;font-weight:630;}
+.v2 .v2-table{overflow:auto;max-width:100%;}
+.v2 table{min-width:max-content;}
+.v2-next{margin:1.45em 0 .8em;padding:.45em .7em;border-left:4px solid #2c8467;background:#edf5f0;}

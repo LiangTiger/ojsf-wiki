@@ -1,0 +1,92 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>区间修改与懒标记 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K078">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 89 / 144 节 · K078</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-89">返回目录</a><a rel="prev" href="K077.html">← 上一节</a><a rel="next" href="K079.html">下一节 →</a></nav><main><article id="K078" aria-labelledby="K078-heading">
+<h2 id="K078-heading">89 · K078 区间修改与懒标记</h2><section class="v2" id="K078-v2" aria-labelledby="K078-v2-head">
+<p class="v2-badge">新版 · 一步一步学</p><h3 id="K078-v2-head">区间修改与懒标记</h3><p class="v2-scene">图书馆通知第 2 到第 8 排都补两册，为了快，先给整段做记号。</p>
+<p class="v2-pre">卡在前面的做法，可回看：<a href="K077.html">K077 线段树基础</a>。</p>
+<section id="K078-think"><h4>1. 先用纸笔试</h4><p>一段管 4 排，整段每排 +2，段总数现在加多少？</p><details><summary>写完再核对</summary><p>8；总数立即更新，不必逐排写。</p></details></section>
+<section id="K078-reason"><h4>2. 沿着同一个问题再想一步</h4><p>下次只查这段的左边一半，旧记号要怎么处理？</p><details><summary>试过再看理由</summary><p>先把 +2 传给左右孩子，再去查需要的一半。</p></details></section>
+<figure class="v3-diagram"><figcaption>整段同时加价，可先把待办留在上层</figcaption><ol><li><span>原序列</span><strong>[1] [2] [3] [4]，根和为 10</strong></li><li><span>整段加 2</span><strong>根和立即改成 18；记懒标记 +2</strong></li><li><span>下一次只问前两格</span><strong>先把 +2 分给子段；左半和由 3 改成 7</strong></li><li><span>标记只下发一次</span><strong>父节点的这个标记随即清掉</strong></li></ol><p>节点的和已经反映这次修改，标记只是提醒孩子尚未同步，不能查询时让父节点再加一次。</p></figure><section id="K078-transfer"><h4>3. 不看解答，再做一个</h4><p>三排都是 1，整段 +3，再单问第 2 排和总数，各多少？</p><details><summary>做完看结果与回补</summary><p>第 2 排 4，总数 12。</p><p>卡在名词或做法：先对照第 1 步的核对；卡在计算或顺序：重新手推第 2 步，不先看代码。 <a href="#K078-think">回到第 1 步</a> · <a href="#K078-reason">回到第 2 步</a></p></details></section>
+</section><p class="v3-quick"><a href="#K078-models">跳到课末建模与选做题 ↓</a></p><h3 class="v2-next">继续：程序、练习和课末题</h3>
+<p class="jumps" aria-label="本课跳转"><a href="#K078-offline-v5">独立过关</a> · <a href="#K078-s6">核对与回补</a> · <a href="#K078-s7">课末题</a></p>
+<p class="goal">105 分钟。能区分「本节点答案已经更新」与「孩子还没收到修改」，会解释下传、回拉发生在何时。先只练加法，不把赋值混入同一个加法标记。</p>
+<h3 id="K078-s1">1. 先修自查</h3>
+<p>数组 [1,2,3,4] 整段加 5，和从 10 变 30，不需要逐个到叶。若现在问第 2 项，应得 7 而不是旧值 2。第 88 节已有建树、查询、回拉。</p>
+<section class="v5main" id="K078-reason-v5"><h3>先做一道小题，再看公式</h3><p>当一次修改恰好覆盖一整段，可先把总和改对，把“孩子还没补”记录下来。待真正去读孩子再补。 <a href="K077.html#K077-s2">卡住时回看前置知识</a></p><p>四格初值全 0，整段加 3。根的 sum 与 tag 各是多少？接着查单格第 2 项，需要先做什么？</p><details><summary>写完再核对</summary><p>sum=12，tag=3。向下查询要先把欠的 +3 传到对应层的孩子，最后该格为 3。</p></details></section><h3 id="K078-s2">2. 懒是延迟通知，不是延迟改答案</h3>
+<p>节点 sum 正确，tag 表示已经算入本节点、但还没下传给孩子的累计增量。</p><p>完全覆盖就让 sum+=len×Δ、tag+=Δ; 只在要深入孩子时 push，把 tag 对应的增加应用给两孩子，再将父 tag 清为 0。</p><p>修改部分覆盖时 push 后递归，最后 pull 重算父 sum；查询部分覆盖也要 push，但没有改值，通常不必 pull。完全覆盖查询直接读 sum。</p>
+<p>加法可组合，先加 2 再加 3 等价于加 5。赋值并不等价于增加，两个操作的顺序会影响复合，下一节再讲。</p>
+<h3 id="K078-s3">3. 跟做：先整改、后局部查</h3>
+<div class="table-scroll"><table><thead><tr><th scope="col">操作</th><th scope="col">根的 sum / tag</th><th scope="col">左右子何时改变</th></tr></thead>
+<tbody>
+<tr><td>初始 [1,2,3,4]</td><td>10 / 0</td><td>左和 3，右和 7</td></tr>
+<tr><td>[1,4] 加 5</td><td>30 / 5</td><td>不访问孩子，仍是 3、7</td></tr>
+<tr><td>查 [2,2]</td><td>30 / 0</td><td>先下传，左变 13，右变 17，左继续下传</td></tr>
+<tr><td>查 [1,4]</td><td>30 / 0</td><td>直接读 30</td></tr>
+</tbody></table></div>
+<p>第 7 区输入 4 3 / 1 2 3 4 / 1 1 4 5 / 2 2 2 / 2 1 4，输出 7、30。网页可把整段加和下传分开点；</p><p>没有网页也可画三层树，用两个方框分别记 sum 和 tag。为检验是否忘记清 tag，紧接着再查一次 [2,2]，必须仍是 7。</p>
+<aside class="quiz walkthrough" data-kind="lazy"><h4>懒标记：根已更新，孩子何时收到</h4><p>数组 1、2、3、4，整段加 5 后查询第 2 格。先猜哪些节点需要下传。</p><pre class="walk-state" aria-label="当前步骤数据"></pre><p class="walk-feedback feedback" role="status"></p><button class="walk-back" type="button">上一步</button> <button class="walk-next" type="button">下一步</button> <button class="walk-reset" type="button">重新开始</button></aside>
+<h3 id="K078-s4">4. 改一条规则：从区间和改为区间最小值</h3>
+<p>整段同加 Δ，区间最小值只加 Δ，而不是 len×Δ；最小位置不变。合并时若两孩子最小值相同取左侧较小下标。tag 仍记录延迟加法，照旧 push。用此例检查“维护什么信息，就怎样应用标记”。</p>
+<section class="v5main" id="K078-offline-v5"><h3>独立过关：不用打开洛谷</h3><p>四格初值 1、2、3、4。先全段 +3，再给 [2,3] −2。求 [2,4] 和以及全段和。</p><details><summary>做完再看结果与错因</summary><p>新表 4、3、4、7；[2,4] 为 14，全段 18。 如果部分查询没算整段增量，先把待下传标记推给孩子，再处理局部更新或查询。</p></details><p><a href="#K078-reason-v5">卡住时回看本节推导</a> · <a rel="next" href="K079.html">过关后继续下一节</a></p></section><h3 id="K078-s5">5. 洛谷上机实践（先完成离线过关）</h3><p>先读原题，自己写出输入、输出和一道边界样例。用 Dev-C++ 按 C++14 编写，跑过样例再提交。</p><ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P3372">P3372《【模板】线段树 1》</a><p class="v4-meta">洛谷模板题 </p><details><summary>卡住再看：从哪一步入手</summary><p>每个标记表示整个结点区间都还要加多少。下发时注意左右区间长度。</p></details></li></ol><h3 id="K078-s6">6. 核对与回补</h3><p>先用手算对照一个最小例和一个边界例。若样例过了但评测未通过，回看本课最小例，找出程序出现不同结果的第一步，再提交。</p><p>暂时不能联网，可先完成课末三个不看答案的建模小例，联网后再补交。手算通过不等于通过原题评测。</p><p>这道题可能在原课末解析中再出现。请先独立提交，再看下面的解析。</p><h3 id="K078-s7">7. 真题解析：<a href="https://www.luogu.com.cn/problem/P3372" rel="noopener noreferrer">洛谷 P3372 线段树 1</a></h3>
+<p>n,q≤10^5，整段更新后求区间和。逐点改最坏 O(nq log n)；把变化汇入完全覆盖的树节点，每层只有左右边界可能继续下探。</p><p>题面全数组和可到 2×10^18，和、增量、长度相乘都用 long long。手算见第 3 区；先整段加再查询窄区间会暴露漏 push；</p><p>先整段加，再部分加，最后查根会暴露漏 pull。O(n+q log(n+1)) 时间、O(n) 空间。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;utility&gt;
+#include &lt;vector&gt;
+using namespace std;
+using Value=long long;
+class Seg {
+    int n;
+    vector&lt;Value&gt; val;
+    vector&lt;long long&gt; tag;
+    static Value merge(Value a,Value b) {return a+b;}
+    void build(int p,int l,int r,const vector&lt;long long&gt;&amp; a) {
+        if (l==r) {val[p]=a[l];return;}
+        int m=l+(r-l)/2;
+        build(2*p,l,m,a);build(2*p+1,m+1,r,a);
+        pull(p);
+    }
+    void pull(int p) {val[p]=merge(val[2*p],val[2*p+1]);}
+    void apply(int p,int len,long long x) {
+        val[p]+=x*len; // 本节点立即更新
+        tag[p]+=x; // 延迟通知孩子
+    }
+    void push(int p,int l,int m,int r) {
+        if (tag[p]==0) return;
+        apply(2*p,m-l+1,tag[p]);apply(2*p+1,r-m,tag[p]);
+        tag[p]=0; // 下传后清理，否则下次会重复应用
+    }
+    void add(int p,int l,int r,int x,int y,long long z) {
+        if (x&lt;=l &amp;&amp; r&lt;=y) {apply(p,r-l+1,z);return;}
+        int m=l+(r-l)/2;
+        push(p,l,m,r);
+        if (x&lt;=m) add(2*p,l,m,x,y,z);
+        if (y&gt;m) add(2*p+1,m+1,r,x,y,z);
+        pull(p);
+    }
+    Value query(int p,int l,int r,int x,int y) {
+        if (x&lt;=l &amp;&amp; r&lt;=y) return val[p];
+        int m=l+(r-l)/2;
+        push(p,l,m,r);
+        if (y&lt;=m) return query(2*p,l,m,x,y);
+        if (x&gt;m) return query(2*p+1,m+1,r,x,y);
+        return merge(query(2*p,l,m,x,y),query(2*p+1,m+1,r,x,y));
+    }
+public:
+    explicit Seg(const vector&lt;long long&gt;&amp; a):n(static_cast&lt;int&gt;(a.size())-1),
+        val(4*n+4),tag(4*n+4) {build(1,1,n,a);}
+    void add(int l,int r,long long x) {add(1,1,n,l,r,x);}
+    Value query(int l,int r) {return query(1,1,n,l,r);}
+};
+int main() {
+    ios::sync_with_stdio(false);cin.tie(nullptr);
+    int n,q;cin&gt;&gt;n&gt;&gt;q;
+    vector&lt;long long&gt; a(n+1);
+    for (int i=1;i&lt;=n;++i) cin&gt;&gt;a[i];
+    Seg seg(a);
+    while (q--) {
+        int op,l,r;cin&gt;&gt;op&gt;&gt;l&gt;&gt;r;
+        if (op==1) {long long x;cin&gt;&gt;x;seg.add(l,r,x);}
+        else {cout&lt;&lt;seg.query(l,r)&lt;&lt;&#x27;\n&#x27;;}
+    }
+}</code></pre></div>
+<section class="v3-practice" id="K078-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：全班一段人同时加分</b></p><p>初始 [1,3,2,0]，给编号 2～4 各加 2 分，问前 3 人总分。</p><details><summary>做过再看：建模提示与核对</summary><p>被整段覆盖的节点总和直接加人数乘 2，先暂记增量，不逐个跑叶子。答案 10。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：覆盖旧状态而非累加</b></p><p>四盏灯初始 [1,0,1,0]，先把 1～3 全部关掉，再把 2～4 全部开亮。多少盏亮？</p><details><summary>做过再看：建模提示与核对</summary><p>区间赋值以最新操作为准；该段状态完整更新，旧赋值被覆盖。亮的是 2、3、4，共 3。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：很多次翻转可互相抵消</b></p><p>四盏灯最初都灭，翻转 1～3，再翻转 2～4，再翻转 2～3。问亮了几盏？</p><details><summary>做过再看：建模提示与核对</summary><p>同一节点的两次翻转抵消；下放时同时用段长扣亮数。最终四盏灯均亮。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc228/tasks/abc228_f">《Stamp Game》</a> <span class="v3-source">AtCoder ABC 228 F</span><p>大矩形减可放入的小矩形</p><details><summary>卡住时看一条提示</summary><p>固定一个大窗时要拿内部小矩形和的最大值，先用二维前缀和得到小矩形和，再按两个方向做滑动最大。</p></details></li></ol><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li><a href="https://www.luogu.com.cn/problem/P9871">《天天爱打卡》</a> <span class="v3-source">2023 NOIP 第 4 题</span><p>从连续区间收益建模；用区间维护优化 DP</p><details><summary>卡住时看一条提示</summary><p>先做朴素 DP，验证查分组条件后再接结构。</p></details></li></ol></section><p class="jumps lesson-next"><a href="K077.html#K077">上一节：线段树基础</a> · <a href="#course-nav">回到课程目录</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-89">返回目录</a><a rel="prev" href="K077.html">← 上一节</a><a rel="next" href="K079.html">下一节 →</a></nav></div><script src="../assets/js-177c484bb610.js" defer></script></body></html>

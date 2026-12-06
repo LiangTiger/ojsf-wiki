@@ -1,0 +1,56 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>编程基础验收与修错 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-efd5b33c86ee.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#T01">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 19 / 144 节 · T01</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-19">返回目录</a><a rel="prev" href="K018.html">← 上一节</a><a rel="next" href="K019.html">下一节 →</a></nav><main><article id="T01" aria-labelledby="T01-heading">
+<h2 id="T01-heading">T01 · 编程基础验收与修错</h2><div class="v5main">
+<section id="T01-v2" aria-labelledby="T01-v2-head">
+<h3 id="T01-v2-head">编程基础验收：先独立，再修错</h3>
+<p>这次不学新语法。先用约 25 分钟独立做离线任务，再花 10 分钟用小样例定位错误，最后做一题变式。正式题放在自查之后。</p>
+</section>
+<section id="T01-think"><h3 id="T01-s1">1. 独立任务：班级迟到记录</h3>
+<p>输入 n（0 至 100），接着输入 n 个整数（0 至 50），表示每天迟到人数。输出累计迟到人次和没有人迟到的天数，中间一个空格。n 为 0 时不再读入。</p>
+<p><strong>样例输入</strong></p><pre>5
+0 4 0 1 2</pre><p><strong>样例输出</strong></p><pre>7 2</pre>
+</section>
+<section id="T01-reason"><h3 id="T01-s2">2. 写完再按边界检查</h3>
+<p>依次试：只有一天且无人迟到；从来没人迟到；每天都有人迟到；没有记录。先在纸上写预期结果，再编译运行。</p>
+<details><summary>对照：运行结果应该是什么？</summary><pre>输入 1 0       → 0 1
+输入 3 0 0 0   → 0 3
+输入 3 1 2 3   → 6 0
+输入 0         → 0 0</pre></details>
+</section>
+<section id="T01-transfer"><h3 id="T01-s3">3. 只回看出错的那一步</h3>
+<ul><li>程序等着多读一次：把输入缩成 <code>1 0</code>，回 <a href="K006.html#K006-s2">K006 的循环次数</a>，写出 i 从哪到哪。</li>
+<li>连 0 个迟到也没数：检查条件写的是不是 <code>x == 0</code>，回 <a href="K004.html#K004-s3">K004 的比较与赋值</a>。</li>
+<li>输出一直只有最后一天：在纸上画 sum 每轮的值，回 <a href="K006.html#K006-s1">K006 的累计表</a>。不要进循环就清零。</li>
+<li>结果对，但平台不收：去掉提示语，回 <a href="K002.html#K002-s3">K002 的输出格式</a>。</li></ul></section>
+<section id="T01-s4"><h3>4. 换一道题再做</h3><p>输入 n（0 至 100），再读 n 个 0 至 50 的人数。输出第一次出现 0 的天号（从 1 开始），以及最后一次出现 0 的天号。若从未出现，输出 <code>-1 -1</code>。</p>
+<p>先用纸笔验证 <code>5 0 4 0 1 2</code>，再写程序。题意不再是“有几次”，以前的计数器不是直接答案。</p>
+<details><summary>做完核对</summary><p>样例应输出 <code>1 3</code>。输入 <code>1 0</code> 得 <code>1 1</code>；输入 <code>0</code> 得 <code>-1 -1</code>。</p></details></section>
+<section id="T01-s5"><h3>5. 验收标准</h3><p>两道离线题均能从空文件写出，并能指出哪组输入检验 n=0、哪组检验编号从 1 开始。不懂先查错因，不能只看样例对了就过关。</p></section>
+<section id="T01-s6"><h3>6. 接下来学什么？</h3><p>已能用小样例定位错误。<a href="K019.html">下一节</a>会问：写对了，数据变得非常大时还能跑完吗？</p></section>
+</div>
+<section class="v5supp"><h3>正式训练：洛谷作业</h3><p>以下是原正式训练清单。先做离线验收，再按顺序独立提交；如遇学过的题，只当复习。</p>
+<ol class="v4-tasks"><li><b>任务 A：</b><a href="https://www.luogu.com.cn/problem/P1421">P1421《小玉买文具》</a><p class="v4-meta">洛谷基础题 </p><details><summary>卡住再看：从哪一步入手</summary><p>把钱换成同一单位，再看整数除法。</p></details></li><li><b>任务 B：</b><a href="https://www.luogu.com.cn/problem/P1055">P1055《ISBN 号码》</a><p class="v4-meta">NOIP 2008 普及组 · 洛谷评级：普及- <a href="https://www.noi.cn/zxzy/lnzl/">赛事档案</a></p><details><summary>卡住再看：从哪一步入手</summary><p>横线不参加计算；按题面的位置累加校验值并检查末位 X。</p></details></li><li><b>任务 C：</b><a href="https://www.luogu.com.cn/problem/P1540">P1540《机器翻译》</a><p class="v4-meta">NOIP 2010 提高组 <a href="https://www.noi.cn/zxzy/lnzl/">赛事档案</a></p><details><summary>卡住再看：从哪一步入手</summary><p>新词按进入顺序保存；内存满时淘汰最早进入的词。确认命中时是否改变存放顺序。</p></details></li></ol><details class="v5classic"><summary>完成验收后看课末另题解析</summary><h3 id="T01-s7">7. 课末另题解析：最长连号</h3>
+<p><a href="https://www.luogu.com.cn/problem/P1420" rel="noopener noreferrer">洛谷 P1420 · 最长连号</a>。离线题意：给 n（1–10^4）和 n 个 1–10^9 的整数，求最长一段连续位置，使每项比前一项恰好多 1，输出其长度。</p><p>如 <code>6 5 6 7 2 2 3</code> 得 3。不是排序题，也不是寻找可跳过中间项的子序列。</p>
+<details>
+<summary>完成测评后再看另题解析</summary>
+<p>朴素地从每个位置向后找要重复扫描长连号。定义 cur 为“以刚读入的值结尾的最长合法段”，上一项 prev 是唯一需要额外记住的值。新值恰多 1 可以延长；</p><p>否则任何长度大于 1 的候选都会包含这次断点，只能重开为 1。全局 best 取所有结尾中的最大值。样例 cur 依次为 1、2、3、1、1、2。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;iostream&gt;
+using namespace std;
+int main() {
+    int n, prev;
+    cin &gt;&gt; n &gt;&gt; prev;
+    int cur = 1, best = 1;  // n &gt;= 1，第一项自身是长度 1 的连号段。
+    for (int i = 1; i &lt; n; ++i) {
+        int x;
+        cin &gt;&gt; x;
+        if (x == prev+1) ++cur;
+        else cur = 1;  // 出现断点，不能沿用旧段的长度。
+        if (cur &gt; best) best = cur;
+        prev = x;  // 更新到当前值，下一轮才能比较相邻两项。
+    }
+    cout &lt;&lt; best &lt;&lt; &#x27;\n&#x27;;
+    return 0;
+}</code></pre></div>
+<p>时间 O(n)，额外空间 O(1)。测 n=1、全相同和最长段在末尾。用 3、5、6 检查“严格增长”不是“恰好多 1”。</p>
+</details>
+</details></section><section class="v3-practice" id="T01-models"><h2>赛后建模小例（手算自查，不用提交）</h2><p>先完成原训练，交卷或复盘后再做下列变式。原卷仍不附答案。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：先复现输入读取错位</b></p><p>第一行人数 2；接下来是「A B」和空行，各人姓名中的空格保留。程序只读出了「A」和「B」，先检查什么？</p><details><summary>做过再看：建模提示与核对</summary><p>把读取方式换成逐行；处理首行数字之后的换行，输出两行长度 3、0。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：把边界写成测试卡</b></p><p>活动登记 10 到 12 岁都合格，组员年龄为 9、10、12、13。哪几人合格？</p><details><summary>做过再看：建模提示与核对</summary><p>四个数分别落在下界外、下界、上界、上界外；仅 10、12。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：隔离累计错误</b></p><p>预计 4 天分别卖 3、2、0、5 条围巾，程序只给出 5 条，怎样找错？</p><details><summary>做过再看：建模提示与核对</summary><p>先打印每步累计 3、5、5、10，若是 3、2、0、5，说明覆盖了累计变量；正确总数 10。</p></details></div></section><p class="jumps lesson-next"><a href="K018.html#K018">上一节：高精度整数与按位运算</a> · <a href="#course-nav">回到课程目录</a> · <a href="K019.html#K019">下一节：复杂度与程序验证</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-19">返回目录</a><a rel="prev" href="K018.html">← 上一节</a><a rel="next" href="K019.html">下一节 →</a></nav></div><script src="../assets/js-08e89142476a.js" defer></script></body></html>

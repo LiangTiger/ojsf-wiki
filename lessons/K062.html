@@ -1,0 +1,71 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bellman-Ford与负环 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K062">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 70 / 144 节 · K062</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-70">返回目录</a><a rel="prev" href="K061.html">← 上一节</a><a rel="next" href="K063.html">下一节 →</a></nav><main><article id="K062" aria-labelledby="K062-heading">
+<h2 id="K062-heading">70 · K062 Bellman-Ford 与负环</h2><section class="v2" id="K062-v2" aria-labelledby="K062-v2-head">
+<p class="v2-badge">新版 · 一步一步学</p><h3 id="K062-v2-head">Bellman-Ford与负环</h3><p class="v2-scene">一张游戏地图用积分当路费。经过某条路可能返积分，走一圈还可能净赚。</p>
+<p class="v2-pre">卡在前面的做法，可回看：<a href="K060.html">K060 Floyd与多源最短路</a>、<a href="K061.html">K061 Dijkstra与堆优化</a>。</p>
+<section id="K062-think"><h4>1. 先用纸笔试</h4><p>A→B 花 5，A→C 花 2，B→C 返 6。到 C 最少花多少？</p><details><summary>写完再核对</summary><p>−1；绕 B 后费用变低，仅看到一开始的 2 就定案会错。</p></details></section>
+<section id="K062-reason"><h4>2. 沿着同一个问题再想一步</h4><p>另一个区的负环从 A 去不了，能影响从 A 出发的答案吗？如果题目只问到终点 T 呢？</p><details class="v2-hint"><summary>卡住时先看一条提示</summary><p>画一个箭头表示从起点过去；再画一个表示从环出去到终点。两支箭头问的是两件事。</p></details><details><summary>试过再看理由</summary><p>不能；得先能到这个环。若要判断特定终点，还要能从环到达终点。</p></details></section>
+<section id="K062-transfer"><h4>3. 不看解答，再做一个</h4><p>A 能到 B，B→C 花 1，C→B 返 2。能一直降低到 B 的费用吗？</p><details><summary>做完看结果与回补</summary><p>能，每绕一圈减少 1，没有有限最小值。</p><p>卡在名词或做法：先对照第 1 步的核对；卡在计算或顺序：重新手推第 2 步，不先看代码。 <a href="#K062-think">回到第 1 步</a> · <a href="#K062-reason">回到第 2 步</a></p></details></section>
+</section><p class="v3-quick"><a href="#K062-models">跳到课末建模与选做题 ↓</a></p><h3 class="v2-next">继续：程序、练习和课末题</h3>
+<p class="jumps" aria-label="本课跳转"><a href="#K062-offline-v5">独立过关</a> · <a href="#K062-s6">核对与回补</a> · <a href="#K062-s7">课末题</a></p>
+<p class="goal">100 分钟。用边数解释每轮在算什么，并区分负边、源可达负环、目标受负环影响。最后比较队列优化为什么不自动有更好的最坏复杂度。</p>
+<h3 id="K062-s1">1. 先修自查</h3>
+<p>1→2(2)、1→3(5)、3→2(−10)。若 Dijkstra 先取到 2 就结束，得到 2；实际经 3 的路线费用 −5。仅有负边不一定有负环，这张图甚至无环。</p><p>回第 69 节找出“前缀不比整条路长”的前提。</p>
+<section class="v5main" id="K062-reason-v5"><h3>先做一道小题，再看公式</h3><p>Dijkstra 的前提是边权非负。本节允许费用回退，用“最多走几条边”分轮；旧表与新表的含义必须分别写清。 <a href="K061.html#K061-s1">卡住时回看前置知识</a></p><p>S→A(3)、A→B(−4)。第 1 轮只能走一条边，B 能更新吗？第 2 轮怎样？</p><details><summary>写完再核对</summary><p>第 1 轮 B 不可达，第 2 轮才可用旧表里的 A=3 把 B 改为 −1。</p></details></section><h3 id="K062-s2">2. 用边数定义每轮</h3>
+<p>D_r[v] 是从源 s 出发，至多走 r 条边，到达 v 的最低费用。第 0 轮只有源的 0。第 r 轮先复制旧值，不走新边；</p><p>再逐边 u→v 读旧 D_{r−1}[u]+w，从中取更小值。不可达的 INF 不参与相加。</p>
+<p>若没有源可达的负环，最短路可以删去重复的非负环，至多 n−1 条边。若第 n 轮还能严格改善，说明有可达负环：无负环时不可能改善；</p><p>反过来若有可达负环且一轮完全不改，各环边都满足 dist[v]≤dist[u]+w，加起来会推出 0≤负数。最终能从这种环继续走到的点才是 −∞。</p><p>不能把全图都打成 −∞。目标 t 即使从源可达，只要负环到不了 t，t 的答案仍可能是普通有限值。</p>
+<p>两张表便于严格理解边数。用单表原地松弛时，一轮可能连续利用多条边，不能逐轮等同；无可达负环时 n−1 轮仍足够。</p>
+<h3 id="K062-s3">3. 跟做：负环只影响下游</h3>
+<p>图有 5 个点，边依次 1→2(3)、2→3(1)、3→2(−3)、3→4(2)。5 是孤点。</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">轮数</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>0</td><td>∞</td><td>∞</td><td>∞</td><td>∞</td></tr>
+<tr><td>1</td><td>0</td><td>3</td><td>∞</td><td>∞</td><td>∞</td></tr>
+<tr><td>2</td><td>0</td><td>3</td><td>4</td><td>∞</td><td>∞</td></tr>
+<tr><td>3</td><td>0</td><td>1</td><td>4</td><td>6</td><td>∞</td></tr>
+<tr><td>4</td><td>0</td><td>1</td><td>2</td><td>6</td><td>∞</td></tr>
+</tbody></table></div>
+<p>第 5 轮还能改善 2 和 4，沿边继续标记还会找到 3；1 不受影响。第 6 区程序首行输入 5 4 1，再逐行输入四条边，输出 0、-INF、-INF、-INF、UNREACHABLE，各占一行。</p>
+<h3 id="K062-s4">4. 改一条规则：问全图有没有负环</h3>
+<p>若源 1 是孤点，另有 2→3(1)、3→2(−3)，从 1 检测不到负环。要问全图，可加超级源指向所有点，或将所有点初始距离设为 0，再做 n 轮。</p><p>SPFA 用队列只处理近期更新的点，是另一种调度，最坏并不保证更快；不能仅凭样例把它当万能最短路。若用队列版，入队标记只防止同一点同时排队两次；</p><p>它不是 Dijkstra 的“已定案”。发生更短更新仍可重新入队。判负环时不能把队列当前长度当作经过边数；本课的稳妥基线用第 n 轮改善判定。</p>
+<aside class="quiz"><form data-correct="1" data-good="对，源不可达的负环不算。" data-bad="问的是从 1 可到达，不是整个图。"><fieldset><legend>点一下自测：从 1 到不了另一个分量的负环。从 1 出发判负环，应该输出？</legend><label><input required type="radio" name="answer" value="0"> YES</label><label><input required type="radio" name="answer" value="1"> NO</label></fieldset><button type="submit">检查我的判断</button><p class="feedback" id="K062-feedback" role="status"></p></form></aside>
+<section class="v5main" id="K062-offline-v5"><h3>独立过关：不用打开洛谷</h3><p>五点 S、A、B、X、Y。边 S→A(3)、A→B(−4)、X→Y(−2)、Y→X(1)。求 S 到 B 的最短距离，能否说 S 可达一个负环？再增加 B→X(0) 重判。</p><details><summary>做完再看结果与错因</summary><p>到 B 为 −1。原图的负环不能从 S 到；增加后可到 X→Y→X，每圈少 1。 别把不可达值拿来做加法；问“源点可达负环”和“全图有负环”是两种题。</p></details><p><a href="#K062-reason-v5">卡住时回看本节推导</a> · <a rel="next" href="K063.html">过关后继续下一节</a></p></section><h3 id="K062-s5">5. 洛谷上机实践（先完成离线过关）</h3><p>先读原题，自己写出输入、输出和一道边界样例。用 Dev-C++ 按 C++14 编写，跑过样例再提交。</p><ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P3385">P3385《【模板】负环》</a><p class="v4-meta">洛谷模板题 </p><details><summary>卡住再看：从哪一步入手</summary><p>先精读题面中边的方向和起点。用一组“有负边但无负环”的小图，和真的负环区分。</p></details></li></ol><h3 id="K062-s6">6. 核对与回补</h3><p>先用手算对照一个最小例和一个边界例。若样例过了但评测未通过，回看本课最小例，找出程序出现不同结果的第一步，再提交。</p><p>暂时不能联网，可先完成课末三个不看答案的建模小例，联网后再补交。手算通过不等于通过原题评测。</p><p>这道题可能在原课末解析中再出现。请先独立提交，再看下面的解析。</p><h3 id="K062-s7">7. 经典题解析：<a href="https://www.luogu.com.cn/problem/P3385" rel="noopener noreferrer">洛谷 P3385 负环</a></h3>
+<p>从 1 能否到达负环，不需要输出各点。每组输入最多 n=2000、m=3000 行；非负边得录入两个方向，负边仅单向。用邻接表做逐轮松弛，普通源初始化。</p><p>手算组 3 3 / 1 2 2 / 2 3 1 / 3 2 -2：2→3→2 权和 −1，可达，YES。若删去 1 到 2 的连接（只留后两条），NO。</p><p>复杂度 O(n(n+m))、空间 O(n+m)，数据不变可提前停，不把提前停说成更好的最坏界。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;vector&gt;
+using namespace std;
+struct Edge {int v,w;};
+bool negative(const vector&lt;vector&lt;Edge&gt;&gt;&amp; g) {
+    int n=static_cast&lt;int&gt;(g.size())-1;
+    const long long INF=1LL&lt;&lt;60;
+    vector&lt;long long&gt; d(n+1,INF);
+    d[1]=0;
+    for (int r=1;r&lt;=n;++r) {
+        vector&lt;long long&gt; next=d;
+        bool updated=false;
+        for (int u=1;u&lt;=n;++u) if (d[u]!=INF) for (const auto &amp;e:g[u]) {
+            long long cand=d[u]+e.w;
+            if (cand&lt;next[e.v]) {next[e.v]=cand;updated=true;}
+        }
+        if (!updated) return false;
+        if (r==n) return true; // 第 n 轮仍可改善
+        d.swap(next);
+    }
+    return false;
+}
+int main() {
+    ios::sync_with_stdio(false); cin.tie(nullptr);
+    int t; cin&gt;&gt;t;
+    while (t--) {
+        int n,m;cin&gt;&gt;n&gt;&gt;m;
+        vector&lt;vector&lt;Edge&gt;&gt; g(n+1);
+        while (m--) {
+            int u,v,w;cin&gt;&gt;u&gt;&gt;v&gt;&gt;w;
+            g[u].push_back({v,w});
+            if (w&gt;=0) g[v].push_back({u,w}); // 输入行不是实际边条数
+        }
+        cout&lt;&lt;(negative(g)?&quot;YES&quot;:&quot;NO&quot;)&lt;&lt;&#x27;\n&#x27;;
+    }
+}</code></pre></div>
+<section class="v3-practice" id="K062-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：允许返现的路线</b></p><p>A→B 初费 4，B→C 返现 6，A→C 直达费用 1。A 到 C 最低总费用为多少？</p><details><summary>做过再看：建模提示与核对</summary><p>边权有负数，不沿用 Dijkstra 的定点规则；多轮尝试松弛各边。经 B，总费用 −2。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：找能一直赚回来的环</b></p><p>A→B 花 1，B→C 花 1，C→B 返现 3；C 可到 D。A 到 D 是否有最低费用？</p><details><summary>做过再看：建模提示与核对</summary><p>B→C→B 每圈净 −2，A 能进去且能到 D。重复次数任意，最低费用不存在。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：识别与起点无关的负环</b></p><p>A→B 花 2；另一片区域 X→Y 花 1，Y→X 返现 4。问 A→B 的最短路会被负环影响吗？若要全图查负环呢？</p><details><summary>做过再看：建模提示与核对</summary><p>X、Y 从 A 不可达，所以 A→B 仍是 2。要查全图，可加一个到所有点为 0 的超级源。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc061/tasks/abc061_d">《Score Attack》</a> <span class="v3-source">AtCoder ABC 061 D</span><p>最高得分与必经路径之外的正环</p><details><summary>卡住时看一条提示</summary><p>把得分变成相反数；只有从起点可达、并且能继续到终点的负环，才会让最佳得分无界。</p></details></li></ol><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc137/tasks/abc137_e">《Coins Respawn》</a> <span class="v3-source">AtCoder ABC137 E</span><p>铺路收益扣去统一成本，判断能否无限赚分</p><details><summary>卡住时看一条提示</summary><p>把一条边的净收益变成负费用。只有从起点能到、又能通向终点的负环才让答案无界。</p></details></li></ol></section><p class="jumps lesson-next"><a href="#course-nav">回到课程目录</a> · <a href="K063.html#K063">下一节：分层图与资源状态最短路</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-70">返回目录</a><a rel="prev" href="K061.html">← 上一节</a><a rel="next" href="K063.html">下一节 →</a></nav></div><script src="../assets/js-0c5172b91d4e.js" defer></script></body></html>

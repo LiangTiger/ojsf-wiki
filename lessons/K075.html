@@ -1,0 +1,59 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>树状数组与lowbit · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K075">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 86 / 144 节 · K075</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-86">返回目录</a><a rel="prev" href="K074.html">← 上一节</a><a rel="next" href="K076.html">下一节 →</a></nav><main><article id="K075" aria-labelledby="K075-heading">
+<h2 id="K075-heading">86 · K075 树状数组与 lowbit</h2><section class="v2" id="K075-v2" aria-labelledby="K075-v2-head">
+<p class="v2-badge">新版 · 一步一步学</p><h3 id="K075-v2-head">树状数组与lowbit</h3><p class="v2-scene">班费表单日可改，也常问从第一天到某天的累计额，不想每次重加整排。</p>
+<p class="v2-pre">卡在前面的做法，可回看：<a href="K029.html">K029 一维前缀和与区间统计</a>、<a href="K033.html">K033 位运算与集合编码</a>。</p>
+<section id="K075-think"><h4>1. 先用纸笔试</h4><p>前 6 格能否拆成格 1–4 和格 5–6？</p><details><summary>写完再核对</summary><p>能；长度 4 加长度 2 恰好拼出前缀。</p></details></section>
+<section id="K075-reason"><h4>2. 沿着同一个问题再想一步</h4><p>改第 5 格，为什么不只更新保存第 5 格的那一小块？</p><details><summary>试过再看理由</summary><p>还有别的块也覆盖第 5 格，它们的旧和也随之改变。</p></details></section>
+<figure class="v3-diagram"><figcaption>前缀 7 可以由几个互不重叠的块拼起来</figcaption><ol><li><span>题设</span><strong>要问 1 到 7</strong></li><li><span>从右向左</span><strong>第 7 号块是 [7,7]；第 6 号块是 [5,6]；第 4 号块是 [1,4]</strong></li><li><span>块终点移动</span><strong>7 → 6 → 4 → 0</strong></li></ol><p>在纸上涂完三个区间，不应有空漏，也不应涂两次；每次减的是当前位置 lowbit。</p></figure><section id="K075-transfer"><h4>3. 不看解答，再做一个</h4><p>5 天数据 1、2、3、4、5，把第 3 天加 2，前 4 天和是多少？</p><details><summary>做完看结果与回补</summary><p>12；旧前缀 10，只增加 2。</p><p>卡在名词或做法：先对照第 1 步的核对；卡在计算或顺序：重新手推第 2 步，不先看代码。 <a href="#K075-think">回到第 1 步</a> · <a href="#K075-reason">回到第 2 步</a></p></details></section>
+<details class="v2-history"><summary>想知道这方法从哪来？</summary><p>芬威克发表这套结构时，讨论的是怎样快速维护和查出累计频数。换成班费表，事情一样：改过某一天之后，下次问累计金额时，不能继续用旧记录。 <a href="https://onlinelibrary.wiley.com/doi/10.1002/spe.4380240306" rel="noopener noreferrer">芬威克 1994 年原论文</a></p></details></section><p class="v3-quick"><a href="#K075-models">跳到课末建模与选做题 ↓</a></p><h3 class="v2-next">继续：程序、练习和课末题</h3>
+<p class="jumps" aria-label="本课跳转"><a href="#K075-offline-v5">独立过关</a> · <a href="#K075-s6">核对与回补</a> · <a href="#K075-s7">课末题</a></p>
+<p class="goal">95 分钟。先问「bit[i] 管哪段」，再学 i 加减 lowbit。用同一张表解释查询路径和更新路径。</p>
+<h3 id="K075-s1">1. 先修自查</h3>
+<p>数组从 1 开始，前缀 sum(0)=0；[l,r] 的和等于 sum(r)−sum(l−1)。前缀和易查询，但若 i 处修改，i 及以后的前缀都要变。</p>
+<section class="v5main" id="K075-reason-v5"><h3>先做一道小题，再看公式</h3><p>二进制最低位的 1 决定每块的长度。先用纸画几块，再写跳跃式查询。 <a href="K033.html#K033-s1">卡住时回看前置知识</a></p><p>位置 6=110₂、位置 8=1000₂。各管几格？查前 7 项时会按 7、6 后接哪个块？</p><details><summary>写完再核对</summary><p>6 管 2 格，8 管 8 格；查前 7 先取 [7,7]、[5,6]，再取 4 的 [1,4]。</p></details></section><h3 id="K075-s2">2. 用二进制块重组前缀</h3>
+<p>lowbit(i) 是二进制最低位那个 1 的权值。例 6=110₂，lowbit(6)=2；8=1000₂，lowbit(8)=8。</p><p>bit[i] 保存 [i−lowbit(i)+1,i] 的和。查询从右端 i 读一块，跳到刚读区间左端的前一格（i−lowbit(i)），不断拼接到 0，块不重叠。</p><p>单点 add(i,Δ) 则沿 i、i+lowbit(i)、… 给包含这个单点的树状块加 Δ；每跳一次进入更长的祖先区间。</p>
+<p>i=0 的 lowbit 为 0，不能传进更新循环（永远不前进）。因此压缩整数作下标时必须把 0 起的编号再加 1；sum(0) 却是合法的空前缀。</p><p>加法的区间差靠「可相减」，不把树状数组求和模板直接套最大值。</p>
+<h3 id="K075-s3">3. 跟做：查询从 7 回到 0</h3>
+<p>数组 [3,1,4,1,5,9,2,6]。bit[7]=2（[7,7]），bit[6]=14（[5,6]），bit[4]=9（[1,4]），sum(7)=25。</p><p>给第 5 项加 2，会改 bit[5]、bit[6]、bit[8]；sum(7) 只多读到 bit[6] 的变化，得到 27。</p><p>第 7 区可运行：8 3 / 原数组 / 2 1 7 / 1 5 2 / 2 1 7，逐行 25、27。</p>
+<h3 id="K075-s4">4. 改一条规则：按累计库存找第一个位置</h3>
+<p>若每格库存非负，前缀和非降，可以二分找第一个 sum(i)≥k；探点用树状数组求前缀，查询 O(log² n)。</p><p>例如 [2,0,3] 的前缀是 2、2、5，k=2 的最早答案是 1。若允许库存变负，前缀和可能不单调，不能直接二分。</p>
+<section class="v5main" id="K075-offline-v5"><h3>独立过关：不用打开洛谷</h3><p>八个柜子原来各一册。第 6 个加 3 后，前 7 个共有几册？按树状数组写出更新经过的下标，再写查询的下标。</p><details><summary>做完再看结果与错因</summary><p>答案 10；更新 6、8，查询 7、6、4。 若更新跳到 4，写出“查前缀向左剥块，更新向上找包含的块”再核对符号。</p></details><p><a href="#K075-reason-v5">卡住时回看本节推导</a> · <a rel="next" href="K076.html">过关后继续下一节</a></p></section><h3 id="K075-s5">5. 洛谷上机实践（先完成离线过关）</h3><p>先读原题，自己写出输入、输出和一道边界样例。用 Dev-C++ 按 C++14 编写，跑过样例再提交。</p><ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P3374">P3374《【模板】树状数组 1》</a><p class="v4-meta">洛谷模板题 </p><details><summary>卡住再看：从哪一步入手</summary><p>修改的是单个位置，查询两个前缀的差。注意 1 号位置与数组上限。</p></details></li></ol><h3 id="K075-s6">6. 核对与回补</h3><p>先用手算对照一个最小例和一个边界例。若样例过了但评测未通过，回看本课最小例，找出程序出现不同结果的第一步，再提交。</p><p>暂时不能联网，可先完成课末三个不看答案的建模小例，联网后再补交。手算通过不等于通过原题评测。</p><p>这道题可能在原课末解析中再出现。请先独立提交，再看下面的解析。</p><h3 id="K075-s7">7. 经典题解析：<a href="https://www.luogu.com.cn/problem/P3374" rel="noopener noreferrer">洛谷 P3374 树状数组 1</a></h3>
+<p>n、操作数均可到 5×10^5；每次扫描区间或重新建前缀都可能过慢。BIT 维护块和，单点变化只改祖先，闭区间查询用两个前缀相减。第 3 区展示了修改影响的块。</p><p>允许增量为负，计算时使用 long long；区间求和不依赖第 4 区的前缀单调。复测 l=1、r=n、n=1。</p><p>总时间 O((n+q)log(n+1))，空间 O(n)。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;vector&gt;
+using namespace std;
+class Fenwick {
+    int n;
+    vector&lt;long long&gt; bit;
+    static int lowbit(int x) {
+        unsigned u=static_cast&lt;unsigned&gt;(x);
+        return static_cast&lt;int&gt;(u&amp;-u); // 无符号减法模 2 的幂，取最低有效 1
+    }
+public:
+    explicit Fenwick(int n):n(n),bit(n+1,0) {}
+    void add(int i,long long x) {
+        for (;i&lt;=n;i+=lowbit(i)) bit[i]+=x; // i 必须从正下标开始
+    }
+    long long sum(int i) const {
+        long long ans=0;
+        for (;i&gt;0;i-=lowbit(i)) ans+=bit[i]; // 拼接互不重叠的右端块
+        return ans;
+    }
+};
+int main() {
+    ios::sync_with_stdio(false);cin.tie(nullptr);
+    int n,q;cin&gt;&gt;n&gt;&gt;q;
+    Fenwick bit(n);
+    for (int i=1;i&lt;=n;++i) {long long x;cin&gt;&gt;x;bit.add(i,x);}
+    while (q--) {
+        int op,i;cin&gt;&gt;op&gt;&gt;i;
+        if (op==1) {
+            long long x;cin&gt;&gt;x;bit.add(i,x);
+        } else {
+            int j;cin&gt;&gt;j;cout&lt;&lt;bit.sum(j)-bit.sum(i-1)&lt;&lt;&#x27;\n&#x27;; // 闭区间相减
+        }
+    }
+}</code></pre></div>
+<section class="v3-practice" id="K075-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：单点加分后问区间总分</b></p><p>四人分数起初 [2,1,4,0]。第 3 人增加 2 分，再问第 2 至第 4 人的总分。</p><details><summary>做过再看：建模提示与核对</summary><p>树状数组逐块更新；区间和等于前缀和之差。答案 1＋6＋0＝7。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：在线维护计数的下限</b></p><p>按编号 1 至 5 各有库存 [0,2,0,1,2]。问第 3 件货的编号。</p><details><summary>做过再看：建模提示与核对</summary><p>树状数组前缀件数单调，找首个前缀和不小于 3 的编号，答案 4。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：正负数会破坏找位置的前提</b></p><p>数组 [5,−5,7]。求首个前缀和达 4 的位置，可以直接用树状数组倍增找下界吗？</p><details><summary>做过再看：建模提示与核对</summary><p>前缀和为 5、0、7，不单调，不能直接套下界。首个位置是 1。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc190/tasks/abc190_f">《Shift and Inversions》</a> <span class="v3-source">AtCoder ABC 190 F</span><p>每左移一次之后的逆序对</p><details><summary>卡住时看一条提示</summary><p>第一次用树状数组数；把首项移到尾部只改变它和其他元素的左右关系，推一次改变量。</p></details></li></ol><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li><a href="https://www.luogu.com.cn/problem/P14363">《谐音替换》</a> <span class="v3-source">2025 CSP-S 第二轮 第 3 题</span><p>前后缀和差异段拆分；双 Trie/离线计数是可选路线</p><details><summary>卡住时看一条提示</summary><p>先证匹配条件，再编离线；AC 自动机可选，不是唯一必需。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P8868">《比赛》</a> <span class="v3-source">2022 NOIP 第 4 题</span><p>把朴素配对计数改成贡献维护与数据结构优化</p><details><summary>卡住时看一条提示</summary><p>先做小数据按定义对拍，不承诺模板直接覆盖。</p></details></li></ol></section><p class="jumps lesson-next"><a href="K074.html#K074">上一节：ST表与静态查询</a> · <a href="#course-nav">回到课程目录</a> · <a href="K076.html#K076">下一节：树状数组变形与逆序对</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-86">返回目录</a><a rel="prev" href="K074.html">← 上一节</a><a rel="next" href="K076.html">下一节 →</a></nav></div><script src="../assets/js-177c484bb610.js" defer></script></body></html>

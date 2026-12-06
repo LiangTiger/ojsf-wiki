@@ -1,0 +1,55 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KMP与前缀函数 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K104">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 120 / 144 节 · K104</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-120">返回目录</a><a rel="prev" href="K103.html">← 上一节</a><a rel="next" href="K105.html">下一节 →</a></nav><main><article id="K104" aria-labelledby="K104-heading">
+<h2 id="K104-heading">第 120 节｜K104 KMP 与前缀函数</h2><section class="v2" id="K104-v2" aria-labelledby="K104-v2-head">
+<p class="v2-badge">新版 · 一步一步学</p><h3 id="K104-v2-head">KMP与前缀函数</h3><p class="v2-scene">在很长的广播文字里找口令。看到一半不合时，已对上的部分不一定要全丢掉。</p>
+<p class="v2-pre">卡在前面的做法，可回看：<a href="K012.html">K012 string操作与字符串模拟</a>、<a href="K019.html">K019 复杂度与程序验证</a>。</p>
+<section id="K104-think"><h4>1. 先用纸笔试</h4><p>口令 ABAB，已经匹配 ABA，下一字符没对上。已匹配的 ABA 有什么首尾相同的短片段？</p><details><summary>写完再核对</summary><p>A；开头和结尾都为 A，且比 ABA 短。</p></details></section>
+<section id="K104-reason"><h4>2. 沿着同一个问题再想一步</h4><p>保留这个 A 后，下一字符是直接跳过，还是用它再试一次？</p><details class="v2-hint"><summary>卡住时先看一条提示</summary><p>只看已经对上的 ABA。圈出它最左边和最右边相同的最大片段，不允许圈整个 ABA。</p></details><details><summary>试过再看理由</summary><p>用同一个字符继续试，避免漏掉重叠的匹配。</p></details></section>
+<figure class="v3-diagram"><figcaption>匹配到 ABA 后失配，从还对得上的短前缀接着找</figcaption><ol><li><span>题设</span><strong>模式 ABAC，文本 ABABAC</strong></li><li><span>操作</span><strong>前 3 个字符已对上 ABA；下一个 B 不匹配模式中的 C</strong></li><li><span>结果</span><strong>已对上的 ABA，首尾共有的最长真片段是 A；只退到长度 1</strong></li><li><span>核对</span><strong>重试这个 B，把它接在保留的 A 后面。再读 A、C，得到完整的 ABAC</strong></li></ol><p>别跳过造成失配的那个文本 B：它可能正好能接在保留下来的 A 后面。</p></figure><section id="K104-transfer"><h4>3. 不看解答，再做一个</h4><p>在 ABABA 中找 ABA，起点从 1 数有几个？</p><details><summary>做完看结果与回补</summary><p>两个，1 和 3。</p><p>卡在名词或做法：先对照第 1 步的核对；卡在计算或顺序：重新手推第 2 步，不先看代码。 <a href="#K104-think">回到第 1 步</a> · <a href="#K104-reason">回到第 2 步</a></p></details></section>
+<details class="v2-history"><summary>想知道这方法从哪来？</summary><p>克努特、莫里斯与普拉特的 1977 年论文研究在文本中找出一个模式的全部出现位置。今天的广播口令题用同样的关键想法：失配后，利用刚才对上的字母，不必全退回去。 <a href="https://doi.org/10.1137/0206024" rel="noopener noreferrer">三位作者在 SIAM 发表的论文</a></p></details></section><p class="v3-quick"><a href="#K104-models">跳到课末建模与选做题 ↓</a></p><h3 class="v2-next">继续：程序、练习和课末题</h3>
+<p class="jumps" aria-label="本课跳转"><a href="#K104-offline-v5">独立过关</a> · <a href="#K104-s6">核对与回补</a> · <a href="#K104-s7">课末题</a></p>
+<p class="goal">目标：说清 j 是长度，能手推失配回退，程序能找到重叠匹配。建议 80 分钟。</p>
+<h3 id="K104-s1">1. 起点检查（8 分钟）</h3>
+<p>abcab 的真前缀不能是 abcab 本身。问：它和后缀重合的最大长度是多少？答案是 2（ab）。第 119 节的双哈希不能保证不撞；本节只比字符，匹配是精确的。</p>
+<section class="v5main" id="K104-reason-v5"><h3>先做一道小题，再看公式</h3><p>对口令逐字比时，不匹配不是全扔：已匹配文字的末尾，可能刚好是口令的新开头。 <a href="K012.html#K012-s1">卡住时回看前置知识</a></p><p>口令 ABABA，已匹配 ABAB，接下来看到 B，而期待 A。画 ABAB 的两端，问能保留的最长真前后缀是什么？</p><details><summary>写完再核对</summary><p>保留 AB。再拿当前 B 和下一位 A 比；仍失配才继续退，不能跳过当前 B。</p></details></section><h3 id="K104-s2">2. 前缀函数为何能跳（17 分钟）</h3>
+<p>定义 pi[i]：串 p[0…i] 的最长相等真前后缀长度。处理下一位字符时，若当前匹配了 j 个字符，p[j] 是下一个待比较字符；失配就退到 pi[j−1]。</p><p>为什么不退 j−1？匹配完的 j 位同时是已处理文本的后缀，要保留的更短候选必须既是这 j 位的后缀，也是模式前缀。它们恰好组成 pi 链。回退时不改文本下标。</p>
+<p>构造 pi 和扫描文本时，j 只会在新读一个字符时增加 1，回退时至少减 1，因此所有回退的次数加起来是线性的。匹配完整模式后先报告，再把 j 回退，给重叠结果留位置。</p>
+<h3 id="K104-s3">3. 手推（12 分钟）</h3>
+<p>p=ababaca，pi=[0,0,1,2,3,0,1]。读到 c 时当前 j=3，p[3]=b 失配；j 退到 pi[2]=1，p[1]=b 仍失配；</p><p>再到 pi[0]=0，p[0]=a 失配，所以 pi[5]=0。再用 s=ababa、p=aba：第 3 字符匹配成功，1 基起点 1；</p><p>回退到 j=1，继续得到起点 3。</p>
+<aside class="quiz walkthrough new-walk" data-kind="kmp"><h4>交互手推 · 先预测，再点下一步</h4><pre class="walk-state" aria-label="当前步骤数据"></pre><p class="walk-feedback" role="status"></p><button type="button" class="walk-back" disabled>上一步</button> <button type="button" class="walk-next">下一步</button> <button type="button" class="walk-reset" disabled>重新开始</button><noscript>脚本未运行，仍可按本节第 3 部分在纸上演算。</noscript></aside>
+<h3 id="K104-s4">4. 改一点再做（8 分钟）</h3>
+<p>把文本换成 aaaaa、模式换成 aaa。应输出几个位置？先试着自己列出，再想如果每次匹配后把 j 强制清零，会漏哪些？若只允许不重叠，清零才是这一版的规则。</p>
+<section class="v5main" id="K104-offline-v5"><h3>独立过关：不用打开洛谷</h3><p>在信号 ABABABA 中找口令 ABA，写所有从 1 开始的位置。再问若每次成功后把已匹配长度清零，哪一处会漏？</p><details><summary>做完再看结果与错因</summary><p>位置 1、3、5；清零会丢掉重叠起点 3。 若只得到 1、5，把已匹配 ABA 的末尾 A 和开头 A 画在一起；成功后也可回退到这个前缀。</p></details><p><a href="#K104-reason-v5">卡住时回看本节推导</a> · <a rel="next" href="K105.html">过关后继续下一节</a></p></section><h3 id="K104-s5">5. 洛谷上机实践（先完成离线过关）</h3><p>先读原题，自己写出输入、输出和一道边界样例。用 Dev-C++ 按 C++14 编写，跑过样例再提交。</p><ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P3375">P3375《【模板】KMP》</a><p class="v4-meta">洛谷模板题 </p><details><summary>卡住再看：从哪一步入手</summary><p>遇到失配时回退的是模式串的位置。用重复模式检查匹配后还会继续找重叠出现。</p></details></li></ol><h3 id="K104-s6">6. 核对与回补</h3><p>先用手算对照一个最小例和一个边界例。若样例过了但评测未通过，回看本课最小例，找出程序出现不同结果的第一步，再提交。</p><p>暂时不能联网，可先完成课末三个不看答案的建模小例，联网后再补交。手算通过不等于通过原题评测。</p><p>这道题可能在原课末解析中再出现。请先独立提交，再看下面的解析。</p><h3 id="K104-s7">7. 经典题解析｜P3375 KMP 字符串匹配</h3>
+<p><a href="https://www.luogu.com.cn/problem/P3375" rel="noopener noreferrer">题面</a>。原题文本和模式只含大写字母，各长至多 10^6（程序只比字符，不依赖大小写）。</p><p>输入文本与模式，输出每一处匹配的 1 基起点（每行一个），最后一行输出模式每个前缀的 pi 值。先找 pi，再扫描；</p><p>若文本枚举下标是 0 基的 i、模式长 m，匹配起点的 1 基值是 i−m+2。ABABA / ABA 输出两行 1、3，再一行 0 0 1。</p><p>时间 O(n+m)，额外数组 O(m)，含输入字符串共 O(n+m)。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+using namespace std;
+vector&lt;int&gt; prefixFunction(const string&amp; p){
+    int m=static_cast&lt;int&gt;(p.size());
+    vector&lt;int&gt; pi(m);
+    for(int i=1,j=0;i&lt;m;++i){
+        // j 是当前已知的候选边界长度；失配时改看下一条更短边界。
+        while(j&gt;0 &amp;&amp; p[i]!=p[j]) j=pi[j-1];
+        if(p[i]==p[j]) ++j;
+        pi[i]=j;
+    }
+    return pi;
+}
+int main(){
+    ios::sync_with_stdio(false);cin.tie(nullptr);
+    string s,p;
+    if(!(cin&gt;&gt;s&gt;&gt;p)) return 0;
+    auto pi=prefixFunction(p);
+    int m=static_cast&lt;int&gt;(p.size());
+    for(int i=0,j=0;i&lt;static_cast&lt;int&gt;(s.size());++i){
+        while(j&gt;0 &amp;&amp; s[i]!=p[j]) j=pi[j-1]; // 文本下标不回退。
+        if(s[i]==p[j]) ++j;
+        if(j==m){
+            cout&lt;&lt;i-m+2&lt;&lt;&#x27;\n&#x27;;
+            j=pi[j-1]; // 避免越界，并保留可重叠部分。
+        }
+    }
+    for(int i=0;i&lt;m;++i) cout&lt;&lt;pi[i]&lt;&lt;(i+1==m?&#x27;\n&#x27;:&#x27; &#x27;);
+}</code></pre></div>
+<section class="v3-practice" id="K104-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：失败后重复使用已经对上的字</b></p><p>在 abababac 中找 ababac，按从 1 计的起点是多少？</p><details><summary>做过再看：建模提示与核对</summary><p>遇到预期 c 实际却是 b 时保留可复用前后缀，不把整段扔掉；起点 3。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：从前缀函数看是否整段重复</b></p><p>学校口号记为 abcabcabc。把它写成一个尽量短的片段重复，片段是什么、重复几次？</p><details><summary>做过再看：建模提示与核对</summary><p>最长真前后缀长 6，周期候选 9−6=3 且整除 9；abc 重复三次。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：匹配重叠的活动码</b></p><p>文本 aaaaa，查找模式 aaa 的全部起点。为什么找到一个不能清零？</p><details><summary>做过再看：建模提示与核对</summary><p>接受后退到该模式最长真边界 aa，保留重叠；起点 1、2、3。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc135/tasks/abc135_f?lang=en">《Strings of Eternity》</a> <span class="v3-source">AtCoder ABC 135 F</span><p>在周期字符串上可以连续匹配多少次</p><details><summary>卡住时看一条提示</summary><p>把周期展开到足够长，先用 KMP 或 Z 得到每个余数起点是否匹配；再跳固定偏移检测周期与最长链。</p></details></li></ol></section><p class="jumps lesson-next"><a href="#course-nav">回到课程目录</a> · <a href="K105.html#K105">下一节：Trie与前缀统计</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-120">返回目录</a><a rel="prev" href="K103.html">← 上一节</a><a rel="next" href="K105.html">下一节 →</a></nav></div><script src="../assets/js-a5c4e2a89a7c.js" defer></script></body></html>

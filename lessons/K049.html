@@ -1,0 +1,61 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>离散化与有序集合 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K049">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 55 / 144 节 · K049</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-55">返回目录</a><a rel="prev" href="T06.html">← 上一节</a><a rel="next" href="K050.html">下一节 →</a></nav><main><article id="K049" aria-labelledby="K049-heading">
+<h2 id="K049-heading">55 · K049 离散化与有序集合</h2><section class="v2" id="K049-v2" aria-labelledby="K049-v2-head">
+<p class="v2-badge">新版 · 一步一步学</p><h3 id="K049-v2-head">离散化与有序集合</h3><p class="v2-scene">借书机的编号有 5、5000、9000000 三种，不必为每个没用到的号码留一格。</p>
+<p class="v2-pre">卡在前面的做法，可回看：<a href="K016.html">K016 sort与map等基础STL</a>、<a href="K026.html">K026 二分查找与边界定位</a>。</p>
+<section id="K049-think"><h4>1. 先用纸笔试</h4><p>排序后，它们可以用哪三个小编号代替？</p><details><summary>写完再核对</summary><p>可用 1、2、3；原值大小关系没变。</p></details></section>
+<section id="K049-reason"><h4>2. 沿着同一个问题再想一步</h4><p>原来 5 与 5000 差 4995，换号后差还是 4995 吗？</p><details><summary>试过再看理由</summary><p>不是。1 和 2 只能表示前后，不表示原编号隔了多少。若要求覆盖长度，还得用原来的编号。</p></details></section>
+<section id="K049-transfer"><h4>3. 不看解答，再做一个</h4><p>编号 8、1、8、20 换成从 1 开始的排名是什么？</p><details><summary>做完看结果与回补</summary><p>2、1、2、3；相同原值必须换成同一个号。</p><p>卡在名词或做法：先对照第 1 步的核对；卡在计算或顺序：重新手推第 2 步，不先看代码。 <a href="#K049-think">回到第 1 步</a> · <a href="#K049-reason">回到第 2 步</a></p></details></section>
+</section><p class="v3-quick"><a href="#K049-models">跳到课末建模与选做题 ↓</a></p><h3 class="v2-next">继续：程序、练习和课末题</h3>
+<p class="jumps" aria-label="本课跳转"><a href="#K049-offline-v5">独立过关</a> · <a href="#K049-s6">核对与回补</a> · <a href="#K049-s7">课末题</a></p>
+<p class="goal">90 分钟。分清两类工具：已知整批数据且只关心顺序，先离散化；边插边查前驱后继，先考虑有序集合。离散编号不代表物理距离。</p>
+<h3 id="K049-s1">1. 先修自查</h3>
+<p>排序 [-20,10,-20,1000] 后去重为 [-20,10,1000]。如果用 0 下标，原数据的编号为 [0,1,0,2]。先确认：两个 -20 必须同号，为什么排序后不能只保存编号？</p>
+<section class="v5main" id="K049-reason-v5"><h3>先做一道小题，再看公式</h3><p>二分已经能找分界。对很稀疏的编号，先把实际出现的值排序去重，让分界变成数组里可用的格子。 <a href="K026.html#K026-s3">卡住时回看前置知识</a></p><p>看到 800、−20、800、6、2。用最小者编号 0；写这五项新编号。询问 5，它是否有正式编号？</p><details><summary>写完再核对</summary><p>3、0、3、2、1。5 不在表中；它的插入位置为 2，仅代表它可插到 6 前。</p></details></section><h3 id="K049-s2">2. 两种需求，两种模型</h3>
+<ul>
+<li>静态压缩：复制、排序、去重，再用 lower_bound 找第一个不小于 x 的值。x 如果本来就在表里，所得位置就是压缩编号；如果 x 不在表里，仅表示插入位置，不是已存在元素。</li>
+<li>动态查询：set 保存互异元素，insert 重复值不增加数量。成员 lower_bound(x) 返回首个 ≥x；成员 upper_bound(x) 返回首个 &gt;x。查前驱前先判断是否等于 begin；取值前先判断不是 end。对 set 用成员函数，避免通用 lower_bound 在非随机访问迭代器上的线性移动。</li>
+<li>需要物理长度时，编号 i 到 i+1 的长度是原坐标 xs[i+1]−xs[i]，不能拿编号差当长度。例 [-20,10,1000] 两对相邻编号都差 1，但原距离分别为 30 和 990。</li>
+</ul>
+<h3 id="K049-s3">3. 跟做：离散编号与真实长度</h3>
+<p>烧掉 [-3,1) 和 [0,5)。压缩端点 [-3,0,1,5]，三小段长度 3、1、4；覆盖计数 1、2、1；并集长度 8，不是 3。</p><p>输入第 7 节程序：第一行 2，第二行 -3 1，第三行 0 5；输出 8。</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">原区间</th><th scope="col">差分起点</th><th scope="col">差分终点</th></tr></thead>
+<tbody>
+<tr><td>[-3,1)</td><td>编号 0 加 1</td><td>编号 2 减 1</td></tr>
+<tr><td>[0,5)</td><td>编号 1 加 1</td><td>编号 3 减 1</td></tr>
+</tbody></table></div>
+<h3 id="K049-s4">4. 改一条规则：真正的在线前驱</h3>
+<p>集合当前是 {-3,0,5}。查询 x=0，若允许相等返回 0；若只许比 0 小返回 -3。先在纸上标记 upper_bound(0) 指向 5，然后左移一次。</p><p>查询 -4 时上界指向首项，不能左移。查询 8 时上界是 end，集合非空仍可左移。</p>
+<section class="v5main" id="K049-offline-v5"><h3>独立过关：不用打开洛谷</h3><p>书签号码 7、1000、7、−50 全部录入。查询 8 的严格前驱和严格后继；再查询 1000 的严格后继。</p><details><summary>做完再看结果与错因</summary><p>8 的前驱为 7，后继 1000；1000 无严格后继。 若返回一格上的值前先检查它是否真存在；严格后继排除与查询号码相等的元素。</p></details><p><a href="#K049-reason-v5">卡住时回看本节推导</a> · <a rel="next" href="K050.html">过关后继续下一节</a></p></section><h3 id="K049-s5">5. 洛谷上机实践（先完成离线过关）</h3><p>先读原题，自己写出输入、输出和一道边界样例。用 Dev-C++ 按 C++14 编写，跑过样例再提交。</p><ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P1496">P1496《火烧赤壁》</a><p class="v4-meta">洛谷区间题 </p><details><summary>卡住再看：从哪一步入手</summary><p>区间端点可以压缩，但长度必须用原始坐标之差。先用相隔 100 的两个坐标做反例。</p></details></li></ol><h3 id="K049-s6">6. 核对与回补</h3><p>先用手算对照一个最小例和一个边界例。若样例过了但评测未通过，回看本课最小例，找出程序出现不同结果的第一步，再提交。</p><p>暂时不能联网，可先完成课末三个不看答案的建模小例，联网后再补交。手算通过不等于通过原题评测。</p><p>这道题可能在原课末解析中再出现。请先独立提交，再看下面的解析。</p><h3 id="K049-s7">7. 经典题解析：<a href="https://www.luogu.com.cn/problem/P1496" rel="noopener noreferrer">洛谷 P1496 火烧赤壁</a></h3>
+<p>最多 2 万个左闭右开区间，坐标跨度可接近 2^32，不能开坐标原值表。收集每个端点，把线切成相邻端点之间的小段。段内没有新的起止事件，所以覆盖数恒定；</p><p>前缀累加事件，正数就把真实长度加一次。重叠不重复计，接触端点不会多算一个单位。第 3 区手算为 8。时间 O(n log n)，空间 O(n)。</p><p>若只有一个长度 1 区间，答案应为 1；负坐标和大跨度要用 long long 做差。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;utility&gt;
+#include &lt;vector&gt;
+using namespace std;
+int main() {
+    int n; cin &gt;&gt; n;
+    vector&lt;pair&lt;long long, long long&gt;&gt; seg(n);
+    vector&lt;long long&gt; xs;
+    for (auto &amp;p : seg) {
+        cin &gt;&gt; p.first &gt;&gt; p.second;
+        xs.push_back(p.first); xs.push_back(p.second);
+    }
+    sort(xs.begin(), xs.end());
+    xs.erase(unique(xs.begin(), xs.end()), xs.end()); // 相同端点共用一格
+    int m = static_cast&lt;int&gt;(xs.size());
+    vector&lt;int&gt; diff(m, 0);
+    for (const auto &amp;p : seg) {
+        int l = static_cast&lt;int&gt;(lower_bound(xs.begin(), xs.end(), p.first) - xs.begin());
+        int r = static_cast&lt;int&gt;(lower_bound(xs.begin(), xs.end(), p.second) - xs.begin());
+        ++diff[l]; --diff[r]; // [l,r) 左加右减，段 r 已在区间外
+    }
+    long long ans = 0;
+    int active = 0;
+    for (int i = 0; i + 1 &lt; m; ++i) {
+        active += diff[i];
+        if (active &gt; 0) ans += xs[i + 1] - xs[i]; // 换回坐标差
+    }
+    cout &lt;&lt; ans &lt;&lt; &#x27;\n&#x27;;
+}</code></pre></div>
+<section class="v3-practice" id="K049-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：保留大小顺序而不保留距离</b></p><p>到馆时间戳依次为 10000、7、10000、60，最早编号 1，同一时刻编号相同。编码后得到什么？</p><details><summary>做过再看：建模提示与核对</summary><p>排序、去重，按下标编号。答案 3、1、3、2。相邻编号不表示实际时间差相同。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：动态找相邻的预约时刻</b></p><p>现有预约 8、15、30。加入 18 后，17 的前驱、后继分别是什么？</p><details><summary>做过再看：建模提示与核对</summary><p>维护有序集合，找首个不小于 17 的键，再取它的前一项。此时前驱 15、后继 18。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：坐标压缩后仍算原本长度</b></p><p>覆盖区间是 [1,3) 和 [2,10)，覆盖总长度是多少？</p><details><summary>做过再看：建模提示与核对</summary><p>排序端点为 1、2、3、10，记录每个相邻真端点差 1、1、7。被覆盖长度 9，不能当作 3 格等长。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>先做 · 从熟悉的规则入手</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc231/tasks/abc231_c?lang=en">《Counting 2》</a> <span class="v3-source">AtCoder ABC 231 C</span><p>统计大于等于询问值的个数</p><details><summary>卡住时看一条提示</summary><p>先排序，再找第一个达到 x 的位置；它的后面全部符合。</p></details></li></ol><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc213/tasks/abc213_c">《Reorder Cards》</a> <span class="v3-source">AtCoder ABC 213 C</span><p>只保留有牌的行列</p><details><summary>卡住时看一条提示</summary><p>把原坐标换成它在出现过的行号或列号中的排名；横纵各自排一次，不要把二维坐标混排。</p></details></li><li><a href="https://atcoder.jp/contests/abc241/tasks/abc241_d?lang=en">《Sequence Query》</a> <span class="v3-source">AtCoder ABC 241 D</span><p>有重复值的前驱与后继</p><details><summary>卡住时看一条提示</summary><p>询问「不大于 x 的第 k 大」和「不小于 x 的第 k 小」；重复值不能被 set 丢掉。</p></details></li></ol><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li><a href="https://www.luogu.com.cn/problem/P7960">《报数》</a> <span class="v3-source">2021 NOIP 第 1 题</span><p>含特定数字的倍数标记；批量查询下一合法值</p><details><summary>卡住时看一条提示</summary><p>先证明跳过已标的基数为何不漏，再做后继数组。</p></details></li></ol></section><p class="jumps lesson-next"><a href="T06.html#T06">上一节：区间DP与环状模型训练</a> · <a href="#course-nav">回到课程目录</a> · <a href="K050.html#K050">下一节：单调栈与最近关系</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-55">返回目录</a><a rel="prev" href="T06.html">← 上一节</a><a rel="next" href="K050.html">下一节 →</a></nav></div><script src="../assets/js-da5d0ec2778f.js" defer></script></body></html>

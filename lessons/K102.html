@@ -1,0 +1,45 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>数值哈希与哈希表 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K102">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 118 / 144 节 · K102</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-118">返回目录</a><a rel="prev" href="T16.html">← 上一节</a><a rel="next" href="K103.html">下一节 →</a></nav><main><article id="K102" aria-labelledby="K102-heading">
+<h2 id="K102-heading">第 118 节｜K102 数值哈希与哈希表</h2><section class="v2" id="K102-v2" aria-labelledby="K102-v2-head">
+<p class="v2-badge">新版 · 一步一步学</p><h3 id="K102-v2-head">数值哈希与哈希表</h3><p class="v2-scene">图书编号太长，想先放入若干小柜，再在柜里核对原编号。</p>
+<p class="v2-pre">卡在前面的做法，可回看：<a href="K016.html">K016 sort与map等基础STL</a>、<a href="K036.html">K036 模运算与快速幂</a>。</p>
+<section id="K102-think"><h4>1. 先用纸笔试</h4><p>编号 12 与 22 都按末位放入 2 号柜，就能说它们是同一本书吗？</p><details><summary>写完再核对</summary><p>不能；这是碰撞，共柜不等于相同。</p></details></section>
+<section id="K102-reason"><h4>2. 沿着同一个问题再想一步</h4><p>进柜之后还要做什么？</p><details><summary>试过再看理由</summary><p>用完整编号核对，或按题意使用能保证结果的其他办法。</p></details></section>
+<figure class="v3-diagram"><figcaption>同一个桶，不等于同一个号码</figcaption><ol><li><span>题设</span><strong>用编号除以 5 的余数选桶</strong></li><li><span>操作</span><strong>编号 7 → 余数 2；编号 12 → 余数 2</strong></li><li><span>结果</span><strong>桶 2 存 [7,12]，查询 12 时还要比较真实编号</strong></li></ol><p>编号 17 也到桶 2，但若没有被加入，仍要回答“不存在”。</p></figure><section id="K102-transfer"><h4>3. 不看解答，再做一个</h4><p>31 与 11 用末位分柜，再查有没有 21，能直接回答有吗？</p><details><summary>做完看结果与回补</summary><p>不能，必须查完整的 21；只有 31 和 11 不算。</p><p>卡在名词或做法：先对照第 1 步的核对；卡在计算或顺序：重新手推第 2 步，不先看代码。 <a href="#K102-think">回到第 1 步</a> · <a href="#K102-reason">回到第 2 步</a></p></details></section>
+</section><p class="v3-quick"><a href="#K102-models">跳到课末建模与选做题 ↓</a></p><h3 class="v2-next">继续：程序、练习和课末题</h3>
+<p class="jumps" aria-label="本课跳转"><a href="#K102-offline-v5">独立过关</a> · <a href="#K102-s6">核对与回补</a> · <a href="#K102-s7">课末题</a></p>
+<p class="goal">目标：区分桶编号和原始键，用哈希表维护首次出现或出现次数。建议 70 分钟。</p>
+<h3 id="K102-s1">1. 起点检查（7 分钟）</h3>
+<p>设桶号为取模 5（教学示意，并非库容器的实际散列公式），值 1、6 同桶。两者相等吗？不相等。负数 −4 归同一桶时，若手算桶下标要规范到 0…4；不能把 C++ 的负余数当数组下标。</p>
+<section class="v5main" id="K102-reason-v5"><h3>先做一道小题，再看公式</h3><p>排序后才去重会改变出现顺序；把每个键记进哈希表，就能在读入时判定这是第几次出现。 <a href="K049.html#K049-s2">卡住时回看前置知识</a></p><p>若 7 和 17 恰落同一个桶，可以把 17 当重复吗？</p><details><summary>写完再核对</summary><p>不能。落同桶只缩小需要比较的范围，还得比原键是否相等。</p></details></section><h3 id="K102-s2">2. 从线性查找到“散列定位、原值核验”（16 分钟）</h3>
+<p>顺序去重若每次扫描已见值，最坏 O(n²)。哈希表先散列到少量候选，再用键相等判定是否同一个值。标准 unordered_set 存原键；</p><p>两个键即使落同桶，也不会被当成相等。不要用散列值代替原数作唯一键。</p>
+<p>若键范围很小直接用计数数组；要排序或最坏时间有保证可选 map/set（对数时间）；只要插入、查找，哈希表平均常数时间，但碰撞多时可能退化。</p><p>reserve 减少扩容，并不证明无碰撞。输出首次出现顺序，要在输入流里输出，不能遍历 unordered_set。</p>
+<h3 id="K102-s3">3. 手推（10 分钟）</h3>
+<p>输入 1,6,1,−4,6。用模 5 示意同桶，桶内留原键。读到 1 和 6 都要输出；重复 1 不输出；−4 虽同桶也必须输出。最终 1 6 −4。</p>
+<h3 id="K102-s4">4. 改一点再做（8 分钟）</h3>
+<p>若统计满足 a[i]+a[j]=S 的下标对 i&lt;j，读 a[j] 时，在旧数据里找多少个 S−a[j]；加完才能登记 a[j]，否则 S=2a[j] 时会把自己和自己配成一对。</p>
+<section class="v5main" id="K102-offline-v5"><h3>独立过关：不用打开洛谷</h3><p>报名号序列 7、17、7、−3、17、0，保留第一次出现的顺序，再按该顺序写每个值的次数。</p><details><summary>做完再看结果与错因</summary><p>值 7、17、−3、0；次数 2、2、1、1。 若输出顺序乱了，别直接遍历哈希桶；单独保存第一次出现的顺序。</p></details><p><a href="#K102-reason-v5">卡住时回看本节推导</a> · <a rel="next" href="K103.html">过关后继续下一节</a></p></section><h3 id="K102-s5">5. 洛谷上机实践（先完成离线过关）</h3><p>先读原题，自己写出输入、输出和一道边界样例。用 Dev-C++ 按 C++14 编写，跑过样例再提交。</p><ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P4305">P4305《不重复数字》</a><p class="v4-meta">洛谷哈希/去重题 </p><details><summary>卡住再看：从哪一步入手</summary><p>先确认是否要保留第一次出现的顺序，再决定维护哪些键；不能先排序后直接输出。</p></details></li></ol><h3 id="K102-s6">6. 核对与回补</h3><p>先用手算对照一个最小例和一个边界例。若样例过了但评测未通过，回看本课最小例，找出程序出现不同结果的第一步，再提交。</p><p>暂时不能联网，可先完成课末三个不看答案的建模小例，联网后再补交。手算通过不等于通过原题评测。</p><p>这道题可能在原课末解析中再出现。请先独立提交，再看下面的解析。</p><h3 id="K102-s7">7. 真题解析｜P4305 [JLOI2011] 不重复数字</h3>
+<p><a href="https://www.luogu.com.cn/problem/P4305" rel="noopener noreferrer">题面</a>。最多 50 组，每组 n≤50000，键为 32 位有符号整数。表必须按组清空；insert 返回值的 second 表示是否新插入，新数立刻输出。</p><p>平均 O(n) 时间、O(n) 空间，哈希最坏时间不保证线性。用 1 组 5 个数 1 6 1 −4 6，输出 1 6 −4。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;iostream&gt;
+#include &lt;unordered_set&gt;
+using namespace std;
+int main(){
+    ios::sync_with_stdio(false); cin.tie(nullptr);
+    int T;
+    if(!(cin&gt;&gt;T)) return 0;
+    while(T--){
+        int n; cin&gt;&gt;n;
+        unordered_set&lt;int&gt; seen;
+        seen.reserve(n);
+        bool first=true;
+        while(n--){
+            int x; cin&gt;&gt;x;
+            if(!seen.insert(x).second) continue; // 仅用原键相等去重。
+            if(!first) cout&lt;&lt;&#x27; &#x27;;
+            cout&lt;&lt;x;
+            first=false;
+        }
+        cout&lt;&lt;&#x27;\n&#x27;; // 到下一组时重建集合。
+    }
+}</code></pre></div>
+<section class="v3-practice" id="K102-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：数字做键统计频次</b></p><p>失物招领牌号依次为 17、3、17、100001；哪个号出现两次？</p><details><summary>做过再看：建模提示与核对</summary><p>用牌号作键、次数作值，编号不必连续；17 出现两次。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：一边扫描一边找搭配</b></p><p>价签 [4,7,2,5] 中挑两个不同位置，凑 9 元。按原顺序扫描最早能配成的是哪对？</p><details><summary>做过再看：建模提示与核对</summary><p>每见 x 查已见过的 9−x，再加入 x；读到 2 时与 7 配成。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：前缀相同意味着中间为零</b></p><p>订单净变化 [2,−2,2,−2]，多少个连续时间段净变化为 0？</p><details><summary>做过再看：建模提示与核对</summary><p>前缀为 0、2、0、2、0，统计相同前缀两两成对；3+1=4。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>先做 · 从熟悉的规则入手</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc082/tasks/abc082_b">《Two Anagrams》</a> <span class="v3-source">AtCoder ABC 082 B</span><p>重排后比字典序</p><details><summary>卡住时看一条提示</summary><p>先问要把左串变得尽可能小、右串尽可能大，一次比较即可；可用频次数组或排序构造。</p></details></li><li><a href="https://atcoder.jp/contests/abc155/tasks/abc155_c">《Poll》</a> <span class="v3-source">AtCoder ABC 155 C</span><p>统计最高频的所有字符串</p><details><summary>卡住时看一条提示</summary><p>映射维护每个字符串次数；先得最大次数，再按题目要求输出并列项。</p></details></li></ol><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc233/tasks/abc233_d?lang=en">《Count Interval》</a> <span class="v3-source">AtCoder ABC 233 D</span><p>区间和恰好是 K</p><details><summary>卡住时看一条提示</summary><p>枚举右端点，找此前有几个前缀等于当前前缀减 K；先查再加入，避免空段被统计。</p></details></li></ol><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li><a href="https://www.luogu.com.cn/problem/P8819">《星战》</a> <span class="v3-source">2022 CSP-S 第二轮 第 3 题</span><p>图上操作维护出度；可用随机赋权等方法批量维护</p><details><summary>卡住时看一条提示</summary><p>先独立实现小规模确定性对拍，随机哈希需注明风险。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P9753">《消消乐》</a> <span class="v3-source">2023 CSP-S 第二轮 第 2 题</span><p>栈表示前缀消除状态；把相同状态计对</p><details><summary>卡住时看一条提示</summary><p>先证明可消条件；可比较持久状态编号与哈希。</p></details></li></ol></section><p class="jumps lesson-next"><a href="T16.html#T16">上一节：DP优化与综合建模</a> · <a href="#course-nav">回到课程目录</a> · <a href="K103.html#K103">下一节：字符串哈希与子串比较</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-118">返回目录</a><a rel="prev" href="T16.html">← 上一节</a><a rel="next" href="K103.html">下一节 →</a></nav></div><script src="../assets/js-6b456ebffad3.js" defer></script></body></html>

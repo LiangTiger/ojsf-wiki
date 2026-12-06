@@ -1,0 +1,227 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>完全背包与循环顺序 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-1fa8cd79d320.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K043">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 47 / 144 节 · K043</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-47">返回目录</a><a rel="prev" href="K042.html">← 上一节</a><a rel="next" href="K044.html">下一节 →</a></nav><main><article id="K043" aria-labelledby="K043-heading">
+<h2 id="K043-heading">K043 完全背包与循环顺序</h2><section class="v2" id="K043-v2" aria-labelledby="K043-v2-head">
+<p class="v2-badge">新版 · 一步一步学</p><h3 id="K043-v2-head">完全背包与循环顺序</h3><p class="v2-scene">小卖部有同款本子。假设每本占 2 格、值 3 分，书包一共 6 格。装同一种本子，能不能多装几次？</p>
+<p class="v2-pre">卡在前面的做法，可回看：<a href="K042.html">K042 0-1背包与空间压缩</a>。</p>
+<section id="K043-think"><h4>1. 先用纸笔试</h4><p>如果只备了一本和备货不限，最高价值分别是多少？</p><details><summary>写完再核对</summary><p>3 和 9。差别不是容量，而是同一种东西能用几次。</p></details></section>
+<section id="K043-reason"><h4>2. 沿着同一个问题再想一步</h4><p>算容量 4 时，拿一本后还剩 2。这个 2 的格子可以已经用了同一种本子吗？</p><details class="v2-hint"><summary>卡住时先看一条提示</summary><p>先别管代码。拿走一本的 2 个重量单位，把剩下容量圈出来。再问那里有没有资格继续装同款本子。</p></details><details><summary>试过再看理由</summary><p>可以。正序使容量 2 的新值已写好，再拿一本就从 3 变 6。</p></details><div class="v2-example"><p>画两行容量格。第一行还没看到新物品，都是 0；第二行从小到大填。先遮住下面的表，自己填容量 2、4、6。</p><details><summary>展开过程表核对</summary><div class="v2-table"><table><thead><tr><th scope="col">容量</th><th scope="col">0</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th><th scope="col">6</th></tr></thead><tbody><tr><td>旧行：还没放本子</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>新行：本子可反复拿</td><td>0</td><td>0</td><td>3</td><td>3</td><td>6</td><td>6</td><td>9</td></tr></tbody></table></div><p>容量 4 填 6，不是因为这一格特殊。先拿一本得 3，剩容量 2。容量 2 的新格已经记了另一本的 3，所以 3+3=6。倒着填时，容量 2 的格还没有更新，这一轮就拿不出第二本。</p></details></div></section>
+<figure class="v3-diagram"><figcaption>同一件货能不能再拿一次？</figcaption><svg viewBox='0 0 370 178' role='img' aria-label='旧行容量二四六都是零；新行容量二价值三，用它加三填入新行容量四的价值六。'><text x='38' y='24'>容量</text><text x='143' y='24'>2</text><text x='226' y='24'>4</text><text x='311' y='24'>6</text><text x='20' y='65'>旧行</text><text x='20' y='112'>新行</text><g class='v3-cells'><rect x='117' y='40' width='59' height='35' rx='5'/><rect x='201' y='40' width='59' height='35' rx='5'/><rect x='285' y='40' width='59' height='35' rx='5'/><rect x='117' y='87' width='59' height='35' rx='5'/><rect x='201' y='87' width='59' height='35' rx='5'/><rect x='285' y='87' width='59' height='35' rx='5'/></g><text x='141' y='64'>0</text><text x='225' y='64'>0</text><text x='309' y='64'>0</text><text x='141' y='111'>3</text><text x='225' y='111'>6</text><text x='309' y='111'>?</text><path d='M145 124 Q184 166 225 124 M225 124 l-10 3 m10-3-3 10'/><text x='169' y='171'>+3</text></svg><ol><li><span>条件</span><strong>一件重 2、价值 3，背包上限 6</strong></li><li><span>从小到大</span><strong>容量 2 得 3 → 容量 4 读这个 3 再加 3 → 容量 6 读刚算的 6 再加 3</strong></li><li><span>从大到小</span><strong>先算容量 6，容量 4 仍是旧值 0；本轮最多加一次 3</strong></li></ol><p>亲手把箭头画到被读的格子。无限拿时容量 6 是 9；如果同一物品只能拿一次，答案应是 3。</p></figure><section id="K043-transfer"><h4>3. 不看解答，再做一个</h4><p>物品重 3、值 4，容量 7。用正序还是倒序，最多多少？</p><details><summary>做完看结果与回补</summary><p>正序；可拿两件，值 8。倒序会把它当成这轮最多一件。</p><p>卡在名词或做法：先对照第 1 步的核对；卡在计算或顺序：重新手推第 2 步，不先看代码。 <a href="#K043-think">回到第 1 步</a> · <a href="#K043-reason">回到第 2 步</a></p></details></section>
+</section><p class="v3-quick"><a href="#K043-models">跳到课末建模与选做题 ↓</a></p><h3 class="v2-next">继续：程序、练习和课末题</h3><p class="migration"><a href="K043-demo.html">打开容量遍历方向交互练习</a>（与本课独立，可反复演示）</p>
+<p class="jumps" aria-label="本课跳转"><a href="#K043-offline-v5">独立过关</a> · <a href="#K043-s6">核对与回补</a> · <a href="#K043-s7">课末题</a></p>
+<p><strong>学完要能做到：</strong> 一个物品能反复拿时，你能算出最优值，能解释「为什么必须先更新小容量」，也能给出一个抓住倒序错法的测试。</p>
+<p><strong>用法：</strong> 先回 K042 确认“不超过”与“恰好”的初值不同。本课第 1–3 节可以先用纸笔；第 4–5 节用 Dev-C++ 按标准 C++14 编译。</p><p>没有评测账号也能学。第 7 节是真题进阶，不影响基础过关。</p>
+<h3 id="K043-s1">1. 先修快测：容量够，不等于物品够</h3>
+<p>只有一件积木，重量 2、价值 3。背包容量是 6，最多拿到多少价值？先写一个数，再用一句话说为什么。</p>
+<details>
+<summary>核对先修题</summary>
+<p>答案是 3。容量还能剩 4，但唯一一件已被拿走，不能再取。这就是 K042 的 01 背包：每件物品只有「取一次」和「不取」两种选择。</p><p>若你答成 9，先在纸上只画<strong>一件</strong>积木，不要给每个空位画一件。再试容量 4，答案仍然是 3。这两道分清后再往下。</p>
+</details>
+<section class="v5main" id="K043-reason-v5"><h3>先做一道小题，再看公式</h3><p>保留上一课的重量 2、价值 3 和容量 0、2、4、6。只改一个条件：同款不限量。 <a href="K042.html#K042-s2">卡住时回看前置知识</a></p><p>容量 4 时拿了一件后，要读容量 2。先指出读旧行会得到几分，再指出读新行会怎样。</p><details><summary>写完再核对</summary><p>旧行表示不能再拿该款，得到 3；新行允许容量 2 已拿一件，得到 6。先认清读哪一行，再决定方向。</p></details></section><h3 id="K043-s2">2. 先猜：只改库存，答案哪些会变？</h3>
+<p>还是重量 2、价值 3，但仓库里这种积木不限量。容量分别是 0、2、4、6。请填后两格，写出你拿了几件，然后再展开核对。</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">容量</th><th scope="col">0</th><th scope="col">2</th><th scope="col">4</th><th scope="col">6</th></tr></thead>
+<tbody>
+<tr><td>只能拿一件</td><td>0</td><td>3</td><td>3</td><td>3</td></tr>
+<tr><td>可以反复拿</td><td>0</td><td>3</td><td>___</td><td>___</td></tr>
+</tbody></table></div>
+<details>
+<summary>核对：不限库存时的两格</summary>
+<p>填 6、9。容量 4 能装 2 件，容量 6 能装 3 件。这一课先求<strong>总重量不超过上限</strong>的最大价值，不要求把背包填满。比如容量 5 仍然只选两件。重量必须是正整数，可以一件也不选。</p>
+</details>
+<h3 id="K043-s3">3. 逐点理解：同一个式子，为什么方向不同？</h3>
+<h4>知识点 A：先把「拿不拿」变成两个子问题</h4>
+<p>设 F(i,j) 是「只在前 i 类里选，总重量不超过 j，最多获得多少价值」。第 i 类重量 w、价值 v。</p>
+<ul>
+<li><strong>一件当前类都不拿。</strong> 只能从前 i−1 类选，得到上一行的 F(i−1,j)。</li>
+<li><strong>至少拿一件当前类。</strong> 先留出这一件的 w 重量并计入 v；剩下的 j−w 仍可用第 i 类，所以要读<strong>同一行</strong>的 F(i,j−w)。</li>
+</ul>
+<p>两种情况取较大值；容量小于 w 时只考虑第一种。开始一类都没有，所有容量最多拿 0。</p>
+<p>现在画两行。表中第 0 行是「物品还没有加入」，第 1 行是「正在加入这类物品」。先填两个空格，再从空格画箭头到读过的格子：</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">状态／容量</th><th scope="col">0</th><th scope="col">2</th><th scope="col">4</th><th scope="col">6</th></tr></thead>
+<tbody>
+<tr><td>第 0 行：还没加入</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>第 1 行：重量 2、价值 3，可重复</td><td>0</td><td>3</td><td>___</td><td>___</td></tr>
+</tbody></table></div>
+<details>
+<summary>看一格示范，不直接看最后一格</summary>
+<p>现在填「新行，容量 4」这一格。一件本子重量 2，价值 3。</p><p>不放本子：看旧行的容量 4，价值是 0。</p><p>先放一本：价值加 3，还能放重量 2。看新行的容量 2，那里已经记了 3。</p><p>两种做法选大的：max(0, 3+3)=6。试自己填容量 6，画箭头标出它读的是哪格。</p>
+</details>
+<details>
+<summary>核对最后一格和 01 背包的差别</summary>
+<p>完全背包：容量 6 读的是<strong>第 1 行容量 4</strong>，故为 6+3=9。01 背包：拿走唯一一件后，容量 4 不能再用本类，而要读<strong>第 0 行容量 4</strong>，故为 0+3=3。变的不是加 3，而是从哪一行取值。</p>
+</details>
+<h4>知识点 B：只有一行数组，怎样取对上一轮或本轮？</h4>
+<p>把两行压进同一份数组。每轮处理一种物品，更新 dp[j] 时，会比较「原来已有的 dp[j]」和「dp[j−w]+v」。</p>
+<p><strong>先预测：</strong> 若 j 从大到小，算 j=6 时，j=4 已被这一轮改过吗？若从小到大呢？</p>
+<details>
+<summary>核对循环方向</summary>
+<div class="table-scroll"><table><thead><tr><th scope="col">更新方向</th><th scope="col">算容量 6 时，容量 4 的格子</th><th scope="col">只处理这一类后的结果</th></tr></thead>
+<tbody>
+<tr><td>小到大</td><td>已改，是本轮的 6</td><td>9</td></tr>
+<tr><td>大到小</td><td>还没改，是上一轮的 0</td><td>3</td></tr>
+</tbody></table></div>
+<p>完全背包想反复使用本类物品，因此要小到大。01 背包想阻止重复使用，因此通常用大到小的容量更新。这里讨论的是<strong>物品在外层、容量在内层</strong>的一维写法，不能把结论机械套到任意循环结构。</p>
+</details>
+<h4>知识点 C：先确定「不超过」还是「恰好」</h4>
+<p>本课每个容量都允许空选，dp 初值全 0。若题目改成「恰好装满」，容量 5 且只有重量 3 的物品根本不可达；全 0 会让「不可达」和「价值恰好是 0」混在一起。</p><p>此时要另设不可达标记，只把容量 0 初始化为可达，本课基础题先不实现这一变体。</p>
+<h3 id="K043-s4">4. 带着提示练：先补一处，再改一处</h3>
+<p>下面是半成品，请修改容量循环头的两个占位数字。输入一组 <code>V w v</code>（0≤V≤2000、1≤w≤2000、0≤v≤10^9），原样可编译运行，但故意输出 0。</p><p>先预测 <code>6 2 3</code> 修好后应输出什么，再修改。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;vector&gt;
+using namespace std;
+int main() {
+    int V,w;
+    long long v;
+    cin &gt;&gt; V &gt;&gt; w &gt;&gt; v;
+    vector&lt;long long&gt; dp(V+1,0);
+    // 两个数字是占位；修好后让较小容量的本轮值参与更新。
+    for (int j=0;j&lt;=-1;++j) dp[j]=max(dp[j],dp[j-w]+v);
+    cout &lt;&lt; dp[V] &lt;&lt; &#x27;\n&#x27;;
+    return 0;
+}</code></pre></div>
+<details>
+<summary>提示 1：只指出看哪一格</summary>
+<p>更新 dp[j] 之前，先看 dp[j−w] 这一格是不是要在本轮已经更新。</p>
+</details>
+<details>
+<summary>提示 2：再给范围</summary>
+<p>容量不足 w 时装不下；从 w 开始，每次加 1，最后要处理到 V 本身。</p>
+</details>
+<details>
+<summary>核对完整示范程序</summary>
+<p>输入 n、V，再输入 n 对重量、价值，求容量不超过 V 的最大价值。这个程序是上面填空的可运行版本。</p>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;vector&gt;
+using namespace std;
+
+int main() {
+    int n, V;
+    if (!(cin &gt;&gt; n &gt;&gt; V)) return 0;
+    // dp[j] 表示不超过容量 j 的最大价值；空选可行，因此初值为 0。
+    vector&lt;long long&gt; dp(V + 1, 0);
+
+    for (int i = 0; i &lt; n; ++i) {
+        int w;
+        long long v;
+        cin &gt;&gt; w &gt;&gt; v;
+
+        // 从小到大处理，较小容量 j-w 可以已经使用了本类物品。
+        for (int j = w; j &lt;= V; ++j) {
+            // 记录“不再取”与“再取一件”两种选择中的较优值。
+            dp[j] = max(dp[j], dp[j - w] + v);
+        }
+    }
+    cout &lt;&lt; dp[V] &lt;&lt; &#x27;\n&#x27;;
+}</code></pre></div>
+<p>每种物品最多更新 V 个格子，时间 O(nV+n)，额外空间 O(V+1)。用 long long 保存价值；例如 3 件各值十亿，会超过 int。</p>
+</details>
+<p><strong>改一处，不看程序：</strong> 改成重量 3、价值 4、容量 7。写出容量 3 和 6 的来源。如果库存只剩一件，哪个来源变了？</p>
+<details>
+<summary>核对这个变式</summary>
+<p>可重复时，容量 3 从 0 再拿一件得 4；容量 6 从本轮的容量 3，再拿一件得 8；容量 7 可空 1，仍是 8。若只能拿一件，容量 6 不能用这一轮的容量 3 来重复选，最大仍是 4。</p>
+</details>
+<aside class="quiz bag-trace"><h3>逐步演示：同一件物品，怎样读到不同轮次</h3><p>容量 0–6；当前只处理重量 2、价值 3 的一种物品。先预测，再切换两种规则。</p><label>库存规则 <select class="bag-mode"><option value="one">只有一件：倒序</option><option value="many">无限件：正序</option></select></label><pre class="bag-row" aria-label="当前容量表"></pre><p class="bag-state feedback" role="status"></p><button type="button" class="bag-back">上一步</button> <button type="button" class="bag-next">下一步</button> <button type="button" class="bag-reset">重新开始</button></aside>
+<section class="v5main" id="K043-offline-v5"><h3>独立过关：不用打开洛谷</h3><p>社团用最多 10 元买同款可重复拿的奖章：甲款 3 元 4 分，乙款 4 元 5 分。写最大总分及数量；再改成最多 2 元。</p><details><summary>做完再看结果与错因</summary><p>10 元最高 13，甲 2 枚乙 1 枚；2 元最高 0。 若只得到 12，确认每款扫完所有容量，且允许把不同款组合。</p></details><p><a href="#K043-reason-v5">卡住时回看本节推导</a> · <a rel="next" href="K044.html">过关后继续下一节</a></p></section><h3 id="K043-s5">5. 洛谷上机实践（先完成离线过关）</h3><p>先读原题，自己写出输入、输出和一道边界样例。用 Dev-C++ 按 C++14 编写，跑过样例再提交。</p><ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P1616">P1616《疯狂的采药》</a><p class="v4-meta">洛谷完全背包题 </p><details><summary>卡住再看：从哪一步入手</summary><p>同一种药可反复采。先用同一种药能装三次的样例区分正序和倒序，结果可能需要 long long。</p></details></li></ol><h3 id="K043-s6">6. 核对与回补</h3><p>先用手算对照一个最小例和一个边界例。若样例过了但评测未通过，回看本课最小例，找出程序出现不同结果的第一步，再提交。</p><p>暂时不能联网，可先完成课末三个不看答案的建模小例，联网后再补交。手算通过不等于通过原题评测。</p><h3 id="K043-s7">7. 真题解析：从最大价值到金额可达</h3>
+<p>先独立试一个问题：有不限量面额 2、3、4、7，能不能删掉其中两种而不改变能够凑出的金额？写下你删的面额和替代方式，再读下文。</p>
+<h4>K043 课末真题：NOIP 2018 提高组《货币系统》</h4>
+<p><a href="https://qoj.ac/download.php?id=6491&amp;type=statement" rel="noopener noreferrer">原试卷</a> · <a href="https://www.luogu.com.cn/problem/P5020" rel="noopener noreferrer">洛谷 P5020</a></p>
+<p>这道题是本课的进阶。它用到了本课的「正序更新允许重复使用」，又往前走了一步：把「价值最大」变成「能不能凑出」。不会可达性时，可先看 K046 对应章节。</p>
+<h5>1. 读题：最少的不是硬币数，是面额种数</h5>
+<p>每种面额的硬币可以无限使用。两个系统等价，意思是它们能凑出来的<strong>所有金额</strong>相同。我们要在不改变这个集合的前提下，让面额种数尽量少。</p>
+<p>先用面额 2、3、4、7 试一试：删掉 4，原来能凑的 4 怎么办？可以用两个 2。删掉 7 呢？可以用两个 2 和一个 3。用到很多个 4 或 7，也可以把每个逐一换掉。所以留下 2、3 就够。</p>
+<h5>2. 从最直接的办法开始</h5>
+<p>可以试着枚举每一个保留子集，再检验删掉的面额是不是都能用剩下的面额凑出。这样即使只考虑原面额的子集，也有 2 的 n 次方种，就算每次检查很快也不划算。</p><p>更重要的是，题面并没有明说新面额只能选自原集合，正解还要解释为什么不用发明新面额。</p>
+<p>关键观察：凑一个面额 a 时，比 a 大的正数一枚也不能用。把面额从小到大处理，就只需要问「这个面额现在能否由已经保留的小面额凑出来」：</p>
+<ul>
+<li>已经能凑出：不留它，任何使用它的地方都能替换。</li>
+<li>还不能凑出：保留它，再更新它能新增的金额。</li>
+</ul>
+<h5>3. 建模：完全背包里的「恰好可达」</h5>
+<div class="table-scroll"><table><thead><tr><th scope="col">题意</th><th scope="col">程序中的对象</th></tr></thead>
+<tbody>
+<tr><td>面额 a</td><td>完全背包中一类重量为 a 的物品</td></tr>
+<tr><td>同一面额可取无限枚</td><td>容量从小到大更新，允许读取同一轮</td></tr>
+<tr><td>能不能恰好凑出 s</td><td>reach[s] 为真或假</td></tr>
+<tr><td>空选能凑出 0</td><td>reach[0] 初始化为真，其他金额为假</td></tr>
+<tr><td>是否要保留当前面额 a</td><td>用它<strong>更新前</strong>先看 reach[a]</td></tr>
+</tbody></table></div>
+<p>只需要维护到原面额的最大值 M，因为程序只查原面额能不能凑。大于 M 的金额不需要逐个验证：原面额都能由保留面额替换，就可以替换任意金额中用到的每一枚原硬币。</p>
+<p>如果 a 必须保留，处理 s = a, a+1, …, M。能凑出 s-a，就能再加一枚 a 凑出 s。正序让 s-a 可以是<strong>刚用 a 更新出来的</strong>，于是同一面额可以连用。</p>
+<h5>4. 手算和正确性</h5>
+<div class="table-scroll"><table><thead><tr><th scope="col">当前面额</th><th scope="col">更新前能凑出吗</th><th scope="col">处理结果</th></tr></thead>
+<tbody>
+<tr><td>2</td><td>否</td><td>保留。0、2、4、6 可达</td></tr>
+<tr><td>3</td><td>否</td><td>保留。再新增 3、5、7</td></tr>
+<tr><td>4</td><td>是，2+2</td><td>不保留</td></tr>
+<tr><td>7</td><td>是，2+2+3</td><td>不保留</td></tr>
+</tbody></table></div>
+<p><strong>为什么一定最少？</strong> 对每个被保留的面额 a，当时它不能由更小的原面额凑出：更小的原面额要么已经保留，要么本来就能用保留的面额替换。</p><p>假如另一个等价系统没有面额 a，它要凑出 a，只能用它的、严格小于 a 的面额。每个这样的面额又必须能由原系统凑出，并且只能用严格小于 a 的原面额。</p><p>全部替换后，会得到用更小的原面额凑出 a 的方案，矛盾。因此每个被保留的面额都不可缺；保留的这些又足以替换所有原面额，答案最小。</p>
+<h5>5. C++14 参考实现</h5>
+<p>建议先自己写，再展开。重点检查：判断是否保留的位置、reach[0]、从小到大的更新。</p>
+<details>
+<summary>展开完整参考程序</summary>
+<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;vector&gt;
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    int T;
+    if (!(cin &gt;&gt; T)) return 0;
+    while (T--) {
+        int n;
+        cin &gt;&gt; n;
+        vector&lt;int&gt; coins(n);
+        for (int&amp; a : coins) cin &gt;&gt; a;
+
+        // 先处理小面额。更大的正面额不可能参与凑出当前面额。
+        sort(coins.begin(), coins.end());
+        const int M = coins.back();
+        vector&lt;char&gt; reach(M + 1, false);
+
+        // reach[s]：只用已保留的面额，能否恰好凑出金额 s。
+        // 空方案只能凑出 0，不能把其他金额也初始化为可达。
+        reach[0] = true;
+
+        int answer = 0;
+        for (int a : coins) {
+            // 一定要在本轮更新前判断，否则每个面额都会被自己凑出。
+            if (reach[a]) continue;
+            ++answer;
+
+            // 正序允许 reach[s-a] 使用本轮的 a，因此可取多枚 a。
+            for (int s = a; s &lt;= M; ++s) {
+                if (reach[s - a]) reach[s] = true;
+            }
+        }
+        cout &lt;&lt; answer &lt;&lt; &#x27;\n&#x27;;
+    }
+}</code></pre></div>
+</details>
+<p>每组数据排序 O(n log n)，更新最坏 O(nM)，额外空间 O(n+M)。</p>
+<h5>6. 用最小测试定位错法</h5>
+<p>下列为自编测试，并非原题样例。</p>
+<pre><code>4
+4
+2 3 4 7
+2
+2 4
+4
+4 2 2 8
+3
+4 6 9</code></pre>
+<pre><code>2
+1
+1
+3</code></pre>
+<ul>
+<li>第二组输出 2：检查是不是用了倒序，导致两个 2 没凑出 4。</li>
+<li>第三组输出大于 1：先查是否排序，或者能凑出的重复面额有没有跳过。</li>
+<li>输出出现 0：检查是不是先加入这个面额，再查它能不能凑出。</li>
+<li><strong>换题验证</strong>：把面额换成 3、5、6、8、11。先用纸写下哪些必须保留，再运行；请给出每个被删面额的替代写法。</li>
+</ul>
+<section class="v3-practice" id="K043-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：不限量商品选配</b></p><p>仓库有取不完的记事本和文件夹，重量、价值分别为（2，3）和（3，4）。容量不超过 6，价值最高多少？</p><details><summary>做过再看：建模提示与核对</summary><p>允许从本轮已更新过的较小容量再拿同款，所以容量从小往大。选三本记事本得 9。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：恰好付清的最少件数</b></p><p>投币机接受 1、3、4 元硬币，各有无限枚。恰好付 6 元最少投几枚？</p><details><summary>做过再看：建模提示与核对</summary><p>每格是凑出该金额所需的最少枚数，除金额 0 外先记为不可达。两枚 3 元即可。先投 4 元的贪心会要三枚。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：做点心还有限时</b></p><p>面粉 6 勺、时间 7 分钟。A 点心每份耗（2 勺，3 分钟）得 4 分，B 每份耗（3 勺，2 分钟）得 5 分，每种可反复做。最多多少分？</p><details><summary>做过再看：建模提示与核对</summary><p>状态记两种剩余额度，不是只记面粉。枚举 B 做 0、1、2 份，对应最优是 8、9、10 分，所以最高 10 分。两个额度均从小往大，让同一品种可再做。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc118/tasks/abc118_d?lang=en">《Match Matching》</a> <span class="v3-source">AtCoder ABC 118 D</span><p>相同数字可反复选择，但火柴恰好用完</p><details><summary>卡住时看一条提示</summary><p>先用可达状态求指定火柴数能做的最多位数。重建时每位从 9 往下试，检查剩余火柴能否完成剩余长度。</p></details></li></ol><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li><a href="https://www.luogu.com.cn/problem/P14635">《糖果店》</a> <span class="v3-source">2025 NOIP 第 1 题</span><p>最便宜的成对项加单件前缀枚举；关键是交换论证</p><details><summary>卡住时看一条提示</summary><p>一颗看似折价低并不代表能独立无限购买，先构造小反例。</p></details></li></ol></section><p class="jumps lesson-next"><a href="K042.html#K042">上一节：0-1背包与空间压缩</a> · <a href="#course-nav">回到课程目录</a> · <a href="K044.html#K044">下一节：多重背包与二进制拆分</a></p>
+</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-47">返回目录</a><a rel="prev" href="K042.html">← 上一节</a><a rel="next" href="K044.html">下一节 →</a></nav></div><script src="../assets/js-e759e8764b72.js" defer></script></body></html>
