@@ -1,4 +1,5 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>素数筛与线性筛 · V5 自学版</title><link rel="stylesheet" href="../assets/css-f88f9492470a.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K035">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 37 / 144 节 · K035</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-37">返回目录</a><a rel="prev" href="K034.html">← 上一节</a><a rel="next" href="K036.html">下一节 →</a></nav><main><article id="K035" aria-labelledby="K035-heading">
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>素数筛与线性筛 · V5 自学版</title><link rel="stylesheet" href="../assets/css-f88f9492470a.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K035">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 37 / 144 节 · K035</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-37">返回目录</a><a rel="prev" href="K034.html">← 上一节</a><a rel="next" href="K036.html">下一节 →</a></nav><main><article id="K035" aria-labelledby="K035-heading">
 <h2 id="K035-heading">K035 · 素数筛与线性筛</h2><div class="v5main">
 <section id="K035-v2" aria-labelledby="K035-v2-head"><h3 id="K035-v2-head" class="v5label">V5 · 自学正文</h3><p class="v5lead">社团要把编号为质数的同学安排为小组长。给定一整排编号，怎样一次找齐，不让每个同学独自做一次试除？</p><p><strong>先修自查：</strong>知道 1 不是质数，能把一个合数拆出质因数。 <a href="K034.html#K034-s4">回上一节做自查</a></p></section>
 <section id="K035-think"><h3 id="K035-s1">1. 让质数照一整排划去倍数</h3>
@@ -26,7 +27,7 @@ int main() {
     for (int x = 2; x &lt;= n; ++x) {
         if (!composite[x]) ++count;
     }
-    cout &lt;&lt; count &lt;&lt; &#x27;\n&#x27;;
+    cout &lt;&lt; count &lt;&lt; '\n';
 }
 </code></pre>
 <p><strong>先想一想：</strong>n=2 时一轮划去操作都没做，结果为什么不是 0？</p><details><summary>答完再看</summary><p>原来 2 就保留着，没有被任何质数划去。</p></details>
@@ -49,7 +50,7 @@ int main() {
             if (i % p == 0) break;
         }
     }
-    cout &lt;&lt; primes.size() &lt;&lt; &#x27;\n&#x27;;
+    cout &lt;&lt; primes.size() &lt;&lt; '\n';
 }
 </code></pre>
 <p><strong>先想一想：</strong>i=9 时，会标 27 吗？标完 27 后还继续吗？</p><details><summary>答完再看</summary><p>当上限允许时先用 2 标 18，再用 3 标 27；因为 9%3=0，到此就停。</p></details>
@@ -70,7 +71,7 @@ int main() {
 <dt><strong>每次问区间就重新划表</strong></dt><dd>回第 1 步，保证一个上限只建一次筛表，再累计。 <a href="#K035-s1">回第 1 步</a></dd>
 </dl><p><strong>下一节：</strong>筛法避免重复检查。下一节通过平方把相同的乘法成批处理。 <a rel="next" href="K036.html">接着学</a></p></section>
 </div><section class="v5supp" aria-label="正式作业与经典解析"><h3>选做 · 到洛谷提交正式题</h3><p>先做完第 4–5 步的离线过关。下面是外站作业；若同页有详解，它只算跟练，不算独立过关题。</p>
-<ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P3383">P3383《【模板】线性筛素数》</a><p class="v4-meta">洛谷模板题 </p><details><summary>卡住再看：从哪一步入手</summary><p>先解释每个合数为什么只会被标记一次；输出时注意题号要求的是第 k 个质数，不是整数 k 是否为质数。</p></details></li></ol>
+<section class="v52-exercises" id="K035-v52-main"><h4>上机主练 · 课后提交</h4><p>先独立完成本节的纸笔或离线过关，再打开原题核对输入、输出和数据范围。</p><ol class="v4-tasks v52-tasks"><li data-v52-problem="P3912"><a href="https://www.luogu.com.cn/problem/P3912" rel="noopener noreferrer">P3912 素数个数</a><p>先验证 1 不是质数、N 恰为质数，再根据数据范围选择筛法。</p></li></ol></section><section class="v52-exercises" id="K035-v52-extra"><h4>提高选做 · 基础过关后再做</h4><p>这些题可能把本节与前后知识结合。不影响本节基础过关。</p><ol class="v4-tasks v52-tasks"><li data-v52-problem="P1835"><a href="https://www.luogu.com.cn/problem/P1835" rel="noopener noreferrer">P1835 素数密度</a><p>当右端点大但区间较短时，只存要查的这段以及足够小的质数。</p></li></ol></section><details class="v52-prior"><summary>原有题目 · 复习或拓展</summary><p>这里保留部分旧题供复习。与同页解析重复的题只算跟练。</p><ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P3383">P3383《【模板】线性筛素数》</a><p class="v4-meta">洛谷模板题 </p><details><summary>卡住再看：从哪一步入手</summary><p>先解释每个合数为什么只会被标记一次；输出时注意题号要求的是第 k 个质数，不是整数 k 是否为质数。</p></details></li></ol></details>
 <details class="v5classic"><summary>看课末经典题解析（先独立试做）</summary>
 <h3 id="K035-s7">7. 经典训练题解析：线性筛素数</h3>
 <p><a href="https://www.luogu.com.cn/problem/P3383" rel="noopener noreferrer">洛谷 P3383 · 线性筛素数</a>。输入 n、q，接 q 个 k，输出不大于 n 的第 k 个质数，每问一行，保证存在。规模到 n=10^8、q≤10^6。例 <code>20 3 1 4 8</code> 输出 2、7、19。</p>
@@ -98,7 +99,7 @@ int main() {
     for (int j=0;j&lt;q;++j) {
         int k;
         cin &gt;&gt; k;
-        cout &lt;&lt; primes[k-1] &lt;&lt; &#x27;\n&#x27;;
+        cout &lt;&lt; primes[k-1] &lt;&lt; '\n';
     }
     return 0;
 }</code></pre></div>
@@ -106,5 +107,5 @@ int main() {
 </details>
 
 </details></section>
-<section class="v3-practice" id="K035-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：标掉倍数得到质数</b></p><p>在 2 到 15 号柜里选质数编号。有哪些？</p><details><summary>做过再看：建模提示与核对</summary><p>从每个未标的素数平方开始标倍数；2、3、5、7、11、13。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：重复多次查询质数</b></p><p>学生要查 9、11、15 和 17 是否是素数。怎样只筛一次？</p><details><summary>做过再看：建模提示与核对</summary><p>筛到最大查询 17，再读表；否、是、否、是。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：用最小质因数重建设计</b></p><p>若筛表记录 24 的最小质因数为 2，如何用表得到完整分解？</p><details><summary>做过再看：建模提示与核对</summary><p>反复查当前数的小质因数并整除，24→12→6→3→1；2³×3。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc084/tasks/abc084_d?lang=en">《2017-like Number》</a> <span class="v3-source">AtCoder ABC 084 D</span><p>双重素数性质与区间计数</p><details><summary>卡住时看一条提示</summary><p>先筛出素数，逐个标记满足两个素性条件的位置；多次区间询问不用重复判素。</p></details></li><li><a href="https://atcoder.jp/contests/abc162/tasks/abc162_e">《Sum of gcd of Tuples (Hard)》</a> <span class="v3-source">AtCoder ABC 162 E</span><p>每个 GCD 的确切计数</p><details><summary>卡住时看一条提示</summary><p>先数所有数都被 g 整除的序列，再按倍数从大到小减去 GCD 严格更大的序列。</p></details></li></ol><details class="v3-more"><summary>本档还有 1 道选做赛题</summary><ol class="v3-reals" start="3"><li><a href="https://www.luogu.com.cn/problem/P9750">《一元二次方程》</a> <span class="v3-source">2023 CSP-J 第二轮 第 3 题</span><p>整数判别式、提取平方因子、分数约分、严格格式</p><details><summary>卡住时看一条提示</summary><p>先分根的类型，再做输出；不可只用浮点串代替精确表达。</p></details></li></ol></details><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li><a href="https://www.luogu.com.cn/problem/P7960">《报数》</a> <span class="v3-source">2021 NOIP 第 1 题</span><p>含特定数字的倍数标记；批量查询下一合法值</p><details><summary>卡住时看一条提示</summary><p>先证明跳过已标的基数为何不漏，再做后继数组。</p></details></li></ol></section><p class="jumps lesson-next"><a href="K034.html#K034">上一节：GCD和质因数分解</a> · <a href="#course-nav">回到课程目录</a> · <a href="K036.html#K036">下一节：模运算与快速幂</a></p>
+<section class="v3-practice" id="K035-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：标掉倍数得到质数</b></p><p>在 2 到 15 号柜里选质数编号。有哪些？</p><details><summary>做过再看：建模提示与核对</summary><p>从每个未标的素数平方开始标倍数；2、3、5、7、11、13。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：重复多次查询质数</b></p><p>学生要查 9、11、15 和 17 是否是素数。怎样只筛一次？</p><details><summary>做过再看：建模提示与核对</summary><p>筛到最大查询 17，再读表；否、是、否、是。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：用最小质因数重建设计</b></p><p>若筛表记录 24 的最小质因数为 2，如何用表得到完整分解？</p><details><summary>做过再看：建模提示与核对</summary><p>反复查当前数的小质因数并整除，24→12→6→3→1；2³×3。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li data-v53-problem="B2128" data-v53-match="同单元迁移"><a href="https://www.luogu.com.cn/problem/B2128" rel="noopener noreferrer">B2128 《素数个数》</a><details><summary>卡住时看一条提示</summary><p>先固定如何判素，再数区间内的质数；不必每个查询重做相同的判定。</p></details></li></ol><details class="v3-more"><summary>本档还有 1 道选做赛题</summary><ol class="v3-reals" start="3"><li><a href="https://www.luogu.com.cn/problem/P9750">《一元二次方程》</a> <span class="v3-source">2023 CSP-J 第二轮 第 3 题</span><p>整数判别式、提取平方因子、分数约分、严格格式</p><details><summary>卡住时看一条提示</summary><p>先分根的类型，再做输出；不可只用浮点串代替精确表达。</p></details></li></ol></details><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li><a href="https://www.luogu.com.cn/problem/P7960">《报数》</a> <span class="v3-source">2021 NOIP 第 1 题</span><p>含特定数字的倍数标记；批量查询下一合法值</p><details><summary>卡住时看一条提示</summary><p>先证明跳过已标的基数为何不漏，再做后继数组。</p></details></li></ol></section><p class="jumps lesson-next"><a href="K034.html#K034">上一节：GCD和质因数分解</a> · <a href="#course-nav">回到课程目录</a> · <a href="K036.html#K036">下一节：模运算与快速幂</a></p>
 </article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-37">返回目录</a><a rel="prev" href="K034.html">← 上一节</a><a rel="next" href="K036.html">下一节 →</a></nav></div><script src="../assets/js-dfd79f1fa5fa.js" defer></script></body></html>

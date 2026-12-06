@@ -1,4 +1,5 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>二维前缀和与二维差分 · V5 自学版</title><link rel="stylesheet" href="../assets/css-f88f9492470a.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K031">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 33 / 144 节 · K031</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-33">返回目录</a><a rel="prev" href="K030.html">← 上一节</a><a rel="next" href="K032.html">下一节 →</a></nav><main><article id="K031" aria-labelledby="K031-heading">
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>二维前缀和与二维差分 · V5 自学版</title><link rel="stylesheet" href="../assets/css-f88f9492470a.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K031">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 33 / 144 节 · K031</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-33">返回目录</a><a rel="prev" href="K030.html">← 上一节</a><a rel="next" href="K032.html">下一节 →</a></nav><main><article id="K031" aria-labelledby="K031-heading">
 <h2 id="K031-heading">K031 · 二维前缀和与二维差分</h2><div class="v5main">
 <section id="K031-v2" aria-labelledby="K031-v2-head"><h3 id="K031-v2-head" class="v5label">V5 · 自学正文</h3><p class="v5lead">看校园绿地的方格图。有人问一块矩形里有多少棵树，也有人要给一个矩形每格加相同的浇水量。两件事分别怎样少算几次？</p><p><strong>先修自查：</strong>会用 K029 解释‘两张累计单相减’，会用 K030 解释结束位置。 <a href="K030.html#K030-s4">回上一节做自查</a></p></section>
 <section id="K031-think"><h3 id="K031-s1">1. 先做查询：两个被减的条带会相交</h3>
@@ -29,10 +30,10 @@ int main() {
         for (int c = 1; c &lt;= C; ++c) {
             // 上、左的格子已还原，左上重叠部分扣一次。
             d[r][c] += d[r - 1][c] + d[r][c - 1] - d[r - 1][c - 1];
-            if (c != 1) cout &lt;&lt; &#x27; &#x27;;
+            if (c != 1) cout &lt;&lt; ' ';
             cout &lt;&lt; d[r][c];
         }
-        cout &lt;&lt; &#x27;\n&#x27;;
+        cout &lt;&lt; '\n';
     }
 }
 </code></pre>
@@ -43,7 +44,9 @@ int main() {
 <p><strong>先想一想：</strong>如果既要批量浇水，又要在所有操作完成后查矩形浇水量，顺序是什么？</p><details><summary>答完再看</summary><p>先累加差分还原每个格子的水量，再对还原的格子另建一张二维前缀表，最后查询。</p></details>
 </section>
 <aside class="quiz"><form data-correct="1" data-good="对，两次取消相交的部分需要补回一次。" data-bad="用一张小网格看右下角：来自横、竖的取消在此处同时生效。"><fieldset><legend>点一下自测：给闭矩形涂色，右下取消的交叠角 (x2+1,y2+1) 该记什么？</legend><label><input required type="radio" name="answer" value="0"> 减 1</label><label><input required type="radio" name="answer" value="1"> 加 1</label><label><input required type="radio" name="answer" value="2"> 不用标记</label></fieldset><button type="submit">检查答案</button><p class="feedback" id="K031-feedback" role="status"></p></form></aside>
-<aside class="quiz delta-trace"><h3>逐步演示：四个角怎样抵消</h3><p>在 2×3 网格给 (1,2)–(2,3) 加 1。下表多画第 3 行和第 4 列作哨兵。先预测下一次写在哪格、写什么，再点下一步。</p><p class="delta-state feedback" role="status">初始四角都还没写。</p><pre class="delta-matrix" aria-label="差分表">0 0 0 0&#10;0 0 0 0&#10;0 0 0 0</pre><button type="button" class="delta-back" disabled>上一步</button> <button type="button" class="delta-next">下一步</button> <button type="button" class="delta-reset" disabled>重新开始</button></aside>
+<aside class="quiz delta-trace"><h3>逐步演示：四个角怎样抵消</h3><p>在 2×3 网格给 (1,2)–(2,3) 加 1。下表多画第 3 行和第 4 列作哨兵。先预测下一次写在哪格、写什么，再点下一步。</p><p class="delta-state feedback" role="status">初始四角都还没写。</p><pre class="delta-matrix" aria-label="差分表">0 0 0 0
+0 0 0 0
+0 0 0 0</pre><button type="button" class="delta-back" disabled>上一步</button> <button type="button" class="delta-next">下一步</button> <button type="button" class="delta-reset" disabled>重新开始</button></aside>
 <section id="K031-s4"><h3>4. 独立过关：绿地积水检查</h3>
 <p>输入 R C m q，再输入 m 条 r1 c1 r2 c2 x，最后 q 条 r1 c1 r2 c2。绿地原来没有积水；每次把矩形每格水量加 x。全部增加完成后，每问输出该矩形内每格水量的总和（R、C 为 1 至 200，m、q 为 0 至 10000，x 为 0 至 10000；矩形端点均合法，含边界）。</p><p><strong>样例输入</strong></p><pre>2 3 2 2
 1 2 2 3 4
@@ -60,7 +63,7 @@ int main() {
 <dt><strong>对着还原表减四角</strong></dt><dd>回第 3 步，查和之前要对还原后的单格再建一张表。 <a href="#K031-s3">回第 3 步</a></dd>
 </dl><p><strong>下一节：</strong>前缀表适合指定区间。下一节让区间随着左右边界走，自己找出满足条件的最长一段。 <a rel="next" href="K032.html">接着学</a></p></section>
 </div><section class="v5supp" aria-label="正式作业与经典解析"><h3>选做 · 到洛谷提交正式题</h3><p>先做完第 4–5 步的离线过关。下面是外站作业；若同页有详解，它只算跟练，不算独立过关题。</p>
-<ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P2004">P2004《领地选择》</a><p class="v4-meta">洛谷二维前缀和题 </p><details><summary>卡住再看：从哪一步入手</summary><p>每个候选正方形用四项前缀算分，先画一张格图解释重叠的角为什么要加回来。</p></details></li><li><b>第 2 题：</b><a href="https://www.luogu.com.cn/problem/P3397">P3397《地毯》</a><p class="v4-meta">洛谷二维差分题 </p><details><summary>卡住再看：从哪一步入手</summary><p>每块地毯增加一个闭矩形。先用 2×2 手算四个角的记号，再写还原步骤。</p></details></li></ol>
+<section class="v52-exercises" id="K031-v52-main"><h4>上机主练 · 课后提交</h4><p>先独立完成本节的纸笔或离线过关，再打开原题核对输入、输出和数据范围。</p><ol class="v4-tasks v52-tasks"><li data-v52-problem="P5542"><a href="https://www.luogu.com.cn/problem/P5542" rel="noopener noreferrer">P5542 [USACO19FEB] Painting The Barn S</a><p>把每块粉刷的矩形变为四角记号，并区分坐标边与格子。</p></li></ol></section><details class="v52-prior"><summary>原有题目 · 复习或拓展</summary><p>这里保留部分旧题供复习。与同页解析重复的题只算跟练。</p><ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P2004">P2004《领地选择》</a><p class="v4-meta">洛谷二维前缀和题 </p><details><summary>卡住再看：从哪一步入手</summary><p>每个候选正方形用四项前缀算分，先画一张格图解释重叠的角为什么要加回来。</p></details></li><li><b>第 2 题：</b><a href="https://www.luogu.com.cn/problem/P3397">P3397《地毯》</a><p class="v4-meta">洛谷二维差分题 </p><details><summary>卡住再看：从哪一步入手</summary><p>每块地毯增加一个闭矩形。先用 2×2 手算四个角的记号，再写还原步骤。</p></details></li></ol></details>
 <details class="v5classic"><summary>看课末经典题解析（先独立试做）</summary>
 <h3 id="K031-s7">7. 经典训练题解析：地毯</h3>
 <p><a href="https://www.luogu.com.cn/problem/P3397" rel="noopener noreferrer">洛谷 P3397 · 地毯</a>。n×n 的网格放 m 块地毯，每块以左上、右下两格定闭矩形，n,m≤1000。输出每格被覆盖的次数，可为 0。</p><p>例 2×2，覆盖 (1,1)–(1,2) 及 (1,2)–(2,2)，输出 <code>1 2</code>、<code>0 1</code> 两行。</p>
@@ -87,10 +90,10 @@ int main() {
     for (int r=1;r&lt;=n;++r) {
         for (int c=1;c&lt;=n;++c) {
             d[r][c]+=d[r-1][c]+d[r][c-1]-d[r-1][c-1];
-            if (c&gt;1) cout &lt;&lt; &#x27; &#x27;;
+            if (c&gt;1) cout &lt;&lt; ' ';
             cout &lt;&lt; d[r][c];
         }
-        cout &lt;&lt; &#x27;\n&#x27;;
+        cout &lt;&lt; '\n';
     }
     return 0;
 }</code></pre></div>
@@ -98,5 +101,5 @@ int main() {
 </details>
 
 </details></section>
-<section class="v3-practice" id="K031-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：查询矩形总数</b></p><p>菜园 3×3，三行依次 1 2 0、3 1 4、0 2 1。问右下角 2×2 收成。</p><details><summary>做过再看：建模提示与核对</summary><p>用大前缀减顶部和左侧，再加回重复减的角；答案 8。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：比较固定长宽窗</b></p><p>储物格两行是 1 0 3、2 4 0。宽两列、高两行的箱子放在哪两列能覆盖最大总数？</p><details><summary>做过再看：建模提示与核对</summary><p>枚举窗口左上角，矩形和分别 7、7；两处并列。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：批量给矩形喷洒</b></p><p>3×3 地块，先喷左上 2×2，再喷右下 2×2。喷了两次的是哪个格子？只需记录哪类位置？</p><details><summary>做过再看：建模提示与核对</summary><p>每次更新记四个差分角，二维前缀恢复；仅中心 (2,2) 两次。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc203/tasks/abc203_d?lang=en">《Pond》</a> <span class="v3-source">AtCoder ABC 203 D</span><p>小窗中位数的阈值判定</p><details><summary>卡住时看一条提示</summary><p>固定阈值，把格子改写为是否超过阈值；任何 K×K 窗能用二维前缀和快速计数。</p></details></li><li><a href="https://atcoder.jp/contests/abc213/tasks/abc213_c">《Reorder Cards》</a> <span class="v3-source">AtCoder ABC 213 C</span><p>删除没有牌的行列后，用相对排名重新编号</p><details><summary>卡住时看一条提示</summary><p>原行值和列值分别排序去重。牌的新坐标是二者在各自排名表中的位置，不是它在输入中的序号。</p></details></li></ol><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li><a href="https://www.luogu.com.cn/problem/P8865">《种花》</a> <span class="v3-source">2022 NOIP 第 1 题</span><p>网格枚举向后缀计数、按形状和约束统计贡献</p><details><summary>卡住时看一条提示</summary><p>先画低维小网格，确定形状交点与上、下、右贡献。</p></details></li></ol></section><p class="jumps lesson-next"><a href="K030.html#K030">上一节：一维差分与批量修改</a> · <a href="#course-nav">回到课程目录</a> · <a href="K032.html#K032">下一节：双指针与滑动窗口</a></p>
+<section class="v3-practice" id="K031-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：查询矩形总数</b></p><p>菜园 3×3，三行依次 1 2 0、3 1 4、0 2 1。问右下角 2×2 收成。</p><details><summary>做过再看：建模提示与核对</summary><p>用大前缀减顶部和左侧，再加回重复减的角；答案 8。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：比较固定长宽窗</b></p><p>储物格两行是 1 0 3、2 4 0。宽两列、高两行的箱子放在哪两列能覆盖最大总数？</p><details><summary>做过再看：建模提示与核对</summary><p>枚举窗口左上角，矩形和分别 7、7；两处并列。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：批量给矩形喷洒</b></p><p>3×3 地块，先喷左上 2×2，再喷右下 2×2。喷了两次的是哪个格子？只需记录哪类位置？</p><details><summary>做过再看：建模提示与核对</summary><p>每次更新记四个差分角，二维前缀恢复；仅中心 (2,2) 两次。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li data-v53-problem="P1496" data-v53-match="同单元迁移"><a href="https://www.luogu.com.cn/problem/P1496" rel="noopener noreferrer">P1496 《火烧赤壁》</a><details><summary>卡住时看一条提示</summary><p>排序压缩端点，但区间答案仍使用原坐标差，不能用名次差算长度。</p></details></li></ol><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li><a href="https://www.luogu.com.cn/problem/P8865">《种花》</a> <span class="v3-source">2022 NOIP 第 1 题</span><p>网格枚举向后缀计数、按形状和约束统计贡献</p><details><summary>卡住时看一条提示</summary><p>先画低维小网格，确定形状交点与上、下、右贡献。</p></details></li></ol></section><p class="jumps lesson-next"><a href="K030.html#K030">上一节：一维差分与批量修改</a> · <a href="#course-nav">回到课程目录</a> · <a href="K032.html#K032">下一节：双指针与滑动窗口</a></p>
 </article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-33">返回目录</a><a rel="prev" href="K030.html">← 上一节</a><a rel="next" href="K032.html">下一节 →</a></nav></div><script src="../assets/js-dfd79f1fa5fa.js" defer></script></body></html>

@@ -1,4 +1,5 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>字符串哈希与子串比较 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K103">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 119 / 144 节 · K103</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-119">返回目录</a><a rel="prev" href="K102.html">← 上一节</a><a rel="next" href="K104.html">下一节 →</a></nav><main><article id="K103" aria-labelledby="K103-heading">
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>字符串哈希与子串比较 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K103">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 119 / 144 节 · K103</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-119">返回目录</a><a rel="prev" href="K102.html">← 上一节</a><a rel="next" href="K104.html">下一节 →</a></nav><main><article id="K103" aria-labelledby="K103-heading">
 <h2 id="K103-heading">第 119 节｜K103 字符串哈希与子串比较</h2><section class="v2" id="K103-v2" aria-labelledby="K103-v2-head">
 <p class="v2-badge">新版 · 一步一步学</p><h3 id="K103-v2-head">字符串哈希与子串比较</h3><p class="v2-scene">两个同学的长书单要反复比较其中一小段，不想次次逐个字看。</p>
 <p class="v2-pre">卡在前面的做法，可回看：<a href="K029.html">K029 一维前缀和与区间统计</a>、<a href="K036.html">K036 模运算与快速幂</a>、<a href="K102.html">K102 数值哈希与哈希表</a>。</p>
@@ -12,53 +13,63 @@
 <p>字符串 ababa，问第 1–3 与第 3–5 是否一样。直接逐字是 aba=aba；多次长区间比较时再考虑预处理。不同长度不要只看哈希。</p>
 <section class="v5main" id="K103-reason-v5"><h3>先做一道小题，再看公式</h3><p>像前缀和一样，子串指纹由两个前缀得到。不同处在于：被切掉的前缀在完整串里被乘过几次，要先乘同样的次数。 <a href="K029.html#K029-s2">卡住时回看前置知识</a></p><p>字母 A=1、B=2，进位基数 10、不取模。BAA 的前缀值是 2、21、211。要取末两位 AA，为什么用 211−2×100？</p><details><summary>写完再核对</summary><p>第一个 B 在三位数中占百位；扣掉 200，留下 11。直接减 2 会扣错位置。</p></details></section><h3 id="K103-s2">2. 从前缀到区间（16 分钟）</h3>
 <p>把 a…z 映射为 1…26。设 H[0]=0，H[i]=(H[i−1]×B+code(s[i])) mod M，pow[k]=B^k mod M。</p><p>对 1 基闭区间 [l,r]，指纹是 H[r]−H[l−1]×pow[r−l+1] 再规范到 [0,M)。</p><p>减去的是“左前缀移到最终位置后”的值，余下权次只和子串自身长度有关。</p>
-<p>先比较长度，再比较两个模数下的指纹。相同字符串一定同指纹；反过来可能碰撞。下列双模参数是固定的，不给任意输入零碰撞保证；</p><p>要确定性做精确比较，单模式串匹配更合适用下一节 KMP。不要把此处字符串指纹与上一节“哈希表保存原键”混为一谈。</p>
+<p>先比较长度，再比较两个模数下的指纹。相同字符串一定同指纹；反过来可能碰撞。两个模数可以降低误判机会，但固定双模并不保证任意输入都无碰撞。</p><p>要确定性做精确比较，单模式串匹配更合适用下一节 KMP。不要把此处字符串指纹与上一节“哈希表保存原键”混为一谈。</p>
 <h3 id="K103-s3">3. 小模手算（12 分钟）</h3>
 <p>a=1、b=2，B=3、M=11。ababa 的 H[0…5] 为 [0,1,5,5,6,8]；pow[3]=5。取 [1,3]：5；</p><p>取 [3,5]：8−5×5=−17，模 11 也是 5。注意示范小模容易碰撞：请对比 aa 和 bi：两者不同，但同长同指纹。先口算，再到第 6 节核对。</p>
 <aside class="quiz walkthrough new-walk" data-kind="collision"><h4>交互手推 · 先预测，再点下一步</h4><pre class="walk-state" aria-label="当前步骤数据"></pre><p class="walk-feedback" role="status"></p><button type="button" class="walk-back" disabled>上一步</button> <button type="button" class="walk-next">下一步</button> <button type="button" class="walk-reset" disabled>重新开始</button><noscript>脚本未运行，仍可按本节第 3 部分在纸上演算。</noscript></aside>
 <h3 id="K103-s4">4. 改一点再做（8 分钟）</h3>
 <p>如果目标题只问“某位置开始是否匹配模式串”，对每个可容纳模式的起点查一次指纹；相邻窗口可以重叠。若题目规定必须完全精确，不应单凭相同指纹宣告通过。</p>
-<section class="v5main" id="K103-offline-v5"><h3>独立过关：不用打开洛谷</h3><p>编码 A=1、B=2，BABA 的基数 10 指纹 2121。分别求位置 1–2、2–3、3–4 的不取模指纹，指出哪两段相同。</p><details><summary>做完再看结果与错因</summary><p>依次 21、12、21；第 1 段和第 3 段相同。真实取模下相同指纹不必然保证相同字符串。 若算短串时总差一个数量级，先圈出子串长度，再写左前缀要乘几次基数。</p></details><p><a href="#K103-reason-v5">卡住时回看本节推导</a> · <a rel="next" href="K104.html">过关后继续下一节</a></p></section><h3 id="K103-s5">5. 洛谷上机实践（先完成离线过关）</h3><p>先读原题，自己写出输入、输出和一道边界样例。用 Dev-C++ 按 C++14 编写，跑过样例再提交。</p><ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P3370">P3370《【模板】字符串哈希》</a><p class="v4-meta">洛谷模板题 </p><details><summary>卡住再看：从哪一步入手</summary><p>字符串用完整内容判重；若用哈希，说明碰撞风险及如何验证同哈希的不同字符串。</p></details></li></ol><h3 id="K103-s6">6. 核对与回补</h3><p>先用手算对照一个最小例和一个边界例。若样例过了但评测未通过，回看本课最小例，找出程序出现不同结果的第一步，再提交。</p><p>暂时不能联网，可先完成课末三个不看答案的建模小例，联网后再补交。手算通过不等于通过原题评测。</p><h3 id="K103-s7">7. 经典题解析｜CSES String Matching</h3>
-<p><a href="https://cses.fi/problemset/task/1753" rel="noopener noreferrer">原题</a>。输入文本和模式两行，小写字母，长度至多 10^6。构建文本前缀和模式的整体指纹，逐窗口比较。模式比文本长直接输出 0。aba 在 ababa 中出现两次；</p><p>O(n+m) 时间，O(n) 额外空间。这里展示双哈希解法，不把它称作确定性算法。</p>
-<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;iostream&gt;
+<section class="v5main" id="K103-offline-v5"><h3>独立过关：不用打开洛谷</h3><p>编码 A=1、B=2，BABA 的基数 10 指纹 2121。分别求位置 1–2、2–3、3–4 的不取模指纹，指出哪两段相同。</p><section><h4>独立编程：快速筛掉不等的片段</h4><p>读入一个小写字母串（长度 1–200000）、询问数 q（1–200000），接着每行给两个合法的 1 基闭区间。用前缀指纹在 O(1) 内检查长度和归一化指纹；不同输出 DIFFERENT，相同只能输出 CANDIDATE。预处理 O(n)，没有要求判定所有候选必然相等。</p>
+<p>试字符串 <code>abacaba</code>，依次比较 [1,3] 与 [5,7]、[1,3] 与 [3,5]、[1,1] 与 [1,2]。再用课内小模 B=3、M=11 测字符串 <code>aabi</code> 的 [1,2] 与 [3,4]。</p><details><summary>写完再核对</summary><p>依次为 CANDIDATE、DIFFERENT、DIFFERENT；小模测试应为 CANDIDATE，因为 aa、bi 同长同指纹。若同一片段换位置后指纹不同，回看 <a href="#K103-s2">移除旧前缀的公式</a>。</p></details></section><details><summary>做完再看结果与错因</summary><p>依次 21、12、21；第 1 段和第 3 段相同。真实取模下相同指纹不必然保证相同字符串。 若算短串时总差一个数量级，先圈出子串长度，再写左前缀要乘几次基数。</p></details><p><a href="#K103-reason-v5">卡住时回看本节推导</a> · <a rel="next" href="K104.html">过关后继续下一节</a></p></section><h3 id="K103-s5">5. 洛谷上机实践（先完成离线过关）</h3><p>先读原题，自己写出输入、输出和一道边界样例。用 Dev-C++ 按 C++14 编写，跑过样例再提交。</p><section class="v52-exercises" id="K103-v52-main"><h4>洛谷热身 · 双向前缀与后缀</h4><p>先独立完成本节的纸笔或离线过关，再打开原题核对输入、输出和数据范围。</p><ol class="v4-tasks v52-tasks"><li data-v52-problem="P2957"><a href="https://www.luogu.com.cn/problem/P2957" rel="noopener noreferrer">P2957 [USACO09OCT] Barn Echoes G</a><p>热身：A 的前缀与 B 的后缀、B 的前缀与 A 的后缀，两边都查；0 表示没有重合。长度最多 80，可以逐字比较。做对只说明理解了边界，还不能证明会写区间指纹。</p></li></ol></section><details class="v52-prior"><summary>原有题目 · 复习或拓展</summary><p>这里保留部分旧题供复习。与同页解析重复的题只算跟练。</p><ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P3370">P3370《【模板】字符串哈希》</a><p class="v4-meta">洛谷模板题 </p><details><summary>卡住再看：从哪一步入手</summary><p>字符串用完整内容判重；若用哈希，说明碰撞风险及如何验证同哈希的不同字符串。</p></details></li></ol></details><h3 id="K103-s6">6. 核对与回补</h3><p>先用手算对照一个最小例和一个边界例。若样例过了但评测未通过，回看本课最小例，找出程序出现不同结果的第一步，再提交。</p><p>暂时不能联网，可先完成课末三个不看答案的建模小例，联网后再补交。手算通过不等于通过原题评测。</p><h3 id="K103-s7">7. 洛谷题解析｜P10479 匹配统计（确定性进阶）</h3>
+<p><a href="https://www.luogu.com.cn/problem/P10479" rel="noopener noreferrer">P10479 匹配统计</a>。固定 A 的一个起点，从这里与 B 开头逐字比，第一次不同就停。每个起点只把实际匹配长度记一次。询问的是“恰好”，不是“至少”。</p><section><h4>先用短例确认统计对象</h4><p>A=ababa，B=aba。从 A 的五个起点分别匹配 3、0、3、0、1 个字符。问长度 3，答案 2；问 0，答案也为 2。逐字比较可以验证小例，但大量重复字母会让它太慢。</p>
+<h4>再把重复的比较省下来</h4><p>把 B、分隔符、A 连起来。z[i] 是“从 i 出发”匹配整个拼接串开头的长度。分隔符不属于任何字符，所以 A 区域的 z 值不会越过 B 的末端。只数 A 区域。</p>
+<p>维护一段已和开头相同的窗口 [left,right)。若 i 在窗内，先抄开头对应位置 i−left 已匹配的长度，最多抄到右边界；窗内若已有明确的不同字符就停，否则再向后比较。每次真正向窗外多匹配一位，右边界都至少多走一位，所以总时间 O(n+m+q)、空间 O(n+m)。这段是进阶，不影响上面的哈希独立过关。</p></section><div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
 #include &lt;string&gt;
-#include &lt;utility&gt;
 #include &lt;vector&gt;
 using namespace std;
-struct Hash{
-    static constexpr long long base=911382323;
-    long long mod;
-    vector&lt;long long&gt; H,P;
-    Hash(const string&amp; s,long long m):mod(m),H(s.size()+1),P(s.size()+1,1){
-        for(size_t i=1;i&lt;=s.size();++i){
-            H[i]=(H[i-1]*base+s[i-1]-&#x27;a&#x27;+1)%mod;
-            P[i]=P[i-1]*base%mod;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n, m, q;
+    string a, b;
+    if (!(cin &gt;&gt; n &gt;&gt; m &gt;&gt; q &gt;&gt; a &gt;&gt; b)) return 0;
+
+    // 用 -1 作分隔符；字符转成非负整数，比较不可能跨过 B 的末端。
+    vector&lt;int&gt; s;
+    s.reserve(n + m + 1);
+    for (unsigned char c : b) s.push_back(c);
+    s.push_back(-1);
+    for (unsigned char c : a) s.push_back(c);
+
+    int len = static_cast&lt;int&gt;(s.size());
+    vector&lt;int&gt; z(len, 0);
+    int left = 0, right = 0;  // 已知与开头相同的最靠右窗口 [left, right)。
+    for (int i = 1; i &lt; len; ++i) {
+        if (i &lt; right) z[i] = min(right - i, z[i - left]);
+        // 窗口外的部分逐个比较，遇到不同就停。
+        while (i + z[i] &lt; len &amp;&amp; s[z[i]] == s[i + z[i]]) ++z[i];
+        if (i + z[i] &gt; right) {
+            left = i;
+            right = i + z[i];
         }
     }
-    long long get(size_t l,size_t r) const{
-        // 去掉已经移动了 r-l+1 位的左前缀，恢复子串自身权次。
-        long long x=H[r]-H[l-1]*P[r-l+1]%mod;
-        return x&lt;0?x+mod:x;
+
+    vector&lt;int&gt; countByLength(m + 1, 0);
+    for (int i = m + 1; i &lt; len; ++i) {
+        ++countByLength[z[i]];  // 每个 A 的起点只计入其实际匹配长度。
     }
-    long long whole(const string&amp; s) const{
-        long long h=0;
-        for(char x:s) h=(h*base+x-&#x27;a&#x27;+1)%mod;
-        return h;
+    while (q--) {
+        int x;
+        cin &gt;&gt; x;
+        cout &lt;&lt; (0 &lt;= x &amp;&amp; x &lt;= m ? countByLength[x] : 0) &lt;&lt; '\n';
     }
-};
-int main(){
-    ios::sync_with_stdio(false); cin.tie(nullptr);
-    string s,p;
-    if(!(cin&gt;&gt;s&gt;&gt;p)) return 0;
-    if(p.size()&gt;s.size()){ cout&lt;&lt;0&lt;&lt;&#x27;\n&#x27;; return 0; }
-    Hash a(s,1000000007),b(s,1000000009);
-    const auto target=make_pair(a.whole(p),b.whole(p));
-    int ans=0;
-    for(size_t r=p.size();r&lt;=s.size();++r){
-        size_t l=r-p.size()+1;
-        if(make_pair(a.get(l,r),b.get(l,r))==target) ++ans; // 重叠窗口照常计数。
-    }
-    cout&lt;&lt;ans&lt;&lt;&#x27;\n&#x27;;
-}</code></pre></div>
-<section class="v3-practice" id="K103-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：快速比对同长片段</b></p><p>借书标签 ababa 中，第 1–3 位与第 3–5 位是否相同？</p><details><summary>做过再看：建模提示与核对</summary><p>把片段用相同规则求哈希并比长度；两串都是 aba。实际系统高可靠场景可复核原文。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：从许多子串中定位一段</b></p><p>要在 abcab 中找所有 ab 的起点（从 1 计），先筛哪些窗口？</p><details><summary>做过再看：建模提示与核对</summary><p>只看长度 2 的窗口，哈希相等的是候选，原文核对后为 1、4。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：通过相等性探测最长公共前缀</b></p><p>两张标签 abacus、abandon 从左边开始，最前面连续相同多少位？</p><details><summary>做过再看：建模提示与核对</summary><p>用哈希查等长前缀，前缀长度满足“短的也相等”，可二分；aba 长 3。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc331/tasks/abc331_f?lang=en">《Palindrome Query》</a> <span class="v3-source">AtCoder ABC 331 F</span><p>带改字的子串回文检查</p><details><summary>卡住时看一条提示</summary><p>维护正向和反向的区间哈希，查询时对齐幂次；哈希碰撞风险要说明，不能把单模当确定性证明。</p></details></li></ol><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc141/tasks/abc141_e">《Who Says a Pun?》</a> <span class="v3-source">AtCoder ABC141 E</span><p>找最长的两段相同但不相交的字符串</p><details><summary>卡住时看一条提示</summary><p>固定一个长度，问同样的那一段有没有两个起点间隔至少该长度。可用字符串算法；用哈希要说明碰撞风险。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P14363">《谐音替换》</a> <span class="v3-source">2025 CSP-S 第二轮 第 3 题</span><p>前后缀和差异段拆分；双 Trie/离线计数是可选路线</p><details><summary>卡住时看一条提示</summary><p>先证匹配条件，再编离线；AC 自动机可选，不是唯一必需。</p></details></li></ol><details class="v3-more"><summary>本档还有 2 道选做赛题</summary><ol class="v3-reals" start="3"><li><a href="https://www.luogu.com.cn/problem/P8819">《星战》</a> <span class="v3-source">2022 CSP-S 第二轮 第 3 题</span><p>图上操作维护出度；可用随机赋权等方法批量维护</p><details><summary>卡住时看一条提示</summary><p>先独立实现小规模确定性对拍，随机哈希需注明风险。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P9753">《消消乐》</a> <span class="v3-source">2023 CSP-S 第二轮 第 2 题</span><p>栈表示前缀消除状态；把相同状态计对</p><details><summary>卡住时看一条提示</summary><p>先证明可消条件；可比较持久状态编号与哈希。</p></details></li></ol></details></section><p class="jumps lesson-next"><a href="K102.html#K102">上一节：数值哈希与哈希表</a> · <a href="#course-nav">回到课程目录</a></p>
+    return 0;
+}</code></pre></div><details><summary>为什么不能只信固定双哈希？</summary><p>两段同长文字即使双指纹相同，也不一定逐字相同。上个版本用哈希判等，下列合法输入里问 41 的正确答案是 0：只有 A 的第一个位置放得下 41 个字符，而 A 和 B 不同。旧解误报 1。本页正式解逐字保证精确，输出依次 0、20。</p>
+<pre>41 41 2
+aacacaaccaabaaaacddebaaaaaaaaaaaaaaaaaaaa
+aaaeaddaabeacadaaaaaaaaaaaaaaaaaaaaaaaaaa
+41
+3</pre></details><section class="v3-practice" id="K103-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：快速比对同长片段</b></p><p>借书标签 ababa 中，第 1–3 位与第 3–5 位是否相同？</p><details><summary>做过再看：建模提示与核对</summary><p>把片段用相同规则求哈希并比长度；两串都是 aba。实际系统高可靠场景可复核原文。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：从许多子串中定位一段</b></p><p>要在 abcab 中找所有 ab 的起点（从 1 计），先筛哪些窗口？</p><details><summary>做过再看：建模提示与核对</summary><p>只看长度 2 的窗口，哈希相等的是候选，原文核对后为 1、4。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：通过相等性探测最长公共前缀</b></p><p>两张标签 abacus、abandon 从左边开始，最前面连续相同多少位？</p><details><summary>做过再看：建模提示与核对</summary><p>用哈希查等长前缀，前缀长度满足“短的也相等”，可二分；aba 长 3。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li><a href="https://www.luogu.com.cn/problem/P14363">《谐音替换》</a> <span class="v3-source">2025 CSP-S 第二轮 第 3 题</span><p>前后缀和差异段拆分；双 Trie/离线计数是可选路线</p><details><summary>卡住时看一条提示</summary><p>先证匹配条件，再编离线；AC 自动机可选，不是唯一必需。</p></details></li></ol><details class="v3-more"><summary>本档还有 2 道选做赛题</summary><ol class="v3-reals" start="3"><li><a href="https://www.luogu.com.cn/problem/P8819">《星战》</a> <span class="v3-source">2022 CSP-S 第二轮 第 3 题</span><p>图上操作维护出度；可用随机赋权等方法批量维护</p><details><summary>卡住时看一条提示</summary><p>先独立实现小规模确定性对拍，随机哈希需注明风险。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P9753">《消消乐》</a> <span class="v3-source">2023 CSP-S 第二轮 第 2 题</span><p>栈表示前缀消除状态；把相同状态计对</p><details><summary>卡住时看一条提示</summary><p>先证明可消条件；可比较持久状态编号与哈希。</p></details></li></ol></details></section><p class="jumps lesson-next"><a href="K102.html#K102">上一节：数值哈希与哈希表</a> · <a href="#course-nav">回到课程目录</a></p>
 </article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-119">返回目录</a><a rel="prev" href="K102.html">← 上一节</a><a rel="next" href="K104.html">下一节 →</a></nav></div><script src="../assets/js-6b456ebffad3.js" defer></script></body></html>

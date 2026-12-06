@@ -1,4 +1,5 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>输入输出与顺序结构 · V5 自学版</title><link rel="stylesheet" href="../assets/css-efd5b33c86ee.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K002">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 2 / 144 节 · K002</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-2">返回目录</a><a rel="prev" href="K001.html">← 上一节</a><a rel="next" href="K003.html">下一节 →</a></nav><main><article id="K002" aria-labelledby="K002-heading">
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>输入输出与顺序结构 · V5 自学版</title><link rel="stylesheet" href="../assets/css-efd5b33c86ee.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K002">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 2 / 144 节 · K002</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-2">返回目录</a><a rel="prev" href="K001.html">← 上一节</a><a rel="next" href="K003.html">下一节 →</a></nav><main><article id="K002" aria-labelledby="K002-heading">
 <h2 id="K002-heading">K002 输入输出与顺序结构</h2><div class="v5main">
 <section id="K002-v2" aria-labelledby="K002-v2-head"><h3 id="K002-v2-head" class="v5label">V5 · 自学正文</h3><p class="v5lead">活动还有 73 分钟，倒计时牌该显示 1 小时 13 分钟。下次只改输入为 120，怎样让同一份程序给出新结果？</p><p><strong>先修自查：</strong>能用 K001 的方法编译运行，知道 cout 不会自动换行。 <a href="K001.html#K001-s4">回上一节做自查</a></p></section>
 <section id="K002-think"><h3 id="K002-s1">1. 先用纸笔把分钟拆开</h3>
@@ -15,7 +16,7 @@ int main() {
     // 整数商给整小时，余数给剩余分钟。
     int hours = total / 60;
     int minutes = total % 60;
-    cout &lt;&lt; hours &lt;&lt; &#x27; &#x27; &lt;&lt; minutes &lt;&lt; &#x27;\n&#x27;;
+    cout &lt;&lt; hours &lt;&lt; ' ' &lt;&lt; minutes &lt;&lt; '\n';
     return 0;
 }
 </code></pre>
@@ -35,7 +36,7 @@ int main() {
 <dt><strong>没有余书却输出 1</strong></dt><dd>试 14 7，检查余下的是 <code>n % k</code>，不是盒数。 <a href="#K002-s2">回第 2 步</a></dd>
 </dl><p><strong>下一节：</strong>今天的输入都小。下一节把数字变大，看看为什么算式没写错，电脑还是可能算错。 <a rel="next" href="K003.html">接着学</a></p></section>
 </div><section class="v5supp" aria-label="正式作业与经典解析"><h3>选做 · 到洛谷提交正式题</h3><p>先做完第 4–5 步的离线过关。下面是外站作业；若同页有详解，它只算跟练，不算独立过关题。</p>
-<ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/B3834">B3834《长方形面积》</a><p class="v4-meta">GESP 2023.03 一级 <a href="https://gesp.ccf.org.cn/101/1010/index.html">赛事档案</a></p><details><summary>卡住再看：从哪一步入手</summary><p>按题面顺序读入长和宽，用统一单位计算乘积，只输出要求的结果。</p></details></li></ol>
+<section class="v52-exercises" id="K002-v52-main"><h4>上机主练 · 课后提交</h4><p>先独立完成本节的纸笔或离线过关，再打开原题核对输入、输出和数据范围。</p><ol class="v4-tasks v52-tasks"><li data-v52-problem="B2003"><a href="https://www.luogu.com.cn/problem/B2003" rel="noopener noreferrer">B2003 输出第二个整数</a><p>按输入次序读取，仔细核对只需要输出哪一个量。</p></li></ol></section><details class="v52-prior"><summary>原有题目 · 复习或拓展</summary><p>这里保留部分旧题供复习。与同页解析重复的题只算跟练。</p><ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/B3834">B3834《长方形面积》</a><p class="v4-meta">GESP 2023.03 一级 </p><details><summary>卡住再看：从哪一步入手</summary><p>按题面顺序读入长和宽，用统一单位计算乘积，只输出要求的结果。</p></details></li></ol></details>
 <details class="v5classic"><summary>看课末经典题解析（先独立试做）</summary>
 <h3 id="K002-s7">7. 经典训练题解析：<a href="https://www.luogu.com.cn/problem/P1421" rel="noopener noreferrer">洛谷 P1421 小玉买文具</a></h3>
 <p><strong>读题和直观思路：</strong> 用 a 元 b 角尽量买多支标价 1 元 9 角的笔。可以一支支减钱，但要反复处理元和角的借位。</p>
@@ -52,12 +53,12 @@ int main() {
     // 用角作为统一单位，避免把元和角直接相加。
     int money = yuan * 10 + jiao;
     // 整除得可完整支付的笔数；余下不足 19 角，不够再买一支。
-    cout &lt;&lt; money / 19 &lt;&lt; &#x27;\n&#x27;;
+    cout &lt;&lt; money / 19 &lt;&lt; '\n';
     return 0;
 }</code></pre></div>
 <p>时间与额外空间均为 O(1)。把钱错写成 yuan+jiao 时，输入 1 9 会得到 0，这是最小诊断点。</p>
 </details>
 
 </details></section>
-<section class="v3-practice" id="K002-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：数量转价格</b></p><p>食堂买 4 个包子，每个 3 元。读入数量和单价，输出应付金额。</p><details><summary>做过再看：建模提示与核对</summary><p>先读数量和单价，再相乘；答案 12。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：由总量推余量</b></p><p>纸箱里起初有 12 瓶水，领出 5 瓶，再放回 2 瓶。输出最终瓶数。</p><details><summary>做过再看：建模提示与核对</summary><p>用一个变量记当前数，按事件顺序减再加；答案 9。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：有依赖的流水账</b></p><p>手工组原有 14 张纸，新增 6 张，用其中四分之一做封面，问剩多少张。</p><details><summary>做过再看：建模提示与核对</summary><p>先更新总量为 20，再取当前量的四分之一；答案 15。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>先做 · 从熟悉的规则入手</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc086/tasks/abc086_a">《Product》</a> <span class="v3-source">AtCoder ABC 086 A</span><p>乘积奇偶</p><details><summary>卡住时看一条提示</summary><p>依次读入两个数，根据乘积奇偶打印一个固定单词。写完先分别跑 3 4 和 3 5；只复制数字、不打印提示语。</p></details></li><li><a href="https://atcoder.jp/contests/abc170/tasks/abc170_a">《Five Variables》</a> <span class="v3-source">AtCoder ABC 170 A</span><p>找到唯一的零</p><details><summary>卡住时看一条提示</summary><p>输入顺序不是答案本身；先找零所在的下标，再把下标换成题目从 1 开始的位置。</p></details></li></ol><details class="v3-more"><summary>本档还有 1 道选做赛题</summary><ol class="v3-reals" start="3"><li><a href="https://www.luogu.com.cn/problem/P14357">《拼数》</a> <span class="v3-source">2025 CSP-J 第二轮 第 1 题</span><p>筛出数字、按降序拼成字符串输出；不要转成固定宽度整数</p><details><summary>卡住时看一条提示</summary><p>用 0 和重复数字测首位与长度。</p></details></li></ol></details></section><p class="jumps lesson-next"><a href="K001.html#K001">上一节：编译环境与第一个程序</a> · <a href="#course-nav">回到课程目录</a> · <a href="K003.html#K003">下一节：整数类型与运算表达式</a></p>
+<section class="v3-practice" id="K002-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：数量转价格</b></p><p>食堂买 4 个包子，每个 3 元。读入数量和单价，输出应付金额。</p><details><summary>做过再看：建模提示与核对</summary><p>先读数量和单价，再相乘；答案 12。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：由总量推余量</b></p><p>纸箱里起初有 12 瓶水，领出 5 瓶，再放回 2 瓶。输出最终瓶数。</p><details><summary>做过再看：建模提示与核对</summary><p>用一个变量记当前数，按事件顺序减再加；答案 9。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：有依赖的流水账</b></p><p>手工组原有 14 张纸，新增 6 张，用其中四分之一做封面，问剩多少张。</p><details><summary>做过再看：建模提示与核对</summary><p>先更新总量为 20，再取当前量的四分之一；答案 15。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>先做 · 从熟悉的规则入手</h4><ol class="v3-reals"><li data-v53-problem="B2008" data-v53-match="同单元迁移"><a href="https://www.luogu.com.cn/problem/B2008" rel="noopener noreferrer">B2008 《计算 (a+b)×c 的值》</a><details><summary>卡住时看一条提示</summary><p>依序读三个数并计算带括号的式子；用一组数字区分括号内先算与平铺计算。</p></details></li></ol><details class="v3-more"><summary>本档还有 1 道选做赛题</summary><ol class="v3-reals" start="3"><li><a href="https://www.luogu.com.cn/problem/P14357">《拼数》</a> <span class="v3-source">2025 CSP-J 第二轮 第 1 题</span><p>筛出数字、按降序拼成字符串输出；不要转成固定宽度整数</p><details><summary>卡住时看一条提示</summary><p>用 0 和重复数字测首位与长度。</p></details></li></ol></details></section><p class="jumps lesson-next"><a href="K001.html#K001">上一节：编译环境与第一个程序</a> · <a href="#course-nav">回到课程目录</a> · <a href="K003.html#K003">下一节：整数类型与运算表达式</a></p>
 </article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-2">返回目录</a><a rel="prev" href="K001.html">← 上一节</a><a rel="next" href="K003.html">下一节 →</a></nav></div><script src="../assets/js-08e89142476a.js" defer></script></body></html>

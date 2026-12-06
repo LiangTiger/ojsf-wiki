@@ -1,4 +1,5 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>构造与不变量 · V5 自学版</title><link rel="stylesheet" href="../assets/css-efd5b33c86ee.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K021">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 22 / 144 节 · K021</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-22">返回目录</a><a rel="prev" href="K020.html">← 上一节</a><a rel="next" href="K022.html">下一节 →</a></nav><main><article id="K021" aria-labelledby="K021-heading">
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>构造与不变量 · V5 自学版</title><link rel="stylesheet" href="../assets/css-efd5b33c86ee.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K021">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 22 / 144 节 · K021</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-22">返回目录</a><a rel="prev" href="K020.html">← 上一节</a><a rel="next" href="K022.html">下一节 →</a></nav><main><article id="K021" aria-labelledby="K021-heading">
 <h2 id="K021-heading">K021 · 构造与不变量</h2><div class="v5main">
 <section id="K021-v2" aria-labelledby="K021-v2-head"><h3 id="K021-v2-head" class="v5label">V5 · 自学正文</h3><p class="v5lead">班级展板上有一排卡片，有的正面朝上，有的反面朝上。每次只能同时翻相邻两张。怎样先判断能不能全翻成反面，再写出实际操作？</p><p><strong>先修自查：</strong>会用 0、1 记两种状态，知道相邻的位置怎么编号。 <a href="K020.html#K020-s4">回上一节做自查</a></p></section>
 <section id="K021-think"><h3 id="K021-s1">1. 先找每次操作不会改变的量</h3>
@@ -21,26 +22,26 @@ int main() {
     string s;
     cin &gt;&gt; s;
     int parity = 0;
-    for (char c : s) parity = (parity + (c == &#x27;1&#x27;)) % 2;
+    for (char c : s) parity = (parity + (c == '1')) % 2;
     if (parity != 0) {
-        cout &lt;&lt; &quot;NO\n&quot;;
+        cout &lt;&lt; "NO\n";
         return 0;
     }
     vector&lt;int&gt; moves;
     int n = static_cast&lt;int&gt;(s.size());
     for (int i = 0; i + 1 &lt; n; ++i) {
-        if (s[i] == &#x27;0&#x27;) continue;
+        if (s[i] == '0') continue;
         // 此处原来是 1；翻完后，已经为 0 的左侧完全不动。
-        s[i] = &#x27;0&#x27;;
-        s[i + 1] = (s[i + 1] == &#x27;0&#x27; ? &#x27;1&#x27; : &#x27;0&#x27;);
+        s[i] = '0';
+        s[i + 1] = (s[i + 1] == '0' ? '1' : '0');
         moves.push_back(i + 1);
     }
-    if (moves.empty()) cout &lt;&lt; &#x27;0&#x27;;
+    if (moves.empty()) cout &lt;&lt; '0';
     for (int i = 0; i &lt; static_cast&lt;int&gt;(moves.size()); ++i) {
-        if (i &gt; 0) cout &lt;&lt; &#x27; &#x27;;
+        if (i &gt; 0) cout &lt;&lt; ' ';
         cout &lt;&lt; moves[i];
     }
-    cout &lt;&lt; &#x27;\n&#x27;;
+    cout &lt;&lt; '\n';
 }
 </code></pre>
 <p><strong>先想一想：</strong>输入 0110，输出的位置是几？</p><details><summary>答完再看</summary><p>2。翻第 2、3 张就能全变为 0。</p></details>
@@ -56,7 +57,7 @@ int main() {
 <dt><strong>比较了两个串的值，却没找到操作影响</strong></dt><dd>回第 1 步，画出起点、目标、是否不同三行。 <a href="#K021-s1">回第 1 步</a></dd>
 </dl><p><strong>下一节：</strong>构造时一次解决一张卡片。下一节把本来一样的操作交给更小的同类问题。 <a rel="next" href="K022.html">接着学</a></p></section>
 </div><section class="v5supp" aria-label="正式作业与经典解析"><h3>选做 · 到洛谷提交正式题</h3><p>先做完第 4–5 步的离线过关。下面是外站作业；若同页有详解，它只算跟练，不算独立过关题。</p>
-<ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P1008">P1008《三连击》</a><p class="v4-meta">NOIP 1998 普及组 · 洛谷评级：普及- <a href="https://www.noi.cn/zxzy/lnzl/">赛事档案</a></p><details><summary>卡住再看：从哪一步入手</summary><p>先固定第一个三位数，再算出其余两个。把 1 到 9 各只用一次当成检查条件，别盲试所有排列。</p></details></li></ol>
+<section class="v52-exercises" id="K021-v52-main"><h4>上机主练 · 课后提交</h4><p>先独立完成本节的纸笔或离线过关，再打开原题核对输入、输出和数据范围。</p><ol class="v4-tasks v52-tasks"><li data-v52-problem="P2708"><a href="https://www.luogu.com.cn/problem/P2708" rel="noopener noreferrer">P2708 硬币翻转</a><p>先别照搬上面的不变量：课内一次只能翻相邻两张，1 的个数奇偶不变；原题一次可以翻从第 1 枚开始的任意一段。只摆一个 0，原题能翻成 1，课内却不能动。先手推 01，从最右端看：这一位若还没朝上，有哪一种前缀既能改变它，又不碰已处理的右边？</p></li></ol></section><details class="v52-prior"><summary>原有题目 · 复习或拓展</summary><p>这里保留部分旧题供复习。与同页解析重复的题只算跟练。</p><ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P1008">P1008《三连击》</a><p class="v4-meta">NOIP 1998 普及组 · 洛谷评级：普及- </p><details><summary>卡住再看：从哪一步入手</summary><p>先固定第一个三位数，再算出其余两个。把 1 到 9 各只用一次当成检查条件，别盲试所有排列。</p></details></li></ol></details>
 <details class="v5classic"><summary>看课末经典题解析（先独立试做）</summary>
 <h3 id="K021-s7">7. 课堂建模演示（不计正式作业）：相邻交换排成目标串（课程原创）</h3>
 <p>给两个等长 01 串，1≤长度≤50。每次可交换相邻两位。若不可能变成目标输出 -1；否则输出操作次数，接着每行一个交换的左端位置（1 起点）。不要求最少操作。</p><p>例 101→110 可交换第 2、3 位。</p>
@@ -71,8 +72,8 @@ using namespace std;
 int main() {
     string s, t;
     cin &gt;&gt; s &gt;&gt; t;
-    if (count(s.begin(),s.end(),&#x27;1&#x27;) != count(t.begin(),t.end(),&#x27;1&#x27;)) {
-        cout &lt;&lt; &quot;-1\n&quot;;  // 局部交换不能改变 1 的总数。
+    if (count(s.begin(),s.end(),'1') != count(t.begin(),t.end(),'1')) {
+        cout &lt;&lt; "-1\n";  // 局部交换不能改变 1 的总数。
         return 0;
     }
     vector&lt;int&gt; moves;
@@ -86,13 +87,13 @@ int main() {
             moves.push_back(j);  // 左端下标 j−1 转为 1 起点后的 j。
         }
     }
-    cout &lt;&lt; moves.size() &lt;&lt; &#x27;\n&#x27;;
-    for (int left : moves) cout &lt;&lt; left &lt;&lt; &#x27;\n&#x27;;
+    cout &lt;&lt; moves.size() &lt;&lt; '\n';
+    for (int left : moves) cout &lt;&lt; left &lt;&lt; '\n';
     return 0;
 }</code></pre></div>
 <p>时间 O(n²)，保存最多 O(n²) 条操作，n≤50 足够。检验多解题时不要只和一份答案逐字比较：检查下标合法、重放操作能到目标；反例用 <code>10 11</code>，交换无法凭空增加一个 1。</p>
 </details>
 
 </details></section>
-<section class="v3-practice" id="K021-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：按总量判断不可能</b></p><p>用一张 5 分券换一张 2 分券和一张 3 分券。能从总值 8 变成总值 9 吗？</p><details><summary>做过再看：建模提示与核对</summary><p>每步总值保持 5 换 5；不能。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：找每步都保留的奇偶</b></p><p>两人每轮同时加 1 分，起初分别 2、7 分。能让两人总分变成 10 吗？</p><details><summary>做过再看：建模提示与核对</summary><p>总分每轮加 2，起初 9 为奇数；不能。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：构造出一个合规排列</b></p><p>把 1、2、3、4、5 排成一行，相邻两数奇偶不同。给出一个顺序。</p><details><summary>做过再看：建模提示与核对</summary><p>先按奇偶分成两组，再交替取；1 2 3 4 5 可行。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc042/tasks/arc058_a">《Iroha&#x27;s Obsession》</a> <span class="v3-source">AtCoder ABC 042 C</span><p>避开若干数码的最小整数</p><details><summary>卡住时看一条提示</summary><p>先从 N 往上试，判定一个候选是否含禁用数码；若尝试范围太大，再按位构造最小可行数字。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P11229">《小木棍》</a> <span class="v3-source">2024 CSP-J 第二轮 第 3 题</span><p>最少位数与字典序分开；可用可行性/最短长度 DP 后构造</p><details><summary>卡住时看一条提示</summary><p>给出前导零反例、无解例与一题变式。</p></details></li></ol><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li><a href="https://www.luogu.com.cn/problem/P11231">《决斗》</a> <span class="v3-source">2024 CSP-S 第二轮 第 1 题</span><p>频次与构造；证明最大频次既是下界又能达到</p><details><summary>卡住时看一条提示</summary><p>不接受仅打表猜出最大频次，要求可行构造。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P7915">《回文》</a> <span class="v3-source">2021 CSP-S 第二轮 第 3 题</span><p>固定首选左右，双端配对构造；比较操作串字典序</p><details><summary>卡住时看一条提示</summary><p>用两端手推，检验先拿哪个失败时不能漏另一种。</p></details></li></ol><details class="v3-more"><summary>本档还有 2 道选做赛题</summary><ol class="v3-reals" start="3"><li><a href="https://www.luogu.com.cn/problem/P7962">《方差》</a> <span class="v3-source">2021 NOIP 第 3 题</span><p>相邻差的等价变换；搜索或更深状态优化</p><details><summary>卡住时看一条提示</summary><p>只把小规模验证设为近端目标，不能把暴搜标为满分。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P8866">《喵了个喵》</a> <span class="v3-source">2022 NOIP 第 2 题</span><p>按操作限制构造，维护小状态与可行不变量</p><details><summary>卡住时看一条提示</summary><p>先写可校验的构造输出；不把普通栈模拟当正解。</p></details></li></ol></details></section><p class="jumps lesson-next"><a href="K020.html#K020">上一节：枚举与模拟建模</a> · <a href="#course-nav">回到课程目录</a> · <a href="K022.html#K022">下一节：递归与调用栈</a></p>
+<section class="v3-practice" id="K021-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：按总量判断不可能</b></p><p>用一张 5 分券换一张 2 分券和一张 3 分券。能从总值 8 变成总值 9 吗？</p><details><summary>做过再看：建模提示与核对</summary><p>每步总值保持 5 换 5；不能。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：找每步都保留的奇偶</b></p><p>两人每轮同时加 1 分，起初分别 2、7 分。能让两人总分变成 10 吗？</p><details><summary>做过再看：建模提示与核对</summary><p>总分每轮加 2，起初 9 为奇数；不能。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：构造出一个合规排列</b></p><p>把 1、2、3、4、5 排成一行，相邻两数奇偶不同。给出一个顺序。</p><details><summary>做过再看：建模提示与核对</summary><p>先按奇偶分成两组，再交替取；1 2 3 4 5 可行。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li><a href="https://www.luogu.com.cn/problem/P11229">《小木棍》</a> <span class="v3-source">2024 CSP-J 第二轮 第 3 题</span><p>最少位数与字典序分开；可用可行性/最短长度 DP 后构造</p><details><summary>卡住时看一条提示</summary><p>给出前导零反例、无解例与一题变式。</p></details></li></ol><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li><a href="https://www.luogu.com.cn/problem/P11231">《决斗》</a> <span class="v3-source">2024 CSP-S 第二轮 第 1 题</span><p>频次与构造；证明最大频次既是下界又能达到</p><details><summary>卡住时看一条提示</summary><p>不接受仅打表猜出最大频次，要求可行构造。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P7915">《回文》</a> <span class="v3-source">2021 CSP-S 第二轮 第 3 题</span><p>固定首选左右，双端配对构造；比较操作串字典序</p><details><summary>卡住时看一条提示</summary><p>用两端手推，检验先拿哪个失败时不能漏另一种。</p></details></li></ol><details class="v3-more"><summary>本档还有 2 道选做赛题</summary><ol class="v3-reals" start="3"><li><a href="https://www.luogu.com.cn/problem/P7962">《方差》</a> <span class="v3-source">2021 NOIP 第 3 题</span><p>相邻差的等价变换；搜索或更深状态优化</p><details><summary>卡住时看一条提示</summary><p>只把小规模验证设为近端目标，不能把暴搜标为满分。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P8866">《喵了个喵》</a> <span class="v3-source">2022 NOIP 第 2 题</span><p>按操作限制构造，维护小状态与可行不变量</p><details><summary>卡住时看一条提示</summary><p>先写可校验的构造输出；不把普通栈模拟当正解。</p></details></li></ol></details></section><p class="jumps lesson-next"><a href="K020.html#K020">上一节：枚举与模拟建模</a> · <a href="#course-nav">回到课程目录</a> · <a href="K022.html#K022">下一节：递归与调用栈</a></p>
 </article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-22">返回目录</a><a rel="prev" href="K020.html">← 上一节</a><a rel="next" href="K022.html">下一节 →</a></nav></div><script src="../assets/js-08e89142476a.js" defer></script></body></html>

@@ -1,4 +1,5 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>费马与欧拉定理 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K116">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 133 / 144 节 · K116</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-133">返回目录</a><a rel="prev" href="K115.html">← 上一节</a><a rel="next" href="K117.html">下一节 →</a></nav><main><article id="K116" aria-labelledby="K116-heading">
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>费马与欧拉定理 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K116">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 133 / 144 节 · K116</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-133">返回目录</a><a rel="prev" href="K115.html">← 上一节</a><a rel="next" href="K117.html">下一节 →</a></nav><main><article id="K116" aria-labelledby="K116-heading">
 <h2 id="K116-heading">第 133 节｜K116 费马与欧拉定理</h2><section class="v2" id="K116-v2" aria-labelledby="K116-v2-head">
 <p class="v2-badge">新版 · 一步一步学</p><h3 id="K116-v2-head">费马与欧拉定理</h3><p class="v2-scene">计数牌按模数循环。指数大时，可以先找确认会重复的地方。</p>
 <p class="v2-pre">卡在前面的做法，可回看：<a href="K109.html">K109 积性函数与线性筛扩展</a>、<a href="K110.html">K110 同余与模逆元</a>。</p>
@@ -17,29 +18,42 @@
 <p>模 12 的既约余数为 1、5、7、11，φ(12)=4。5^2026≡5^(2026 mod 4)=5²≡1。再对 2^2 mod 4 手推，看到它的指数余数 0 不是合法替代。</p>
 <h3 id="K116-s4">4. 改一点再做（8 分钟）</h3>
 <p>十进制超长指数无法装入整数，逐字符累积余数 rem←(10rem+d) mod φ(m)。前导零不改变指数；当 φ(m)=1 时所有指数余数都为 0，但如果彼此互质，结果仍正确。</p>
-<section class="v5main" id="K116-offline-v5"><h3>独立过关：不用打开洛谷</h3><p>利用 3²≡1（模 8）算 3¹⁰¹ 模 8。再问能不能声称 2⁴ 模 8 也是 1，给反例。</p><details><summary>做完再看结果与错因</summary><p>3¹⁰¹ 模 8 得 3；2⁴ 模 8 为 0。2 与 8 不互质，不能照搬指数结论。 若只因指数是 φ(8) 就写 1，把底数先做一次 GCD 检查。</p></details><p><a href="#K116-reason-v5">卡住时回看本节推导</a> · <a rel="next" href="K117.html">过关后继续下一节</a></p></section><h3 id="K116-s5">5. 洛谷上机实践（先完成离线过关）</h3><p>先读原题，自己写出输入、输出和一道边界样例。用 Dev-C++ 按 C++14 编写，跑过样例再提交。</p><ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P4139">P4139《上帝与集合的正确用法》</a><p class="v4-meta">洛谷数论题 </p><details><summary>卡住再看：从哪一步入手</summary><p>这是挑战。反复降指数前，先判断底数与模数是否互质；不能对所有模数套费马小定理。</p></details></li></ol><h3 id="K116-s6">6. 核对与回补</h3><p>先用手算对照一个最小例和一个边界例。若样例过了但评测未通过，回看本课最小例，找出程序出现不同结果的第一步，再提交。</p><p>暂时不能联网，可先完成课末三个不看答案的建模小例，联网后再补交。手算通过不等于通过原题评测。</p><h3 id="K116-s7">7. 真题解析｜CSES Exponentiation II</h3>
-<p><a href="https://cses.fi/problemset/task/1712" rel="noopener noreferrer">原题</a>。q≤10^5，每组 a,b,c 在 0…10^9，求 a^(b^c) mod p，p=10^9+7；约定 0^0=1。</p><p>先判真实外指数是否为 0（仅 b=0 且 c&gt;0）。外指数为 0 直接得 1；若为正且 a≡0 得 0；否则先快算 b^c mod (p−1)。</p><p>内层用普通快速幂，不要求 b 与 p−1 互质，因为它没有再做降幂。每组 O(log(c+1)+log p) 时间，O(1) 空间。</p>
-<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;iostream&gt;
+<section class="v5main" id="K116-offline-v5"><h3>独立过关：不用打开洛谷</h3><p>利用 3²≡1（模 8）算 3¹⁰¹ 模 8。再问能不能声称 2⁴ 模 8 也是 1，给反例。</p><details><summary>做完再看结果与错因</summary><p>3¹⁰¹ 模 8 得 3；2⁴ 模 8 为 0。2 与 8 不互质，不能照搬指数结论。 若只因指数是 φ(8) 就写 1，把底数先做一次 GCD 检查。</p></details><p><a href="#K116-reason-v5">卡住时回看本节推导</a> · <a rel="next" href="K117.html">过关后继续下一节</a></p></section><h3 id="K116-s5">5. 洛谷上机实践（先完成离线过关）</h3><p>先读原题，自己写出输入、输出和一道边界样例。用 Dev-C++ 按 C++14 编写，跑过样例再提交。</p><ol class="v4-tasks"><li data-v54-problem="P5091"><b>上机主练：</b><a href="https://www.luogu.com.cn/problem/P5091" rel="noopener noreferrer">P5091《扩展欧拉定理》</a><details><summary>卡住时看一条提示</summary><p>指数很长，按字符串读入；一边计算模 φ(m) 的余数，一边判断真实指数是否已经达到 φ(m)。在模数等于 1、指数较小、底数与模数有公因子的情形分别试一次。</p></details></li></ol><h3 id="K116-s6">6. 核对与回补</h3><p>先用手算对照一个最小例和一个边界例。若样例过了但评测未通过，回看本课最小例，找出程序出现不同结果的第一步，再提交。</p><p>暂时不能联网，可先完成课末三个不看答案的建模小例，联网后再补交。手算通过不等于通过原题评测。</p><h3 id="K116-s7">7. 洛谷题解析｜上帝与集合的正确用法</h3>
+<p><a href="https://www.luogu.com.cn/problem/P4139" rel="noopener noreferrer">P4139《上帝与集合的正确用法》</a>。这里只考虑足够高、余数已经稳定的 2 的幂塔。设 φ(p) 是 p 的欧拉函数；真实指数最终大于 φ(p)，可用扩展欧拉定理，将它换成“指数模 φ(p) 的余数 + φ(p)”。余数问题递归到较小的 φ(p)，p=1 时任何余数都是 0。这不是“非互质也一律只取余”；如果真实指数很小，不能直接补 φ(p)。</p><div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;iostream&gt;
 using namespace std;
-long long power(long long a,long long k,long long m){
-    a%=m;
-    if(a&lt;0) a+=m;
-    long long v=1%m;
-    for(;k;k&gt;&gt;=1,a=a*a%m)
-        if(k&amp;1) v=v*a%m; // 本位为 1 才乘当前基底。
-    return v;
-}
-int main(){
-    ios::sync_with_stdio(false);cin.tie(nullptr);
-    int q;
-    if(!(cin&gt;&gt;q)) return 0;
-    const long long p=1000000007;
-    while(q--){
-        long long a,b,c;cin&gt;&gt;a&gt;&gt;b&gt;&gt;c;
-        if(b==0 &amp;&amp; c&gt;0){cout&lt;&lt;1&lt;&lt;&#x27;\n&#x27;;continue;} // 真实外指数为零。
-        if(a%p==0){cout&lt;&lt;0&lt;&lt;&#x27;\n&#x27;;continue;}
-        cout&lt;&lt;power(a,power(b,c,p-1),p)&lt;&lt;&#x27;\n&#x27;;
+int phi(int n) {
+    int result = n;
+    for (int p = 2; p &lt;= n / p; ++p) {
+        if (n % p != 0) continue;
+        result -= result / p;
+        while (n % p == 0) n /= p;
     }
-}</code></pre></div>
-<section class="v3-practice" id="K116-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：质数模下缩短大指数</b></p><p>求 2¹⁰⁰ 除 7 的余数。</p><details><summary>做过再看：建模提示与核对</summary><p>7 为质数，2 与 7 互质；100 除 6 余 4，等价算 2⁴，余 2。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：合数模也有条件地缩短指数</b></p><p>求 3¹⁰⁰ 除 10 的余数。</p><details><summary>做过再看：建模提示与核对</summary><p>φ(10)=4，且 3 与 10 互质，周期可用 4；100 除 4 余 0，结果 1。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：底数不互质时验证反例</b></p><p>求 2⁵ 除 8 的余数，直接把指数按 φ(8)=4 取余会怎样？</p><details><summary>做过再看：建模提示与核对</summary><p>直接算 32 余 0；错误降幂会算出 2，因为 2 与 8 不互质。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc228/tasks/abc228_e?lang=en">《Integer Sequence Fair》</a> <span class="v3-source">AtCoder ABC 228 E</span><p>指数再当指数</p><details><summary>卡住时看一条提示</summary><p>先判底数模质数是不是 0；非零才可把指数模 p−1，别把指数余数为零误当原指数为零。</p></details></li></ol></section><p class="jumps lesson-next"><a href="K115.html#K115">上一节：中国剩余定理与合并同余</a> · <a href="#course-nav">回到课程目录</a> · <a href="K117.html#K117">下一节：矩阵运算与快速幂</a></p>
+    if (n &gt; 1) result -= result / n;
+    return result;
+}
+int power2(int e, int m) {
+    long long value = 1 % m, a = 2 % m;
+    while (e &gt; 0) {
+        if (e &amp; 1) value = value * a % m;
+        a = a * a % m;
+        e &gt;&gt;= 1;
+    }
+    return static_cast&lt;int&gt;(value);
+}
+int tower(int p) {
+    if (p == 1) return 0;
+    int t = phi(p);
+    // 原指数极大，补回 t 才能覆盖底数与模数不互质的情形。
+    return power2(tower(t) + t, p);
+}
+int main() {
+    int q;
+    cin &gt;&gt; q;
+    while (q--) {
+        int p;
+        cin &gt;&gt; p;
+        cout &lt;&lt; tower(p) &lt;&lt; '\n';
+    }
+}
+</code></pre></div><section class="v3-practice" id="K116-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：质数模下缩短大指数</b></p><p>求 2¹⁰⁰ 除 7 的余数。</p><details><summary>做过再看：建模提示与核对</summary><p>7 为质数，2 与 7 互质；100 除 6 余 4，等价算 2⁴，余 2。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：合数模也有条件地缩短指数</b></p><p>求 3¹⁰⁰ 除 10 的余数。</p><details><summary>做过再看：建模提示与核对</summary><p>φ(10)=4，且 3 与 10 互质，周期可用 4；100 除 4 余 0，结果 1。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：底数不互质时验证反例</b></p><p>求 2⁵ 除 8 的余数，直接把指数按 φ(8)=4 取余会怎样？</p><details><summary>做过再看：建模提示与核对</summary><p>直接算 32 余 0；错误降幂会算出 2，因为 2 与 8 不互质。</p></details></div></section><p class="jumps lesson-next"><a href="K115.html#K115">上一节：中国剩余定理与合并同余</a> · <a href="#course-nav">回到课程目录</a> · <a href="K117.html#K117">下一节：矩阵运算与快速幂</a></p>
 </article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-133">返回目录</a><a rel="prev" href="K115.html">← 上一节</a><a rel="next" href="K117.html">下一节 →</a></nav></div><script src="../assets/js-49bbc1534465.js" defer></script></body></html>

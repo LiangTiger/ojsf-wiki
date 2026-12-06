@@ -1,4 +1,5 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>二项式与组合数计算 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K112">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 129 / 144 节 · K112</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-129">返回目录</a><a rel="prev" href="K111.html">← 上一节</a><a rel="next" href="K113.html">下一节 →</a></nav><main><article id="K112" aria-labelledby="K112-heading">
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>二项式与组合数计算 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K112">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 129 / 144 节 · K112</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-129">返回目录</a><a rel="prev" href="K111.html">← 上一节</a><a rel="next" href="K113.html">下一节 →</a></nav><main><article id="K112" aria-labelledby="K112-heading">
 <h2 id="K112-heading">第 129 节｜K112 二项式与组合数计算</h2><section class="v2" id="K112-v2" aria-labelledby="K112-v2-head">
 <p class="v2-badge">新版 · 一步一步学</p><h3 id="K112-v2-head">二项式与组合数计算</h3><p class="v2-scene">班级布置 5 个座位，想把其中 2 个标成志愿岗，岗位不分先后。</p>
 <p class="v2-pre">卡在前面的做法，可回看：<a href="K108.html">K108 加乘原理与组合数</a>、<a href="K110.html">K110 同余与模逆元</a>。</p>
@@ -17,44 +18,33 @@
 <p>取 p=7、N=4，fac=[1,1,2,6,3]，ifac[4]=5（3×5≡1）；向下 ifac[3]=6、ifac[2]=4。C(4,2)≡3×4×4≡6。</p><p>反例 p=5、n=5：5! 模 5 为 0，但 C(5,0)=1，盲目去求 0 的逆元会错。</p>
 <h3 id="K112-s4">4. 改一点再做（8 分钟）</h3>
 <p>从 (1,1) 走到 (h,w)，只向右或向下，每条路恰好 h−1 步向下、w−1 步向右，位置序列由“哪些步向下”唯一决定。若要求绕开一点，把经过该点的路径拆成两段，乘完再从总数里减。</p>
-<section class="v5main" id="K112-offline-v5"><h3>独立过关：不用打开洛谷</h3><p>不写阶乘，手算 C(7,2) 模 5；再说明为什么不能用模 5 下的 5! 当作可逆量。</p><details><summary>做完再看结果与错因</summary><p>C(7,2)=21，模 5 得 1；5! 含有因子 5，余 0，不可逆。 若直接把模后分子当整数除以分母，用分母乘回去检验模方程。</p></details><p><a href="#K112-reason-v5">卡住时回看本节推导</a> · <a rel="next" href="K113.html">过关后继续下一节</a></p></section><h3 id="K112-s5">5. 洛谷上机实践（先完成离线过关）</h3><p>先读原题，自己写出输入、输出和一道边界样例。用 Dev-C++ 按 C++14 编写，跑过样例再提交。</p><ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P2822">P2822《组合数问题》</a><p class="v4-meta">NOIP 2016 提高组 <a href="https://www.noi.cn/zxzy/lnzl/">赛事档案</a></p><details><summary>卡住再看：从哪一步入手</summary><p>先用杨辉三角递推组合数模 k，再把满足条件的位置标成 1 做前缀统计；三角形外的位置不要计入。</p></details></li></ol><h3 id="K112-s6">6. 核对与回补</h3><p>先用手算对照一个最小例和一个边界例。若样例过了但评测未通过，回看本课最小例，找出程序出现不同结果的第一步，再提交。</p><p>暂时不能联网，可先完成课末三个不看答案的建模小例，联网后再补交。手算通过不等于通过原题评测。</p><h3 id="K112-s7">7. 真题解析｜CSES Binomial Coefficients</h3>
-<p><a href="https://cses.fi/problemset/task/1079" rel="noopener noreferrer">原题</a>。输入 q≤10^5，其后 q 组 n k（0≤k≤n≤10^6），输出 C(n,k) mod 10^9+7。预处理到询问中最大的 n；</p><p>时间 O(N+log p+q)，空间 O(N+q)。例如 3 组 5 2、0 0、6 3 应输出 10、1、20。中间乘积用 long long，并在乘下一项前取模。</p>
-<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;algorithm&gt;
+<section class="v5main" id="K112-offline-v5"><h3>独立过关：不用打开洛谷</h3><p>不写阶乘，手算 C(7,2) 模 5；再说明为什么不能用模 5 下的 5! 当作可逆量。</p><details><summary>做完再看结果与错因</summary><p>C(7,2)=21，模 5 得 1；5! 含有因子 5，余 0，不可逆。 若直接把模后分子当整数除以分母，用分母乘回去检验模方程。</p></details><p><a href="#K112-reason-v5">卡住时回看本节推导</a> · <a rel="next" href="K113.html">过关后继续下一节</a></p></section><h3 id="K112-s5">5. 洛谷上机实践（先完成离线过关）</h3><p>先读原题，自己写出输入、输出和一道边界样例。用 Dev-C++ 按 C++14 编写，跑过样例再提交。</p><ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P2822">P2822《组合数问题》</a><p class="v4-meta">NOIP 2016 提高组 </p><details><summary>卡住再看：从哪一步入手</summary><p>先用杨辉三角递推组合数模 k，再把满足条件的位置标成 1 做前缀统计；三角形外的位置不要计入。</p></details></li></ol><h3 id="K112-s6">6. 核对与回补</h3><p>先用手算对照一个最小例和一个边界例。若样例过了但评测未通过，回看本课最小例，找出程序出现不同结果的第一步，再提交。</p><p>暂时不能联网，可先完成课末三个不看答案的建模小例，联网后再补交。手算通过不等于通过原题评测。</p><h3 id="K112-s7">7. 洛谷题解析｜计算系数</h3>
+<p><a href="https://www.luogu.com.cn/problem/P1313" rel="noopener noreferrer">P1313《计算系数》</a>。展开 k 个因子时，从其中 n 个因子选 ax，其余 m 个自然选 by。因此答案是 C(k,n) 乘 a 的 n 次方、b 的 m 次方。这里 k 至多 1000，用逆序的杨辉三角直接求组合数模 10007，不需模除法。比如 k=3、n=2、m=1，选哪两个位置贡献 x 有三种。</p><div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;algorithm&gt;
 #include &lt;iostream&gt;
-#include &lt;utility&gt;
 #include &lt;vector&gt;
 using namespace std;
-const long long mod=1000000007;
-long long power(long long x,long long k){
-    long long ans=1;
-    for(;k;k&gt;&gt;=1,x=x*x%mod) if(k&amp;1) ans=ans*x%mod;
-    return ans;
+const int MOD = 10007;
+long long power(long long a, int e) {
+    long long value = 1;
+    a %= MOD;
+    while (e &gt; 0) {
+        if (e &amp; 1) value = value * a % MOD;
+        a = a * a % MOD;
+        e &gt;&gt;= 1;
+    }
+    return value;
 }
-class Binomial{
-    vector&lt;long long&gt; fac,inv;
-public:
-    explicit Binomial(int n):fac(n+1,1),inv(n+1,1){
-        for(int i=1;i&lt;=n;++i) fac[i]=fac[i-1]*i%mod;
-        inv[n]=power(fac[n],mod-2); // n&lt;mod，阶乘非零，允许费马求逆。
-        for(int i=n;i&gt;=1;--i) inv[i-1]=inv[i]*i%mod;
+int main() {
+    long long a, b;
+    int k, n, m;
+    cin &gt;&gt; a &gt;&gt; b &gt;&gt; k &gt;&gt; n &gt;&gt; m;
+    vector&lt;int&gt; f(n + 1);
+    f[0] = 1;
+    for (int i = 1; i &lt;= k; ++i) {
+        // 右起更新，左边仍是前一行的值。
+        for (int j = min(i, n); j &gt;= 1; --j) f[j] = (f[j] + f[j - 1]) % MOD;
     }
-    long long get(int n,int k) const{
-        if(k&lt;0 || k&gt;n) return 0;
-        return fac[n]*inv[k]%mod*inv[n-k]%mod;
-    }
-};
-int main(){
-    ios::sync_with_stdio(false);cin.tie(nullptr);
-    int q;
-    if(!(cin&gt;&gt;q)) return 0;
-    vector&lt;pair&lt;int,int&gt;&gt; queries(q);
-    int mx=0;
-    for(auto&amp; x:queries){
-        cin&gt;&gt;x.first&gt;&gt;x.second;
-        mx=max(mx,x.first); // 按实际所需上界预处理。
-    }
-    Binomial comb(mx);
-    for(auto x:queries) cout&lt;&lt;comb.get(x.first,x.second)&lt;&lt;&#x27;\n&#x27;;
-}</code></pre></div>
-<section class="v3-practice" id="K112-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：从两种选择得到系数</b></p><p>展开 (1+x)³，x² 的系数是多少？</p><details><summary>做过再看：建模提示与核对</summary><p>选两个括号贡献 x；C(3,2)=3。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：一项组合数反复查询</b></p><p>8 人选 3 人组成小组，不分职务，问组数。若先固定一人必须入选，又有多少组？</p><details><summary>做过再看：建模提示与核对</summary><p>分别用 C(8,3)=56 与 C(7,2)=21，固定者不占后续选择自由。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：模合数时用加法维护</b></p><p>求 C(5,2) 除 8 的余数，不允许在模 8 下直接除以 2。</p><details><summary>做过再看：建模提示与核对</summary><p>用帕斯卡递推相加再取模，C(5,2)=10，余 2。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc021/tasks/abc021_d">《多重ループ》</a> <span class="v3-source">AtCoder ABC 021 D</span><p>允许重复选取的组合数</p><details><summary>卡住时看一条提示</summary><p>把每类选择次数表示为星与隔板；不是普通的从 n 件不同物品中二选一。</p></details></li><li><a href="https://atcoder.jp/contests/abc145/tasks/abc145_d">《Knight》</a> <span class="v3-source">AtCoder ABC 145 D</span><p>两种步幅的网格路线</p><details><summary>卡住时看一条提示</summary><p>先由终点坐标反推两种步数；只有它们都是非负整数时，才从总步数中选一种步的位置。</p></details></li></ol><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li><a href="https://www.luogu.com.cn/problem/P11362">《遗失的赋值》</a> <span class="v3-source">2024 NOIP 第 2 题</span><p>将合法性约束转为计数组合/DP</p><details><summary>卡住时看一条提示</summary><p>先枚举并按唯一来源分类；不把模板课视作覆盖整题证明。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P14364">《员工招聘》</a> <span class="v3-source">2025 CSP-S 第二轮 第 4 题</span><p>计数 DP，按关键节点归类并把未确定贡献延后统计</p><details><summary>卡住时看一条提示</summary><p>先做枚举校验和唯一归类，避免只背计数组合式。</p></details></li></ol><details class="v3-more"><summary>本档还有 2 道选做赛题</summary><ol class="v3-reals" start="3"><li><a href="https://www.luogu.com.cn/problem/P14636">《清仓甩卖》</a> <span class="v3-source">2025 NOIP 第 2 题</span><p>找贪心失败情形、反向计数和组合优化</p><details><summary>卡住时看一条提示</summary><p>同份数据先写精确背包检验，再讨论计数。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P7961">《数列》</a> <span class="v3-source">2021 NOIP 第 2 题</span><p>按位处理幂和的进位，组合计数 DP</p><details><summary>卡住时看一条提示</summary><p>把当前位选择次数、进位、已用项分别列清楚。</p></details></li></ol></details></section><p class="jumps lesson-next"><a href="K111.html#K111">上一节：扩展欧几里得与方程</a> · <a href="#course-nav">回到课程目录</a></p>
+    cout &lt;&lt; f[n] * power(a, n) % MOD * power(b, m) % MOD &lt;&lt; '\n';
+}
+</code></pre></div><section class="v3-practice" id="K112-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：从两种选择得到系数</b></p><p>展开 (1+x)³，x² 的系数是多少？</p><details><summary>做过再看：建模提示与核对</summary><p>选两个括号贡献 x；C(3,2)=3。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：一项组合数反复查询</b></p><p>8 人选 3 人组成小组，不分职务，问组数。若先固定一人必须入选，又有多少组？</p><details><summary>做过再看：建模提示与核对</summary><p>分别用 C(8,3)=56 与 C(7,2)=21，固定者不占后续选择自由。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：模合数时用加法维护</b></p><p>求 C(5,2) 除 8 的余数，不允许在模 8 下直接除以 2。</p><details><summary>做过再看：建模提示与核对</summary><p>用帕斯卡递推相加再取模，C(5,2)=10，余 2。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li data-v53-problem="P1287" data-v53-match="同单元迁移"><a href="https://www.luogu.com.cn/problem/P1287" rel="noopener noreferrer">P1287 《盒子与球》</a><details><summary>卡住时看一条提示</summary><p>先区分对象是否相同、盒子是否有标号，再确定怎么计数。</p></details></li><li data-v53-problem="P1002" data-v53-match="同单元迁移"><a href="https://www.luogu.com.cn/problem/P1002" rel="noopener noreferrer">P1002 《[NOIP 2002 普及组] 过河卒》</a><details><summary>卡住时看一条提示</summary><p>先列清允许的向右向下转移，用障碍与边界测试路径计数。</p></details></li></ol><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li><a href="https://www.luogu.com.cn/problem/P11362">《遗失的赋值》</a> <span class="v3-source">2024 NOIP 第 2 题</span><p>将合法性约束转为计数组合/DP</p><details><summary>卡住时看一条提示</summary><p>先枚举并按唯一来源分类；不把模板课视作覆盖整题证明。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P14364">《员工招聘》</a> <span class="v3-source">2025 CSP-S 第二轮 第 4 题</span><p>计数 DP，按关键节点归类并把未确定贡献延后统计</p><details><summary>卡住时看一条提示</summary><p>先做枚举校验和唯一归类，避免只背计数组合式。</p></details></li></ol><details class="v3-more"><summary>本档还有 2 道选做赛题</summary><ol class="v3-reals" start="3"><li><a href="https://www.luogu.com.cn/problem/P14636">《清仓甩卖》</a> <span class="v3-source">2025 NOIP 第 2 题</span><p>找贪心失败情形、反向计数和组合优化</p><details><summary>卡住时看一条提示</summary><p>同份数据先写精确背包检验，再讨论计数。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P7961">《数列》</a> <span class="v3-source">2021 NOIP 第 2 题</span><p>按位处理幂和的进位，组合计数 DP</p><details><summary>卡住时看一条提示</summary><p>把当前位选择次数、进位、已用项分别列清楚。</p></details></li></ol></details></section><p class="jumps lesson-next"><a href="K111.html#K111">上一节：扩展欧几里得与方程</a> · <a href="#course-nav">回到课程目录</a></p>
 </article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-129">返回目录</a><a rel="prev" href="K111.html">← 上一节</a><a rel="next" href="K113.html">下一节 →</a></nav></div><script src="../assets/js-a5c4e2a89a7c.js" defer></script></body></html>

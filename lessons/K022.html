@@ -1,4 +1,5 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>递归与调用栈 · V5 自学版</title><link rel="stylesheet" href="../assets/css-efd5b33c86ee.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K022">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 23 / 144 节 · K022</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-23">返回目录</a><a rel="prev" href="K021.html">← 上一节</a><a rel="next" href="K023.html">下一节 →</a></nav><main><article id="K022" aria-labelledby="K022-heading">
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>递归与调用栈 · V5 自学版</title><link rel="stylesheet" href="../assets/css-efd5b33c86ee.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K022">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 23 / 144 节 · K022</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-23">返回目录</a><a rel="prev" href="K021.html">← 上一节</a><a rel="next" href="K023.html">下一节 →</a></nav><main><article id="K022" aria-labelledby="K022-heading">
 <h2 id="K022-heading">K022 · 递归与调用栈</h2><div class="v5main">
 <section id="K022-v2" aria-labelledby="K022-v2-head"><h3 id="K022-v2-head" class="v5label">V5 · 自学正文</h3><p class="v5lead">整理一摞需要编号的资料。规则是先处理上面 n−1 张，再处理最下面这张。这个办法还得说明：只剩零张时怎么办？</p><p><strong>先修自查：</strong>知道 K014 的函数参数和返回值，也知道 K017 的栈后进先出。 <a href="K021.html#K021-s4">回上一节做自查</a></p></section>
 <section id="K022-think"><h3 id="K022-s1">1. 把大问题交给一个更小的自己</h3>
@@ -19,7 +20,7 @@ int total(int n) {
 int main() {
     int n;
     cin &gt;&gt; n;
-    cout &lt;&lt; total(n) &lt;&lt; &#x27;\n&#x27;;
+    cout &lt;&lt; total(n) &lt;&lt; '\n';
 }
 </code></pre><p>一层做一次加法，时间和未返回的调用层数都随 n 增长。这里限制 n 至多 100；不是数据越大越适合递归。</p>
 <p><strong>先想一想：</strong>total(2) 返回时，total(3) 那层还要做什么？</p><details><summary>答完再看</summary><p>把 3 加上去，返回 6。</p></details>
@@ -42,7 +43,7 @@ int main() {
 <dt><strong>n=0 仍然读数</strong></dt><dd>回第 1 步，先处理停下的条件。 <a href="#K022-s1">回第 1 步</a></dd>
 </dl><p><strong>下一节：</strong>会画调用与返回后，下一节把一个任务分成两个更小的任务，再合在一起。 <a rel="next" href="K023.html">接着学</a></p></section>
 </div><section class="v5supp" aria-label="正式作业与经典解析"><h3>选做 · 到洛谷提交正式题</h3><p>先做完第 4–5 步的离线过关。下面是外站作业；若同页有详解，它只算跟练，不算独立过关题。</p>
-<ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P1228">P1228《地毯填补问题》</a><p class="v4-meta">洛谷递归题 </p><details><summary>卡住再看：从哪一步入手</summary><p>画四个子正方形，先看哪一块已有缺口，再解释其余三块如何变成同类小问题。作为本课进阶，先手推 2×2。</p></details></li></ol>
+<section class="v52-exercises" id="K022-v52-main"><h4>上机主练 · 课后提交</h4><p>先独立完成本节的纸笔或离线过关，再打开原题核对输入、输出和数据范围。</p><ol class="v4-tasks v52-tasks"><li data-v52-problem="P5739"><a href="https://www.luogu.com.cn/problem/P5739" rel="noopener noreferrer">P5739 〖深基7.例7〗计算阶乘</a><p>明确递归停在哪，返回值如何送回上一层。</p></li></ol></section><details class="v52-prior"><summary>原有题目 · 复习或拓展</summary><p>这里保留部分旧题供复习。与同页解析重复的题只算跟练。</p><ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P1228">P1228《地毯填补问题》</a><p class="v4-meta">洛谷递归题 </p><details><summary>卡住再看：从哪一步入手</summary><p>画四个子正方形，先看哪一块已有缺口，再解释其余三块如何变成同类小问题。作为本课进阶，先手推 2×2。</p></details></li></ol></details>
 <details class="v5classic"><summary>看课末经典题解析（先独立试做）</summary>
 <h3 id="K022-s7">7. 课堂建模演示（不计正式作业）：汉诺塔（课程版）</h3>
 <p>三根柱子 A、B、C。A 有 n（0–12）个大小不同圆盘，最小在顶。每次只搬顶盘，大盘不能放小盘上。把全部移到 C，B 可用。每步输出起点和终点（如 A C），不另输出次数；n=0 无输出。</p>
@@ -54,18 +55,18 @@ using namespace std;
 void moveDisks(int n, char from, char via, char to) {
     if (n == 0) return;  // 没有盘，不输出也不继续递归。
     moveDisks(n-1, from, to, via);  // 把小盘先移到辅助柱。
-    cout &lt;&lt; from &lt;&lt; &#x27; &#x27; &lt;&lt; to &lt;&lt; &#x27;\n&#x27;;
+    cout &lt;&lt; from &lt;&lt; ' ' &lt;&lt; to &lt;&lt; '\n';
     moveDisks(n-1, via, from, to);  // 小盘从辅助柱移到目标柱。
 }
 int main() {
     int n;
     cin &gt;&gt; n;
-    moveDisks(n, &#x27;A&#x27;, &#x27;B&#x27;, &#x27;C&#x27;);
+    moveDisks(n, 'A', 'B', 'C');
     return 0;
 }</code></pre></div>
 <p>打印步数满足 T(0)=0、T(n)=2T(n−1)+1，即 2^n−1，时间 O(2^n)，调用栈空间 O(n)。</p><p>每次运行先用 n=1 确认 A→C，再用 n=2 查中转柱角色；如果有大盘落在小盘上，先重新写出第二次递归形参的含义。</p>
 </details>
 
 </details></section>
-<section class="v3-practice" id="K022-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：缩小规模直到边界</b></p><p>四级台阶倒着报数到 1，每次少报一级。哪一步必须停？</p><details><summary>做过再看：建模提示与核对</summary><p>递归参数减 1，在报出 1 后停止；顺序 4、3、2、1。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：递归返回合并答案</b></p><p>做 1 层塔用 1 块积木，第 n 层比前 n−1 层多加 n 块。3 层共几块？</p><details><summary>做过再看：建模提示与核对</summary><p>把 3 层拆成底层 3 块加前两层；1+2+3=6。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：回溯输出时机</b></p><p>递归读 a、b、c：每层先递归处理后面的字符，回来才输出自己。结果是什么？</p><details><summary>做过再看：建模提示与核对</summary><p>把每层暂存字符，出栈时输出；答案 cba。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc247/tasks/abc247_c?lang=en">《1 2 1 3 1 2 1》</a> <span class="v3-source">AtCoder ABC 247 C</span><p>在两段相同结果之间插入一个数</p><details><summary>卡住时看一条提示</summary><p>输出 n 之前，需要完整写出规模 n−1 的结果；给递归设一个确切停下来的位置。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P8815">《逻辑表达式》</a> <span class="v3-source">2022 CSP-J 第二轮 第 3 题</span><p>运算符优先级、括号、短路与统计；真假对不等于次数对</p><details><summary>卡住时看一条提示</summary><p>为同一表达式分别跟踪求值与跳过的子表达式。</p></details></li></ol></section><p class="jumps lesson-next"><a href="K021.html#K021">上一节：构造与不变量</a> · <a href="#course-nav">回到课程目录</a> · <a href="K023.html#K023">下一节：分治排序与逆序对</a></p>
+<section class="v3-practice" id="K022-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：缩小规模直到边界</b></p><p>四级台阶倒着报数到 1，每次少报一级。哪一步必须停？</p><details><summary>做过再看：建模提示与核对</summary><p>递归参数减 1，在报出 1 后停止；顺序 4、3、2、1。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：递归返回合并答案</b></p><p>做 1 层塔用 1 块积木，第 n 层比前 n−1 层多加 n 块。3 层共几块？</p><details><summary>做过再看：建模提示与核对</summary><p>把 3 层拆成底层 3 块加前两层；1+2+3=6。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：回溯输出时机</b></p><p>递归读 a、b、c：每层先递归处理后面的字符，回来才输出自己。结果是什么？</p><details><summary>做过再看：建模提示与核对</summary><p>把每层暂存字符，出栈时输出；答案 cba。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li><a href="https://www.luogu.com.cn/problem/P8815">《逻辑表达式》</a> <span class="v3-source">2022 CSP-J 第二轮 第 3 题</span><p>运算符优先级、括号、短路与统计；真假对不等于次数对</p><details><summary>卡住时看一条提示</summary><p>为同一表达式分别跟踪求值与跳过的子表达式。</p></details></li></ol></section><p class="jumps lesson-next"><a href="K021.html#K021">上一节：构造与不变量</a> · <a href="#course-nav">回到课程目录</a> · <a href="K023.html#K023">下一节：分治排序与逆序对</a></p>
 </article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-23">返回目录</a><a rel="prev" href="K021.html">← 上一节</a><a rel="next" href="K023.html">下一节 →</a></nav></div><script src="../assets/js-08e89142476a.js" defer></script></body></html>

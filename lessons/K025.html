@@ -1,4 +1,5 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BFS与等权最短步数 · V5 自学版</title><link rel="stylesheet" href="../assets/css-efd5b33c86ee.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K025">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 26 / 144 节 · K025</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-26">返回目录</a><a rel="prev" href="K024.html">← 上一节</a><a rel="next" href="K026.html">下一节 →</a></nav><main><article id="K025" aria-labelledby="K025-heading">
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BFS与等权最短步数 · V5 自学版</title><link rel="stylesheet" href="../assets/css-efd5b33c86ee.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K025">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 26 / 144 节 · K025</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-26">返回目录</a><a rel="prev" href="K024.html">← 上一节</a><a rel="next" href="K026.html">下一节 →</a></nav><main><article id="K025" aria-labelledby="K025-heading">
 <h2 id="K025-heading">K025 · BFS 与等权最短步数</h2><div class="v5main">
 <section id="K025-v2" aria-labelledby="K025-v2-head"><h3 id="K025-v2-head" class="v5label">V5 · 自学正文</h3><p class="v5lead">从教学楼去操场，每次只能走到相邻的一块地砖，封住的格子不能进。要找最少几步，第一条找到的路就一定好吗？</p><p><strong>先修自查：</strong>会用 K010 的二维数组和 K017 的队列，知道下标访问前要查范围。 <a href="K024.html#K024-s4">回上一节做自查</a></p></section>
 <section id="K025-think"><h3 id="K025-s1">1. 把‘先走几步’画成一层一层</h3>
@@ -32,13 +33,13 @@ int main() {
         for (int d = 0; d &lt; 4; ++d) {
             int nr = r + dr[d], nc = c + dc[d];
             if (nr &lt; 0 || nr &gt;= rows || nc &lt; 0 || nc &gt;= cols) continue;
-            if (tiles[nr][nc] == &#x27;#&#x27; || dist[nr][nc] != -1) continue;
+            if (tiles[nr][nc] == '#' || dist[nr][nc] != -1) continue;
             // 入队前就记最少步数，避免另一路把同格重复送进队列。
             dist[nr][nc] = dist[r][c] + 1;
             q.push({nr, nc});
         }
     }
-    cout &lt;&lt; dist[rows - 1][cols - 1] &lt;&lt; &#x27;\n&#x27;;
+    cout &lt;&lt; dist[rows - 1][cols - 1] &lt;&lt; '\n';
 }
 </code></pre>
 <p><strong>先想一想：</strong>两条一样短的路到同一格，有必要把它放两次吗？</p><details><summary>答完再看</summary><p>不用。标记在入队时写下，后来的候选看到已有距离就跳过。</p></details>
@@ -61,7 +62,7 @@ S.#E
 <dt><strong>同一格反复进队或越界</strong></dt><dd>回第 2 步，先查范围，再在入队前标距离。 <a href="#K025-s2">回第 2 步</a></dd>
 </dl><p><strong>下一节：</strong>BFS 按距离一层层找。下一节遇到排好序的名单，可以用一眼把候选范围缩掉一半。 <a rel="next" href="K026.html">接着学</a></p></section>
 </div><section class="v5supp" aria-label="正式作业与经典解析"><h3>选做 · 到洛谷提交正式题</h3><p>先做完第 4–5 步的离线过关。下面是外站作业；若同页有详解，它只算跟练，不算独立过关题。</p>
-<ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P1746">P1746《离开中山路》</a><p class="v4-meta">洛谷搜索题 </p><details><summary>卡住再看：从哪一步入手</summary><p>位置当成点，每到相邻可通行格一步。入队时标记，手推什么时候第一次到达目标。</p></details></li></ol>
+<section class="v52-exercises" id="K025-v52-main"><h4>上机主练 · 课后提交</h4><p>先独立完成本节的纸笔或离线过关，再打开原题核对输入、输出和数据范围。</p><ol class="v4-tasks v52-tasks"><li data-v52-problem="P1135"><a href="https://www.luogu.com.cn/problem/P1135" rel="noopener noreferrer">P1135 奇怪的电梯</a><p>把楼层当状态，只在按钮能到达的有效层之间转移。</p></li></ol></section><details class="v52-prior"><summary>原有题目 · 复习或拓展</summary><p>这里保留部分旧题供复习。与同页解析重复的题只算跟练。</p><ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P1746">P1746《离开中山路》</a><p class="v4-meta">洛谷搜索题 </p><details><summary>卡住再看：从哪一步入手</summary><p>位置当成点，每到相邻可通行格一步。入队时标记，手推什么时候第一次到达目标。</p></details></li></ol></details>
 <details class="v5classic"><summary>看课末经典题解析（先独立试做）</summary>
 <h3 id="K025-s7">7. 经典训练题解析：马的遍历</h3>
 <p><a href="https://www.luogu.com.cn/problem/P1443" rel="noopener noreferrer">洛谷 P1443 · 马的遍历</a>。读 n、m、x、y，n,m≤400，给定起点行 x、列 y（从 1 起）。</p><p>一次从 (r,c) 跳到行列偏移绝对值分别为 1 和 2 的合法方格。不考虑挡马脚。输出每格到达的最少步数，不可达填 -1，两数用空格隔开。</p><p>输入 <code>2 3 1 1</code>，第一行 <code>0 -1 -1</code>，第二行 <code>-1 -1 1</code>。</p>
@@ -94,10 +95,10 @@ int main() {
     }
     for (int r=1;r&lt;=n;++r) {
         for (int c=1;c&lt;=m;++c) {
-            if (c&gt;1) cout &lt;&lt; &#x27; &#x27;;
+            if (c&gt;1) cout &lt;&lt; ' ';
             cout &lt;&lt; dist[r][c];
         }
-        cout &lt;&lt; &#x27;\n&#x27;;
+        cout &lt;&lt; '\n';
     }
     return 0;
 }</code></pre></div>
@@ -105,5 +106,5 @@ int main() {
 </details>
 
 </details></section>
-<section class="v3-practice" id="K025-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：网格最少走几步</b></p><p>空教室方格 3×3，只走四邻，从左上到右下最少几步？</p><details><summary>做过再看：建模提示与核对</summary><p>每格一个点，所有移动花 1 步，BFS 按距离推进；答案 4。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：多个起点同一层</b></p><p>走廊 1 到 7 连成一排，救援点在 2 和 6，求 5 号格最近救援距离。</p><details><summary>做过再看：建模提示与核对</summary><p>两个救援点同时以 0 入队；答案 1，来自 6 号。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：把额外规则写进状态</b></p><p>直线格 A、B、C，B 是门，要有钥匙才可进。A 有可花 1 步拾取的钥匙，移动相邻也花 1 步。A 到 C 最少几步？</p><details><summary>做过再看：建模提示与核对</summary><p>状态存位置和是否持钥匙，A 无钥与有钥不可合并；答案 3。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>先做 · 从熟悉的规则入手</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc007/tasks/abc007_3">《幅優先探索》</a> <span class="v3-source">AtCoder ABC 007 C</span><p>迷宫的最少步数</p><details><summary>卡住时看一条提示</summary><p>墙不能走；按距离一层层进队。同一格第一次入队时就记下步数。</p></details></li></ol><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc246/tasks/abc246_e?lang=en">《Bishop 2》</a> <span class="v3-source">AtCoder ABC 246 E</span><p>改变斜走方向才多算一步</p><details><summary>卡住时看一条提示</summary><p>把「到哪个格、朝哪个斜方向」配在一起当状态；同向续走与转向的代价不相同。</p></details></li><li><a href="https://atcoder.jp/contests/abc277/tasks/abc277_e">《Crystal Switches》</a> <span class="v3-source">AtCoder ABC 277 E</span><p>开和关两种状态下的开路规则</p><details><summary>卡住时看一条提示</summary><p>点编号还要加开关状态；切换不走边、代价 0，实际走边才记 1。</p></details></li></ol><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li><a href="https://www.luogu.com.cn/problem/P8817">《假期计划》</a> <span class="v3-source">2022 CSP-S 第二轮 第 1 题</span><p>等权可达预处理；中间点枚举与端点 Top-k 候选排重</p><details><summary>卡住时看一条提示</summary><p>用 5 个点证明为什么不能只保留单个最佳候选。</p></details></li></ol></section><p class="jumps lesson-next"><a href="K024.html#K024">上一节：DFS回溯与剪枝</a> · <a href="#course-nav">回到课程目录</a> · <a href="K026.html#K026">下一节：二分查找与边界定位</a></p>
+<section class="v3-practice" id="K025-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：网格最少走几步</b></p><p>空教室方格 3×3，只走四邻，从左上到右下最少几步？</p><details><summary>做过再看：建模提示与核对</summary><p>每格一个点，所有移动花 1 步，BFS 按距离推进；答案 4。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：多个起点同一层</b></p><p>走廊 1 到 7 连成一排，救援点在 2 和 6，求 5 号格最近救援距离。</p><details><summary>做过再看：建模提示与核对</summary><p>两个救援点同时以 0 入队；答案 1，来自 6 号。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：把额外规则写进状态</b></p><p>直线格 A、B、C，B 是门，要有钥匙才可进。A 有可花 1 步拾取的钥匙，移动相邻也花 1 步。A 到 C 最少几步？</p><details><summary>做过再看：建模提示与核对</summary><p>状态存位置和是否持钥匙，A 无钥与有钥不可合并；答案 3。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li><a href="https://www.luogu.com.cn/problem/P8817">《假期计划》</a> <span class="v3-source">2022 CSP-S 第二轮 第 1 题</span><p>等权可达预处理；中间点枚举与端点 Top-k 候选排重</p><details><summary>卡住时看一条提示</summary><p>用 5 个点证明为什么不能只保留单个最佳候选。</p></details></li></ol></section><p class="jumps lesson-next"><a href="K024.html#K024">上一节：DFS回溯与剪枝</a> · <a href="#course-nav">回到课程目录</a> · <a href="K026.html#K026">下一节：二分查找与边界定位</a></p>
 </article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-26">返回目录</a><a rel="prev" href="K024.html">← 上一节</a><a rel="next" href="K026.html">下一节 →</a></nav></div><script src="../assets/js-08e89142476a.js" defer></script></body></html>

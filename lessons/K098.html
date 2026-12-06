@@ -1,4 +1,5 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>区间DP进阶与博弈 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K098">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 113 / 144 节 · K098</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-113">返回目录</a><a rel="prev" href="K097.html">← 上一节</a><a rel="next" href="K099.html">下一节 →</a></nav><main><article id="K098" aria-labelledby="K098-heading">
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>区间DP进阶与博弈 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K098">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 113 / 144 节 · K098</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-113">返回目录</a><a rel="prev" href="K097.html">← 上一节</a><a rel="next" href="K099.html">下一节 →</a></nav><main><article id="K098" aria-labelledby="K098-heading">
 <h2 id="K098-heading">第 113 节｜K098 区间 DP 进阶与博弈</h2><section class="v2" id="K098-v2" aria-labelledby="K098-v2-head">
 <p class="v2-badge">新版 · 一步一步学</p><h3 id="K098-v2-head">区间DP进阶与博弈</h3><p class="v2-scene">两人轮流从一排礼品两端拿一件，谁先拿什么，会改变对方可选的礼品。</p>
 <p class="v2-pre">卡在前面的做法，可回看：<a href="K048.html">K048 破环成链与端点状态</a>、<a href="K037.html">K037 DP入门与记忆化搜索</a>。</p>
@@ -17,26 +18,30 @@
 <p>[4,9,1]：长度 1 值为 4、9、1；长度 2 得 5、8；长度 3 比较 4−8=−4、1−5=−4，所以先手落后 4。</p><p>总代价不变：总和 14，先手分 (14−4)/2=5。每一步都可拿两端中较大者，但这个规则不是正确证明；</p><p>[8,15,3,7] 若先贪拿 8，最大优势是 −3，最优是先拿 7，优势 11。</p>
 <h3 id="K098-s4">4. 空间优化（8 分钟）</h3>
 <p>同一数组 f[l] 表上一长度的 g[l][l+len−2]。更新新长度时 l 从小到大，在赋值右侧，f[l] 和 f[l+1] 此时都还是旧值；</p><p>新值只覆盖 f[l]。反向迭代会让 f[l+1] 提前变成新长度。取数顺序正反不能靠记忆猜，画出两条读依赖。</p>
-<section class="v5main" id="K098-offline-v5"><h3>独立过关：不用打开洛谷</h3><p>桌面 [1,5,2]，双方都使自己的最终领先尽量大。算先手的最佳分差；再加问只有 [7] 时。</p><details><summary>做完再看结果与错因</summary><p>先手怎样取，后手都能拿 5；先手得 3、后手得 5，分差 −2。单个 [7] 为 7。 若三张全算给先手，写下每步由谁拿，并把下一状态换到对手视角。</p></details><p><a href="#K098-reason-v5">卡住时回看本节推导</a> · <a rel="next" href="K099.html">过关后继续下一节</a></p></section><h3 id="K098-s5">5. 洛谷上机实践（先完成离线过关）</h3><p>先读原题，自己写出输入、输出和一道边界样例。用 Dev-C++ 按 C++14 编写，跑过样例再提交。</p><ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P4170">P4170《涂色》</a><p class="v4-meta">CQOI 2007 </p><details><summary>卡住再看：从哪一步入手</summary><p>相同颜色分隔开也可能合并一次涂色，试用两端是否同色区分转移；不是直接数颜色。</p></details></li></ol><h3 id="K098-s6">6. 核对与回补</h3><p>先用手算对照一个最小例和一个边界例。若样例过了但评测未通过，回看本课最小例，找出程序出现不同结果的第一步，再提交。</p><p>暂时不能联网，可先完成课末三个不看答案的建模小例，联网后再补交。手算通过不等于通过原题评测。</p><h3 id="K098-s7">7. 真题解析｜AtCoder DP L Deque</h3>
-<p><a href="https://atcoder.jp/contests/dp/tasks/dp_l" rel="noopener noreferrer">原题</a>。输入 n≤3000 及 n 个正数（≤10^9），只求 X−Y。用同样递推，O(n²) 时间、O(n) 空间，区间和/分差用 long long。样例 3 / 4 9 1 应输出 −4。</p>
-<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;algorithm&gt;
+<section class="v5main" id="K098-offline-v5"><h3>独立过关：不用打开洛谷</h3><p>桌面 [1,5,2]，双方都使自己的最终领先尽量大。算先手的最佳分差；再加问只有 [7] 时。</p><details><summary>做完再看结果与错因</summary><p>先手怎样取，后手都能拿 5；先手得 3、后手得 5，分差 −2。单个 [7] 为 7。 若三张全算给先手，写下每步由谁拿，并把下一状态换到对手视角。</p></details><p><a href="#K098-reason-v5">卡住时回看本节推导</a> · <a rel="next" href="K099.html">过关后继续下一节</a></p></section><h3 id="K098-s5">5. 洛谷上机实践（先完成离线过关）</h3><p>先读原题，自己写出输入、输出和一道边界样例。用 Dev-C++ 按 C++14 编写，跑过样例再提交。</p><ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P4170">P4170《涂色》</a><p class="v4-meta">CQOI 2007 </p><details><summary>卡住再看：从哪一步入手</summary><p>相同颜色分隔开也可能合并一次涂色，试用两端是否同色区分转移；不是直接数颜色。</p></details></li></ol><h3 id="K098-s6">6. 核对与回补</h3><p>先用手算对照一个最小例和一个边界例。若样例过了但评测未通过，回看本课最小例，找出程序出现不同结果的第一步，再提交。</p><p>暂时不能联网，可先完成课末三个不看答案的建模小例，联网后再补交。手算通过不等于通过原题评测。</p><h3 id="K098-s7">7. 洛谷经典题解析｜取两端硬币</h3><p><a href="https://www.luogu.com.cn/problem/P3004" rel="noopener noreferrer">P3004 Treasure Chest</a>。先以“当前人领先多少”为状态，用一行从短区间填到长区间。题目要的是先手得分，不是分差：若总分是 S、先手分差是 D，先手得分为 (S+D)/2。拿 4、9、1 验证：分差 −4，先手得 5。O(n²) 时间，O(n) 空间。</p><div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;algorithm&gt;
 #include &lt;iostream&gt;
 #include &lt;vector&gt;
 using namespace std;
-int main(){
-    ios::sync_with_stdio(false); cin.tie(nullptr);
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
     int n;
-    if(!(cin&gt;&gt;n)) return 0;
+    cin &gt;&gt; n;
+    long long total = 0;
     vector&lt;long long&gt; a(n);
-    for(auto&amp; x:a) cin&gt;&gt;x;
-    auto f=a; // 单点区间当前人直接拿到它。
-    for(int len=2;len&lt;=n;++len)
-        for(int l=0;l+len&lt;=n;++l){
-            int r=l+len-1;
-            // f[l+1] 还未覆盖；拿走一个端点后，减掉对方的优势。
-            f[l]=max(a[l]-f[l+1],a[r]-f[l]);
+    for (auto &amp;x : a) {
+        cin &gt;&gt; x;
+        total += x;
+    }
+    auto f = a; // 只剩一枚硬币时，轮到的人拿到它。
+    for (int len = 2; len &lt;= n; ++len) {
+        for (int l = 0; l + len &lt;= n; ++l) {
+            int r = l + len - 1;
+            // 两个来源仍保存上一轮的短区间；轮到对手后减掉其优势。
+            f[l] = max(a[l] - f[l + 1], a[r] - f[l]);
         }
-    cout&lt;&lt;f[0]&lt;&lt;&#x27;\n&#x27;;
-}</code></pre></div>
-<section class="v3-practice" id="K098-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：相邻纸堆合并顺序</b></p><p>纸堆 [2,1,4]，每次合并相邻两堆，成本是两堆和。最少成本？</p><details><summary>做过再看：建模提示与核对</summary><p>枚举最后一次切分；先合 2 和 1，成本 3+7=10。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：围成一圈后要选择切口</b></p><p>环形纸堆 [2,4,1]，末尾也与开头相邻。最少合并成本？</p><details><summary>做过再看：建模提示与核对</summary><p>复制一轮并枚举连续三堆；1 和 2 可先合，3+7=10。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：两人从两头取的最优胜负</b></p><p>牌面 [1,5,2]，两人轮流取一端，各想让自己与对方的分差最大。先手最优分差？</p><details><summary>做过再看：建模提示与核对</summary><p>定义当前玩家的优势，取端点分数减去剩余区间对手优势；先手最好拿 1 和 2，分差 −2。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc195/tasks/abc195_e?lang=en">《Lucky 7 Battle》</a> <span class="v3-source">AtCoder ABC 195 E</span><p>两个人轮流决定一位</p><details><summary>卡住时看一条提示</summary><p>倒着判断每个位置、每个余数是否能赢；轮到自己时有一个成功选择即可，轮到对方时全部选项都要能扛住。</p></details></li><li><a href="https://atcoder.jp/contests/abc312/tasks/abc312_d?lang=en">《Count Bracket Sequences》</a> <span class="v3-source">AtCoder ABC 312 D</span><p>问号能填成多少个括号串</p><details><summary>卡住时看一条提示</summary><p>从左到右维护目前未匹配的左括号数；途中不能变负，最后必须回到 0。</p></details></li></ol><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li><a href="https://www.luogu.com.cn/problem/P8818">《策略游戏》</a> <span class="v3-source">2022 CSP-S 第二轮 第 2 题</span><p>区间内按正负和接近零分类取代表值；极大极小</p><details><summary>卡住时看一条提示</summary><p>先给 A 固定元素，对手会选 B 的哪端？再枚举分类代表。</p></details></li></ol></section><p class="jumps lesson-next"><a href="K097.html#K097">上一节：树状数组与线段树优化DP</a> · <a href="#course-nav">回到课程目录</a> · <a href="K099.html#K099">下一节：计数DP与不重不漏</a></p>
+    }
+    cout &lt;&lt; (total + f[0]) / 2 &lt;&lt; '\n';
+}
+</code></pre></div><section class="v3-practice" id="K098-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：相邻纸堆合并顺序</b></p><p>纸堆 [2,1,4]，每次合并相邻两堆，成本是两堆和。最少成本？</p><details><summary>做过再看：建模提示与核对</summary><p>枚举最后一次切分；先合 2 和 1，成本 3+7=10。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：围成一圈后要选择切口</b></p><p>环形纸堆 [2,4,1]，末尾也与开头相邻。最少合并成本？</p><details><summary>做过再看：建模提示与核对</summary><p>复制一轮并枚举连续三堆；1 和 2 可先合，3+7=10。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：两人从两头取的最优胜负</b></p><p>牌面 [1,5,2]，两人轮流取一端，各想让自己与对方的分差最大。先手最优分差？</p><details><summary>做过再看：建模提示与核对</summary><p>定义当前玩家的优势，取端点分数减去剩余区间对手优势；先手最好拿 1 和 2，分差 −2。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li><a href="https://www.luogu.com.cn/problem/P8818">《策略游戏》</a> <span class="v3-source">2022 CSP-S 第二轮 第 2 题</span><p>区间内按正负和接近零分类取代表值；极大极小</p><details><summary>卡住时看一条提示</summary><p>先给 A 固定元素，对手会选 B 的哪端？再枚举分类代表。</p></details></li></ol></section><p class="jumps lesson-next"><a href="K097.html#K097">上一节：树状数组与线段树优化DP</a> · <a href="#course-nav">回到课程目录</a> · <a href="K099.html#K099">下一节：计数DP与不重不漏</a></p>
 </article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-113">返回目录</a><a rel="prev" href="K097.html">← 上一节</a><a rel="next" href="K099.html">下一节 →</a></nav></div><script src="../assets/js-6b456ebffad3.js" defer></script></body></html>

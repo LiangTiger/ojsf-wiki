@@ -1,4 +1,5 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>复杂度与程序验证 · V5 自学版</title><link rel="stylesheet" href="../assets/css-efd5b33c86ee.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K019">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 20 / 144 节 · K019</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-20">返回目录</a><a rel="prev" href="T01.html">← 上一节</a><a rel="next" href="K020.html">下一节 →</a></nav><main><article id="K019" aria-labelledby="K019-heading">
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>复杂度与程序验证 · V5 自学版</title><link rel="stylesheet" href="../assets/css-efd5b33c86ee.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K019">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 20 / 144 节 · K019</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-20">返回目录</a><a rel="prev" href="T01.html">← 上一节</a><a rel="next" href="K020.html">下一节 →</a></nav><main><article id="K019" aria-labelledby="K019-heading">
 <h2 id="K019-heading">K019 · 复杂度与程序验证</h2><div class="v5main">
 <section id="K019-v2" aria-labelledby="K019-v2-head"><h3 id="K019-v2-head" class="v5label">V5 · 自学正文</h3><p class="v5lead">班级只有十几条报名信息，逐对核对也能做完。换成十万条，只会写出正确样例还不够：怎样在动手前判断会不会等太久？</p><p><strong>先修自查：</strong>能用两层循环，知道 map 可以按键存次数。T01 已练过用小输入复现错误。 <a href="T01.html#T01-s4">回上一节做自查</a></p></section>
 <section id="K019-think"><h3 id="K019-s1">1. 先数动作，看数据变大时怎样增长</h3>
@@ -25,7 +26,7 @@ int main() {
         ans += cnt[x];
         ++cnt[x];
     }
-    cout &lt;&lt; ans &lt;&lt; &#x27;\n&#x27;;
+    cout &lt;&lt; ans &lt;&lt; '\n';
     return 0;
 }
 </code></pre>
@@ -47,7 +48,7 @@ int main() {
 <dt><strong>小数据对，大数据出现负数</strong></dt><dd>回第 3 步，先估答案上界，再查看计数答案变量的类型。 <a href="#K019-s3">回第 3 步</a></dd>
 </dl><p><strong>下一节：</strong>会先估候选数量后，下一节开始练枚举：怎么列全候选、避免重复，并把过程模拟清楚。 <a rel="next" href="K020.html">接着学</a></p></section>
 </div><section class="v5supp" aria-label="正式作业与经典解析"><h3>选做 · 到洛谷提交正式题</h3><p>先做完第 4–5 步的离线过关。下面是外站作业；若同页有详解，它只算跟练，不算独立过关题。</p>
-<ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P1102">P1102《A-B 数对》</a><p class="v4-meta">洛谷经典题 </p><details><summary>卡住再看：从哪一步入手</summary><p>先用两层循环写小数据的验证思路，再选快速计数做法；相同值的出现次数不能丢。</p></details></li></ol>
+<section class="v52-exercises" id="K019-v52-main"><h4>上机主练 · 课后提交</h4><p>先独立完成本节的纸笔或离线过关，再打开原题核对输入、输出和数据范围。</p><ol class="v4-tasks v52-tasks"><li data-v52-problem="P1420"><a href="https://www.luogu.com.cn/problem/P1420" rel="noopener noreferrer">P1420 最长连号</a><p>用一次顺序扫描代替把所有区间重算；用全连续和立即断开的数据检查程序。</p></li></ol></section><details class="v52-prior"><summary>原有题目 · 复习或拓展</summary><p>这里保留部分旧题供复习。与同页解析重复的题只算跟练。</p><ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P1102">P1102《A-B 数对》</a><p class="v4-meta">洛谷经典题 </p><details><summary>卡住再看：从哪一步入手</summary><p>先用两层循环写小数据的验证思路，再选快速计数做法；相同值的出现次数不能丢。</p></details></li></ol></details>
 <details class="v5classic"><summary>看课末经典题解析（先独立试做）</summary>
 <h3 id="K019-s7">7. 课堂建模演示（不计正式作业）：大坐标去重计数（课程原创）</h3>
 <p>输入 n（0–200000）及 n 个 −10^9 到 10^9 的整数，输出不同数值的个数。例 <code>6 -9 8 -9 0 8 2</code>→4。这个值域太大，不能直接开数组作计数表。</p>
@@ -70,12 +71,12 @@ int main() {
     for (int i = 0; i &lt; n; ++i) {
         if (i == 0 || a[i] != a[i-1]) ++answer;  // 每个值只数连续段开头。
     }
-    cout &lt;&lt; answer &lt;&lt; &#x27;\n&#x27;;
+    cout &lt;&lt; answer &lt;&lt; '\n';
     return 0;
 }</code></pre></div>
 <p>时间 O(n log n)（另有读入和扫描的 O(n)），整体存储 O(n)。用全相同、全不同、空输入数组和负坐标检验；小数据可用两层找“此前是否出现”作为独立基准。</p>
 </details>
 
 </details></section>
-<section class="v3-practice" id="K019-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：估算循环量级</b></p><p>书单 100 条，查每条是否缺号时只扫一遍；另法把所有条目两两比较。各看多少次？</p><details><summary>做过再看：建模提示与核对</summary><p>按实际操作数画数量表；一遍 100 次，不同无序对 4950 次。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：边界测试检错</b></p><p>收费写成「人数大于 3 打折」，规格是「满 3 人」。2、3、4 中哪个最直接抓错？</p><details><summary>做过再看：建模提示与核对</summary><p>阈值的等号最容易错；3 人应打折。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：构造小规模对拍</b></p><p>程序求不同位置一对数相加恰为 5 的对数；拿 2、3、3 验证。</p><details><summary>做过再看：建模提示与核对</summary><p>以双循环 i&lt;j 作真值，再对比优化算法；答案 2 对。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>先做 · 从熟悉的规则入手</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc083/tasks/abc083_b">《Some Sums》</a> <span class="v3-source">AtCoder ABC 083 B</span><p>过滤之后求和</p><details><summary>卡住时看一条提示</summary><p>每个数先算数位和，再用上下界筛选；问最后加的是数本身还是数位和。</p></details></li></ol><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li><a href="https://www.luogu.com.cn/problem/P7912">《小熊的果篮》</a> <span class="v3-source">2021 CSP-J 第二轮 第 4 题</span><p>朴素分块删除；要高效维护相邻存活位置和连续块</p><details><summary>卡住时看一条提示</summary><p>先手删，再学用数组保存前驱、后继；不能只会 queue。</p></details></li></ol></section><p class="jumps lesson-next"><a href="T01.html#T01">上一节：编程基础验收与修错</a> · <a href="#course-nav">回到课程目录</a> · <a href="K020.html#K020">下一节：枚举与模拟建模</a></p>
+<section class="v3-practice" id="K019-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：估算循环量级</b></p><p>书单 100 条，查每条是否缺号时只扫一遍；另法把所有条目两两比较。各看多少次？</p><details><summary>做过再看：建模提示与核对</summary><p>按实际操作数画数量表；一遍 100 次，不同无序对 4950 次。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：边界测试检错</b></p><p>收费写成「人数大于 3 打折」，规格是「满 3 人」。2、3、4 中哪个最直接抓错？</p><details><summary>做过再看：建模提示与核对</summary><p>阈值的等号最容易错；3 人应打折。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：构造小规模对拍</b></p><p>程序求不同位置一对数相加恰为 5 的对数；拿 2、3、3 验证。</p><details><summary>做过再看：建模提示与核对</summary><p>以双循环 i&lt;j 作真值，再对比优化算法；答案 2 对。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>先做 · 从熟悉的规则入手</h4><ol class="v3-reals"><li data-v53-problem="B3864" data-v53-match="同单元迁移"><a href="https://www.luogu.com.cn/problem/B3864" rel="noopener noreferrer">B3864 《[GESP202309 一级] 小明的幸运数》</a><details><summary>卡住时看一条提示</summary><p>个位等于指定值和可整除可能同时成立。同一个数只能加一次。</p></details></li></ol><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li><a href="https://www.luogu.com.cn/problem/P7912">《小熊的果篮》</a> <span class="v3-source">2021 CSP-J 第二轮 第 4 题</span><p>朴素分块删除；要高效维护相邻存活位置和连续块</p><details><summary>卡住时看一条提示</summary><p>先手删，再学用数组保存前驱、后继；不能只会 queue。</p></details></li></ol></section><p class="jumps lesson-next"><a href="T01.html#T01">上一节：编程基础验收与修错</a> · <a href="#course-nav">回到课程目录</a> · <a href="K020.html#K020">下一节：枚举与模拟建模</a></p>
 </article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-20">返回目录</a><a rel="prev" href="T01.html">← 上一节</a><a rel="next" href="K020.html">下一节 →</a></nav></div><script src="../assets/js-08e89142476a.js" defer></script></body></html>

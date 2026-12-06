@@ -1,4 +1,5 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>向量与几何基础 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K119">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 136 / 144 节 · K119</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-136">返回目录</a><a rel="prev" href="K118.html">← 上一节</a><a rel="next" href="K120.html">下一节 →</a></nav><main><article id="K119" aria-labelledby="K119-heading">
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>向量与几何基础 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K119">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 136 / 144 节 · K119</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-136">返回目录</a><a rel="prev" href="K118.html">← 上一节</a><a rel="next" href="K120.html">下一节 →</a></nav><main><article id="K119" aria-labelledby="K119-heading">
 <h2 id="K119-heading">第 136 节｜K119 向量与几何基础</h2><section class="v2" id="K119-v2" aria-labelledby="K119-v2-head">
 <p class="v2-badge">新版 · 一步一步学</p><h3 id="K119-v2-head">向量与几何基础</h3><p class="v2-scene">同学沿操场边从 A 走到 B，又从 B 走向 C。你想知道它向左转、向右转，还是继续直走。</p>
 <p class="v2-pre">卡在前面的做法，可回看：<a href="K010.html">K010 二维数组与网格模拟</a>、<a href="K003.html">K003 整数类型与运算表达式</a>。</p>
@@ -17,36 +18,33 @@
 <p>A=(0,0)、B=(4,0)、C=(2,−1)、D=(2,3)。AB×AC=−4，AB×AD=12，C/D 在 AB 两侧；</p><p>A/B 也在 CD 两侧，所以交于 (2,0)。再试线段 [0,2] 与 [2,4]（都在 x 轴），严格跨立不成立，但共享端点，仍相交。</p>
 <h3 id="K119-s4">4. 改一点再做（8 分钟）</h3>
 <p>把 C、D 都放到 x 轴，但范围分别改成 [3,4] 与 [1,3]，请在纸上判哪一组与 [0,2] 相交。只检查四个叉积为零无法区分“同一直线但分开”。</p>
-<section class="v5main" id="K119-offline-v5"><h3>独立过关：不用打开洛谷</h3><p>以向量 (3,1) 为前进方向，另两向量 (0,2)、(6,2) 各在左、右还是共线？再问前者点积是否为 0。</p><details><summary>做完再看结果与错因</summary><p>叉积分别是 6、0，所以前者左、后者共线；前者点积是 2，不垂直。 若看到叉积非零就说垂直，回看两个积各自回答的是哪种几何问题。</p></details><p><a href="#K119-reason-v5">卡住时回看本节推导</a> · <a rel="next" href="K120.html">过关后继续下一节</a></p></section><h3 id="K119-s5">5. 洛谷上机实践（先完成离线过关）</h3><p>先读原题，自己写出输入、输出和一道边界样例。用 Dev-C++ 按 C++14 编写，跑过样例再提交。</p><ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P1355">P1355《神秘大三角》</a><p class="v4-meta">洛谷几何题 </p><details><summary>卡住再看：从哪一步入手</summary><p>先判是否在顶点或边上，再用同向叉积判断内部；不能把延长线上的点判成在线段上。</p></details></li></ol><h3 id="K119-s6">6. 核对与回补</h3><p>先用手算对照一个最小例和一个边界例。若样例过了但评测未通过，回看本课最小例，找出程序出现不同结果的第一步，再提交。</p><p>暂时不能联网，可先完成课末三个不看答案的建模小例，联网后再补交。手算通过不等于通过原题评测。</p><h3 id="K119-s7">7. 真题解析｜CSES Line Segment Intersection</h3>
-<p><a href="https://cses.fi/problemset/task/2190" rel="noopener noreferrer">原题</a>。q≤10^5，坐标绝对值≤10^9。输入每组两条线段的四个端点，输出 YES 或 NO。先查任一个端点在另一段上（包括共享端点、共线重叠），否则必须严格双跨立。</p><p>例：0 0 2 0 2 0 3 0 输出 YES；0 0 2 0 3 0 4 0 输出 NO。每组 O(1)。</p>
-<div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;algorithm&gt;
+<section class="v5main" id="K119-offline-v5"><h3>独立过关：不用打开洛谷</h3><p>以向量 (3,1) 为前进方向，另两向量 (0,2)、(6,2) 各在左、右还是共线？再问前者点积是否为 0。</p><details><summary>做完再看结果与错因</summary><p>叉积分别是 6、0，所以前者左、后者共线；前者点积是 2，不垂直。 若看到叉积非零就说垂直，回看两个积各自回答的是哪种几何问题。</p></details><p><a href="#K119-reason-v5">卡住时回看本节推导</a> · <a rel="next" href="K120.html">过关后继续下一节</a></p></section><h3 id="K119-s5">5. 洛谷上机实践（先完成离线过关）</h3><p>先读原题，自己写出输入、输出和一道边界样例。用 Dev-C++ 按 C++14 编写，跑过样例再提交。</p><section class="v52-exercises" id="K119-v52-main"><h4>上机主练 · 课后提交</h4><p>先独立完成本节的纸笔或离线过关，再打开原题核对输入、输出和数据范围。</p><ol class="v4-tasks v52-tasks"><li data-v52-problem="B2091"><a href="https://www.luogu.com.cn/problem/B2091" rel="noopener noreferrer">B2091 向量点积计算</a><p>同一坐标的两个分量相乘再累计。这是点积热身，不代替本课方向判断。</p></li></ol></section><h3 id="K119-s6">6. 核对与回补</h3><p>先用手算对照一个最小例和一个边界例。若样例过了但评测未通过，回看本课最小例，找出程序出现不同结果的第一步，再提交。</p><p>暂时不能联网，可先完成课末三个不看答案的建模小例，联网后再补交。手算通过不等于通过原题评测。</p><h3 id="K119-s7">7. 洛谷题解析｜神秘大三角</h3>
+<p><a href="https://www.luogu.com.cn/problem/P1355" rel="noopener noreferrer">P1355《神秘大三角》</a>。判断顺序：先看与顶点是否重合，再看是否落在某条闭边上，最后判严格内外。把三条边都按同一方向走；如果点在严格内部，对三条有向边的叉积全正或全负。叉积为 0 只表示共线，还要用坐标范围确认在线段上，不能把延长线算成边界。</p><div class="code-box"><button type="button" class="copy-code" hidden>复制 C++ 代码</button><span role="status" class="copy-status"></span><pre><code>#include &lt;algorithm&gt;
 #include &lt;iostream&gt;
 using namespace std;
-struct Point{long long x,y;};
-long long cross(Point a,Point b,Point p){
-    // AB × AP：先减坐标再乘，所有差及乘积用 64 位。
-    return (b.x-a.x)*(p.y-a.y)-(b.y-a.y)*(p.x-a.x);
+struct Point { long long x, y; };
+long long cross(Point a, Point b, Point c) {
+    return (b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
 }
-bool on(Point a,Point b,Point p){
-    return cross(a,b,p)==0 &amp;&amp; min(a.x,b.x)&lt;=p.x &amp;&amp; p.x&lt;=max(a.x,b.x)
-        &amp;&amp; min(a.y,b.y)&lt;=p.y &amp;&amp; p.y&lt;=max(a.y,b.y);
+bool onEdge(Point a, Point b, Point p) {
+    // 共线只是必要条件，还要落在两端点围出的范围之内。
+    return cross(a,b,p)==0 &amp;&amp;
+        min(a.x,b.x)&lt;=p.x &amp;&amp; p.x&lt;=max(a.x,b.x) &amp;&amp;
+        min(a.y,b.y)&lt;=p.y &amp;&amp; p.y&lt;=max(a.y,b.y);
 }
-int sign(long long x){return (x&gt;0)-(x&lt;0);}
-bool meet(Point a,Point b,Point c,Point d){
-    if(on(a,b,c)||on(a,b,d)||on(c,d,a)||on(c,d,b)) return true;
-    // 只乘 -1、0、1；直接乘叉积很可能溢出。
-    return sign(cross(a,b,c))*sign(cross(a,b,d))&lt;0
-        &amp;&amp; sign(cross(c,d,a))*sign(cross(c,d,b))&lt;0;
-}
-int main(){
-    ios::sync_with_stdio(false);cin.tie(nullptr);
-    int q;
-    if(!(cin&gt;&gt;q)) return 0;
-    while(q--){
-        Point a,b,c,d;
-        cin&gt;&gt;a.x&gt;&gt;a.y&gt;&gt;b.x&gt;&gt;b.y&gt;&gt;c.x&gt;&gt;c.y&gt;&gt;d.x&gt;&gt;d.y;
-        cout&lt;&lt;(meet(a,b,c,d)?&quot;YES&quot;:&quot;NO&quot;)&lt;&lt;&#x27;\n&#x27;;
+int main() {
+    Point a,b,c,p;
+    cin &gt;&gt; a.x &gt;&gt; a.y &gt;&gt; b.x &gt;&gt; b.y &gt;&gt; c.x &gt;&gt; c.y &gt;&gt; p.x &gt;&gt; p.y;
+    if ((p.x==a.x &amp;&amp; p.y==a.y) || (p.x==b.x &amp;&amp; p.y==b.y) ||
+        (p.x==c.x &amp;&amp; p.y==c.y)) {
+        cout &lt;&lt; "4\n";
+    } else if (onEdge(a,b,p) || onEdge(b,c,p) || onEdge(c,a,p)) {
+        cout &lt;&lt; "3\n";
+    } else {
+        long long x=cross(a,b,p), y=cross(b,c,p), z=cross(c,a,p);
+        bool in=(x&gt;0 &amp;&amp; y&gt;0 &amp;&amp; z&gt;0) || (x&lt;0 &amp;&amp; y&lt;0 &amp;&amp; z&lt;0);
+        cout &lt;&lt; (in ? 1 : 2) &lt;&lt; '\n';
     }
-}</code></pre></div>
-<section class="v3-practice" id="K119-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：判断转向</b></p><p>从 (0,0) 走到 (2,0)，再转向 (2,1)。以横轴向右、纵轴向上计，是左转还是右转？</p><details><summary>做过再看：建模提示与核对</summary><p>位移 (2,0) 与 (0,1) 的叉积为 2，正数表示左转。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：算相邻边张开的面积</b></p><p>路标 (0,0)、(3,0)、(1,2) 围成三角形，面积多少？</p><details><summary>做过再看：建模提示与核对</summary><p>两条从同一顶点出发的向量叉积绝对值为 6，再除 2 得 3。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：线段相交不能只看方向</b></p><p>线段 (0,0)—(2,2) 与 (3,3)—(4,4) 是否相交？</p><details><summary>做过再看：建模提示与核对</summary><p>这四点共线，叉积都是 0，但 x 投影 [0,2] 与 [3,4] 不重叠，所以不相交。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>先做 · 从熟悉的规则入手</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc266/tasks/abc266_c?lang=en">《Convex Quadrilateral》</a> <span class="v3-source">AtCoder ABC 266 C</span><p>四边形是否凸</p><details><summary>卡住时看一条提示</summary><p>顺着四条边转弯，观察转向是否全同；用叉积符号，不必先算角度和三角函数。</p></details></li></ol><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc197/tasks/abc197_d">《Opposite》</a> <span class="v3-source">AtCoder ABC197 D</span><p>正多边形的两个对顶点给定，找相邻顶点</p><details><summary>卡住时看一条提示</summary><p>正多边形中心是两点中点。把中心到给定点的向量旋转一个中心角，再加回中心。</p></details></li><li><a href="https://atcoder.jp/contests/abc248/tasks/abc248_e">《K-colinear Line》</a> <span class="v3-source">AtCoder ABC 248 E</span><p>至少穿过 K 个点的直线有几条</p><details><summary>卡住时看一条提示</summary><p>K=1 时有无穷多条；K≥2 时才用点对确定直线，再用叉积查共线、对同一直线去重。</p></details></li></ol></section><p class="jumps lesson-next"><a href="K118.html#K118">上一节：高斯消元与线性方程组</a> · <a href="#course-nav">回到课程目录</a> · <a href="K120.html#K120">下一节：扫描线与坐标事件</a></p>
+}
+</code></pre></div><section class="v3-practice" id="K119-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：判断转向</b></p><p>从 (0,0) 走到 (2,0)，再转向 (2,1)。以横轴向右、纵轴向上计，是左转还是右转？</p><details><summary>做过再看：建模提示与核对</summary><p>位移 (2,0) 与 (0,1) 的叉积为 2，正数表示左转。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：算相邻边张开的面积</b></p><p>路标 (0,0)、(3,0)、(1,2) 围成三角形，面积多少？</p><details><summary>做过再看：建模提示与核对</summary><p>两条从同一顶点出发的向量叉积绝对值为 6，再除 2 得 3。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：线段相交不能只看方向</b></p><p>线段 (0,0)—(2,2) 与 (3,3)—(4,4) 是否相交？</p><details><summary>做过再看：建模提示与核对</summary><p>这四点共线，叉积都是 0，但 x 投影 [0,2] 与 [3,4] 不重叠，所以不相交。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>先做 · 从熟悉的规则入手</h4><ol class="v3-reals"><li data-v53-problem="P2742" data-v53-match="同单元迁移"><a href="https://www.luogu.com.cn/problem/P2742" rel="noopener noreferrer">P2742 《〖模板〗二维凸包 / [USACO5.1] 圈奶牛Fencing the Cows》</a><details><summary>卡住时看一条提示</summary><p>提高：先约定转向由叉积符号判定，再用它维护凸包边界。</p></details></li></ol><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li data-v53-problem="P1142" data-v53-match="同单元迁移"><a href="https://www.luogu.com.cn/problem/P1142" rel="noopener noreferrer">P1142 《[ECNA 1994] 轰炸》</a><details><summary>卡住时看一条提示</summary><p>固定经过某点的方向，再判断同一直线上能有多少点。</p></details></li></ol></section><p class="jumps lesson-next"><a href="K118.html#K118">上一节：高斯消元与线性方程组</a> · <a href="#course-nav">回到课程目录</a> · <a href="K120.html#K120">下一节：扫描线与坐标事件</a></p>
 </article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-136">返回目录</a><a rel="prev" href="K118.html">← 上一节</a><a rel="next" href="K120.html">下一节 →</a></nav></div><script src="../assets/js-49bbc1534465.js" defer></script></body></html>

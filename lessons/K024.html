@@ -1,4 +1,5 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DFS回溯与剪枝 · V5 自学版</title><link rel="stylesheet" href="../assets/css-efd5b33c86ee.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K024">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 25 / 144 节 · K024</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-25">返回目录</a><a rel="prev" href="K023.html">← 上一节</a><a rel="next" href="K025.html">下一节 →</a></nav><main><article id="K024" aria-labelledby="K024-heading">
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DFS回溯与剪枝 · V5 自学版</title><link rel="stylesheet" href="../assets/css-efd5b33c86ee.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K024">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 25 / 144 节 · K024</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-25">返回目录</a><a rel="prev" href="K023.html">← 上一节</a><a rel="next" href="K025.html">下一节 →</a></nav><main><article id="K024" aria-labelledby="K024-heading">
 <h2 id="K024-heading">K024 · DFS 回溯与剪枝</h2><div class="v5main">
 <section id="K024-v2" aria-labelledby="K024-v2-head"><h3 id="K024-v2-head" class="v5label">V5 · 自学正文</h3><p class="v5lead">运动会要从名单里选几名志愿者。如果先选小林后选小周与先选小周后选小林算同一组，如何既不重复，也不漏选？</p><p><strong>先修自查：</strong>知道 K022 的函数如何返回，能用 vector 的 push_back 与 pop_back。 <a href="K023.html#K023-s4">回上一节做自查</a></p></section>
 <section id="K024-think"><h3 id="K024-s1">1. 先画选人的分岔</h3>
@@ -13,12 +14,12 @@
 using namespace std;
 void dfs(int n, int first, int need, vector&lt;int&gt; &amp;path) {
     if (need == 0) {
-        if (path.empty()) cout &lt;&lt; &quot;EMPTY&quot;;
+        if (path.empty()) cout &lt;&lt; "EMPTY";
         for (int i = 0; i &lt; static_cast&lt;int&gt;(path.size()); ++i) {
-            if (i &gt; 0) cout &lt;&lt; &#x27; &#x27;;
+            if (i &gt; 0) cout &lt;&lt; ' ';
             cout &lt;&lt; path[i];
         }
-        cout &lt;&lt; &#x27;\n&#x27;;
+        cout &lt;&lt; '\n';
         return;
     }
     // 剩下的人严格不足才剪枝，刚好够不能删掉。
@@ -54,7 +55,7 @@ int main() {
 <dt><strong>后面的组总是多出前一组的人</strong></dt><dd>回第 2 步，检查递归后是否恰好撤回一次。 <a href="#K024-s2">回第 2 步</a></dd>
 </dl><p><strong>下一节：</strong>深度优先会先沿一条路走到底。下一节用队列，先走完一步能到的地方。 <a rel="next" href="K025.html">接着学</a></p></section>
 </div><section class="v5supp" aria-label="正式作业与经典解析"><h3>选做 · 到洛谷提交正式题</h3><p>先做完第 4–5 步的离线过关。下面是外站作业；若同页有详解，它只算跟练，不算独立过关题。</p>
-<ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P1157">P1157《组合的输出》</a><p class="v4-meta">洛谷回溯题 </p><details><summary>卡住再看：从哪一步入手</summary><p>递归只从上次所选数字之后继续。判断剩下的数不够时能不能提前停止。</p></details></li></ol>
+<section class="v52-exercises" id="K024-v52-main"><h4>上机主练 · 课后提交</h4><p>先独立完成本节的纸笔或离线过关，再打开原题核对输入、输出和数据范围。</p><ol class="v4-tasks v52-tasks"><li data-v52-problem="P1036"><a href="https://www.luogu.com.cn/problem/P1036" rel="noopener noreferrer">P1036 [NOIP 2002 普及组] 选数</a><p>用递增下标消除重复组合，递归到数量足够后才检验。</p></li></ol></section><details class="v52-prior"><summary>原有题目 · 复习或拓展</summary><p>这里保留部分旧题供复习。与同页解析重复的题只算跟练。</p><ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P1157">P1157《组合的输出》</a><p class="v4-meta">洛谷回溯题 </p><details><summary>卡住再看：从哪一步入手</summary><p>递归只从上次所选数字之后继续。判断剩下的数不够时能不能提前停止。</p></details></li></ol></details>
 <details class="v5classic"><summary>看课末经典题解析（先独立试做）</summary>
 <h3 id="K024-s7">7. 经典训练题解析：全排列问题</h3>
 <p><a href="https://www.luogu.com.cn/problem/P1706" rel="noopener noreferrer">洛谷 P1706 · 全排列问题</a>。输入 1≤n≤9，按字典序输出 1 到 n 的全部排列；每个整数占 5 个字符宽。n=2 时依次输出 1 2、2 1 两行，每个数前实际补 4 个空格。</p>
@@ -71,7 +72,7 @@ vector&lt;int&gt; path;
 void dfs() {
     if (static_cast&lt;int&gt;(path.size())==n) {
         for (int x:path) cout &lt;&lt; setw(5) &lt;&lt; x;  // setw 只管紧随其后的一项。
-        cout &lt;&lt; &#x27;\n&#x27;;
+        cout &lt;&lt; '\n';
         return;
     }
     for (int x=1;x&lt;=n;++x) {
@@ -94,5 +95,5 @@ int main() {
 </details>
 
 </details></section>
-<section class="v3-practice" id="K024-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：枚举所有二选一</b></p><p>两天午饭每天可选米饭或面。列计划，不允许漏「先面后米」。</p><details><summary>做过再看：建模提示与核对</summary><p>把一天当一层、两种食物当两条分支；共 4 个顺序。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：选用后恢复状态</b></p><p>用字母 A、B、C 造两位班牌，不可重复。先用了 AB 后，在搜索 AC 时哪个状态需要恢复？</p><details><summary>做过再看：建模提示与核对</summary><p>从 B 分支回来要取消 B 的占用，A 在同层分支期间仍占用；共 6 个班牌。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：用范围提前剪枝</b></p><p>从 2、4、7 中恰选两枚券凑 6。若已先选 7，是否还用试后一个？</p><details><summary>做过再看：建模提示与核对</summary><p>所有数为正，当前和已超目标的分支可剪；唯一组合 2+4。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>先做 · 从熟悉的规则入手</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc284/tasks/abc284_c">《Count Connected Components》</a> <span class="v3-source">AtCoder ABC 284 C</span><p>数连通分组</p><details><summary>卡住时看一条提示</summary><p>挑一个还没到过的点递归访问它能到的点，然后继续寻找下一组；没有边的点也算一组。</p></details></li></ol><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc165/tasks/abc165_c">《Many Requirements》</a> <span class="v3-source">AtCoder ABC 165 C</span><p>非降数列上的条件得分</p><details><summary>卡住时看一条提示</summary><p>枚举下一项时，从上一项开始；每个长度为 N 的候选用给出的四元条件算分，比较最大值。</p></details></li><li><a href="https://atcoder.jp/contests/abc264/tasks/abc264_c?lang=en">《Matrix Reducing》</a> <span class="v3-source">AtCoder ABC 264 C</span><p>选择保留下来的行和列</p><details><summary>卡住时看一条提示</summary><p>先枚举从大矩阵中保留哪些行和哪些列。它们的相对顺序不变，不必真的删除或搬动数据。</p></details></li></ol></section><p class="jumps lesson-next"><a href="K023.html#K023">上一节：分治排序与逆序对</a> · <a href="#course-nav">回到课程目录</a> · <a href="K025.html#K025">下一节：BFS与等权最短步数</a></p>
+<section class="v3-practice" id="K024-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：枚举所有二选一</b></p><p>两天午饭每天可选米饭或面。列计划，不允许漏「先面后米」。</p><details><summary>做过再看：建模提示与核对</summary><p>把一天当一层、两种食物当两条分支；共 4 个顺序。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：选用后恢复状态</b></p><p>用字母 A、B、C 造两位班牌，不可重复。先用了 AB 后，在搜索 AC 时哪个状态需要恢复？</p><details><summary>做过再看：建模提示与核对</summary><p>从 B 分支回来要取消 B 的占用，A 在同层分支期间仍占用；共 6 个班牌。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：用范围提前剪枝</b></p><p>从 2、4、7 中恰选两枚券凑 6。若已先选 7，是否还用试后一个？</p><details><summary>做过再看：建模提示与核对</summary><p>所有数为正，当前和已超目标的分支可剪；唯一组合 2+4。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>先做 · 从熟悉的规则入手</h4><ol class="v3-reals"><li data-v53-problem="P1536" data-v53-match="同考点练习"><a href="https://www.luogu.com.cn/problem/P1536" rel="noopener noreferrer">P1536 《村村通》</a><details><summary>卡住时看一条提示</summary><p>用连通块数计算至少还需新增多少连接；别漏孤立点。</p></details></li></ol><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li data-v53-problem="P1088" data-v53-match="同单元迁移"><a href="https://www.luogu.com.cn/problem/P1088" rel="noopener noreferrer">P1088 《[NOIP 2004 普及组] 火星人》</a><p class="v3-meta">题面公布分档或子任务说明</p><details><summary>卡住时看一条提示</summary><p>按给定排列状态继续生成下一列，练习记录选择和恢复现场。</p></details></li><li data-v53-problem="B4259" data-v53-match="同单元迁移"><a href="https://www.luogu.com.cn/problem/B4259" rel="noopener noreferrer">B4259 《[GESP202503 二级] 等差矩阵》</a><details><summary>卡住时看一条提示</summary><p>先列出二维索引关系，数种规则应分别验证，不能先搬动数据。</p></details></li></ol></section><p class="jumps lesson-next"><a href="K023.html#K023">上一节：分治排序与逆序对</a> · <a href="#course-nav">回到课程目录</a> · <a href="K025.html#K025">下一节：BFS与等权最短步数</a></p>
 </article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-25">返回目录</a><a rel="prev" href="K023.html">← 上一节</a><a rel="next" href="K025.html">下一节 →</a></nav></div><script src="../assets/js-08e89142476a.js" defer></script></body></html>

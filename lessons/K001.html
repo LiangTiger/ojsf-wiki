@@ -1,4 +1,5 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>编译环境与第一个程序 · V5 自学版</title><link rel="stylesheet" href="../assets/css-efd5b33c86ee.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K001">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 1 / 144 节 · K001</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-1">返回目录</a><a rel="next" href="K002.html">下一节 →</a></nav><main><article id="K001" aria-labelledby="K001-heading">
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>编译环境与第一个程序 · V5 自学版</title><link rel="stylesheet" href="../assets/css-efd5b33c86ee.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K001">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 1 / 144 节 · K001</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-1">返回目录</a><a rel="next" href="K002.html">下一节 →</a></nav><main><article id="K001" aria-labelledby="K001-heading">
 <h2 id="K001-heading">K001 编译环境与第一个程序</h2><div class="v5main">
 <section id="K001-v2" aria-labelledby="K001-v2-head"><h3 id="K001-v2-head" class="v5label">V5 · 自学正文</h3><p class="v5lead">运动会的电子屏要先显示 READY，下一行再显示 GO。把这两句话存进文件，屏幕会自己亮出文字吗？</p><p><strong>先修自查：</strong>这节不用会编程。有 Windows 和 Dev-C++ 就可以跟做；手边没有电脑，也能先把输出写在纸上。 </p></section>
 <section id="K001-think"><h3 id="K001-s1">1. 保存、编译和运行有什么区别？</h3>
@@ -11,8 +12,8 @@ using namespace std;
 
 int main() {
     // 两次输出之间要换行，第二句才会出现在下一行。
-    cout &lt;&lt; &quot;READY&quot; &lt;&lt; &#x27;\n&#x27;;
-    cout &lt;&lt; &quot;GO&quot; &lt;&lt; &#x27;\n&#x27;;
+    cout &lt;&lt; "READY" &lt;&lt; '\n';
+    cout &lt;&lt; "GO" &lt;&lt; '\n';
     return 0;
 }
 </code></pre><p><code>main</code> 是程序开始做事的地方。<code>cout</code> 负责把右边的内容写到屏幕。第一行引入输入输出工具，第二行让下面能直接写 cout。<code>&lt;&lt;</code> 后面跟要显示的内容；带双引号的 READY 是文字，<code>'\n'</code> 是换行。先认出这些位置，不必背整个模板。</p>
@@ -46,12 +47,12 @@ using namespace std; // 直接使用标准库里的 cin、cout 等名字。
 
 int main() {
     // 固定字符串按原题拼写输出：逗号后不加空格。
-    cout &lt;&lt; &quot;Hello,World!&quot; &lt;&lt; &#x27;\n&#x27;;
+    cout &lt;&lt; "Hello,World!" &lt;&lt; '\n';
     return 0;
 }</code></pre></div>
 <p>固定长度输出，时间和额外空间均为 O(1)。</p>
 </details>
 
 </details></section>
-<section class="v3-practice" id="K001-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：固定输出</b></p><p>午间广播第一行写「失物招领」，第二行写「钥匙 2」。写一个程序，屏幕应出现哪两行？</p><details><summary>做过再看：建模提示与核对</summary><p>用两次输出并换行；检查标题与数量不挤在一行。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：输出协议</b></p><p>电子牌只接受一行 7，不接受「人数：7」。把打印提示词的程序改对。</p><details><summary>做过再看：建模提示与核对</summary><p>把提示词视为多余字符；最终仅输出 7 和换行。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：最小可运行程序</b></p><p>小明想让电子牌先显示 2 再显示 5。他误删第二条 cout 后的分号。如何区分没编译过和输出不对？</p><details><summary>做过再看：建模提示与核对</summary><p>先补分号，确认编译成功，再跑程序核对两行 2、5；不能拿旧程序的运行结果当这次结果。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>先做 · 从熟悉的规则入手</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc086/tasks/abc086_a">《Product》</a> <span class="v3-source">AtCoder ABC 086 A</span><p>乘积奇偶</p><details><summary>卡住时看一条提示</summary><p>依次读入两个数，根据乘积奇偶打印一个固定单词。写完先分别跑 3 4 和 3 5；只复制数字、不打印提示语。</p></details></li></ol></section><p class="jumps lesson-next"><a href="#course-nav">回到课程目录</a> · <a href="K002.html#K002">下一节：输入输出与顺序结构</a></p>
+<section class="v3-practice" id="K001-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：固定输出</b></p><p>午间广播第一行写「失物招领」，第二行写「钥匙 2」。写一个程序，屏幕应出现哪两行？</p><details><summary>做过再看：建模提示与核对</summary><p>用两次输出并换行；检查标题与数量不挤在一行。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：输出协议</b></p><p>电子牌只接受一行 7，不接受「人数：7」。把打印提示词的程序改对。</p><details><summary>做过再看：建模提示与核对</summary><p>把提示词视为多余字符；最终仅输出 7 和换行。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：最小可运行程序</b></p><p>小明想让电子牌先显示 2 再显示 5。他误删第二条 cout 后的分号。如何区分没编译过和输出不对？</p><details><summary>做过再看：建模提示与核对</summary><p>先补分号，确认编译成功，再跑程序核对两行 2、5；不能拿旧程序的运行结果当这次结果。</p></details></div></section><p class="jumps lesson-next"><a href="#course-nav">回到课程目录</a> · <a href="K002.html#K002">下一节：输入输出与顺序结构</a></p>
 </article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-1">返回目录</a><a rel="next" href="K002.html">下一节 →</a></nav></div><script src="../assets/js-08e89142476a.js" defer></script></body></html>

@@ -1,4 +1,5 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>函数与参数传递 · V5 自学版</title><link rel="stylesheet" href="../assets/css-efd5b33c86ee.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K014">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 14 / 144 节 · K014</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-14">返回目录</a><a rel="prev" href="K013.html">← 上一节</a><a rel="next" href="K015.html">下一节 →</a></nav><main><article id="K014" aria-labelledby="K014-heading">
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>函数与参数传递 · V5 自学版</title><link rel="stylesheet" href="../assets/css-efd5b33c86ee.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K014">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 14 / 144 节 · K014</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-14">返回目录</a><a rel="prev" href="K013.html">← 上一节</a><a rel="next" href="K015.html">下一节 →</a></nav><main><article id="K014" aria-labelledby="K014-heading">
 <h2 id="K014-heading">K014 · 函数与参数传递</h2><div class="v5main">
 <section id="K014-v2" aria-labelledby="K014-v2-head"><h3 id="K014-v2-head" class="v5label">V5 · 自学正文</h3><p class="v5lead">展馆有好几个收费窗口。每个窗口都用同一套票价规则，怎么写一次就能算多张票？</p><p><strong>先修自查：</strong>能用 if 判断条件；会用变量存值。 <a href="K013.html#K013-s4">回上一节做自查</a></p></section>
 <section id="K014-think"><h3 id="K014-s1">1. 先说清输入和返回</h3>
@@ -20,7 +21,7 @@ int main() {
     cin &gt;&gt; age;
     // 函数把结果交回来；由 main 负责显示。
     int ticket = price(age);
-    cout &lt;&lt; ticket &lt;&lt; &#x27;\n&#x27;;
+    cout &lt;&lt; ticket &lt;&lt; '\n';
     return 0;
 }
 </code></pre>
@@ -41,7 +42,7 @@ int main() {
 <dt><strong>5 人仍按 3 元</strong></dt><dd>回第 2 步，给分界两侧的 4 和 5 做单独测试。 <a href="#K014-s2">回第 2 步</a></dd>
 </dl><p><strong>下一节：</strong>函数把相关步骤放在一起。下一节让结构体把属于同一人的几项数据放在一起。 <a rel="next" href="K015.html">接着学</a></p></section>
 </div><section class="v5supp" aria-label="正式作业与经典解析"><h3>选做 · 到洛谷提交正式题</h3><p>先做完第 4–5 步的离线过关。下面是外站作业；若同页有详解，它只算跟练，不算独立过关题。</p>
-<ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P5736">P5736《质数筛》</a><p class="v4-meta">洛谷基础题 </p><details><summary>卡住再看：从哪一步入手</summary><p>把质数判断写成单独函数，外层只管输入和筛选。特殊值 1 不算质数，不能漏。</p></details></li></ol>
+<section class="v52-exercises" id="K014-v52-main"><h4>上机主练 · 课后提交</h4><p>先独立完成本节的纸笔或离线过关，再打开原题核对输入、输出和数据范围。</p><ol class="v4-tasks v52-tasks"><li data-v52-problem="B2145"><a href="https://www.luogu.com.cn/problem/B2145" rel="noopener noreferrer">B2145 digit 函数</a><p>把取第 k 位独立写成一个函数，先检查 k 从哪一端编号。</p></li></ol></section><details class="v52-prior"><summary>原有题目 · 复习或拓展</summary><p>这里保留部分旧题供复习。与同页解析重复的题只算跟练。</p><ol class="v4-tasks"><li><b>第 1 题：</b><a href="https://www.luogu.com.cn/problem/P5736">P5736《质数筛》</a><p class="v4-meta">洛谷基础题 </p><details><summary>卡住再看：从哪一步入手</summary><p>把质数判断写成单独函数，外层只管输入和筛选。特殊值 1 不算质数，不能漏。</p></details></li></ol></details>
 <details class="v5classic"><summary>看课末经典题解析（先独立试做）</summary>
 <h3 id="K014-s7">7. 经典训练题解析：用函数筛出质数</h3>
 <p><a href="https://www.luogu.com.cn/problem/P5736" rel="noopener noreferrer">洛谷 P5736 · 质数筛</a>。离线题意：给 n（1–100）和 n 个 1–100000 的正整数，先把它们存入数组，再按原次序只输出质数，空格分隔。</p><p>没有质数就输出空行。输入 <code>5 1 9 2 2 11</code>，应输出 <code>2 2 11</code>。</p>
@@ -65,16 +66,16 @@ int main() {
     bool first = true;
     for (int i = 0; i &lt; n; ++i) {
         if (!isPrime(a[i])) continue;
-        if (!first) cout &lt;&lt; &#x27; &#x27;;
+        if (!first) cout &lt;&lt; ' ';
         cout &lt;&lt; a[i];
         first = false;
     }
-    cout &lt;&lt; &#x27;\n&#x27;;
+    cout &lt;&lt; '\n';
     return 0;
 }</code></pre></div>
 <p>最坏 O(n√V)，V 为最大输入值；保存 n 项所需容量线性（实现按上限开 100 格）。若 49 被保留，用它检查平方根端点；若重复的 2 被去掉，说明做了题目没要求的去重。</p>
 </details>
 
 </details></section>
-<section class="v3-practice" id="K014-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：提取共用计算</b></p><p>两摞票分别有 7、12 张，每 5 张一组，不满也算一组，各多少组？</p><details><summary>做过再看：建模提示与核对</summary><p>封装一个参数为票数的 ceil 分组函数，分别调用；答案 2、3。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：区分修改和返回</b></p><p>main 内有余额 8，函数用值参数减 3，却不返回也不接收结果。main 内还是多少？</p><details><summary>做过再看：建模提示与核对</summary><p>值参数是副本；原数仍为 8，要接收返回值或明确用引用。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：函数组合与副作用</b></p><p>三人买票，原价每人 6，人数不少于 3 则总价减 4。函数该收人数还是该改 main 变量？</p><details><summary>做过再看：建模提示与核对</summary><p>纯函数收人数、返回收费；先算 18 再优惠，答案 14。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>先做 · 从熟悉的规则入手</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc141/tasks/abc141_b?lang=en">《Tap Dance》</a> <span class="v3-source">AtCoder ABC 141 B</span><p>把位置规则写成判定函数</p><details><summary>卡住时看一条提示</summary><p>根据位置奇偶决定哪类方向不允许走；把「这个位置能不能走」写成一个返回真假的函数。</p></details></li></ol><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li><a href="https://atcoder.jp/contests/abc247/tasks/abc247_c?lang=en">《1 2 1 3 1 2 1》</a> <span class="v3-source">AtCoder ABC 247 C</span><p>在两段相同结果之间插入一个数</p><details><summary>卡住时看一条提示</summary><p>输出 n 之前，需要完整写出规模 n−1 的结果；给递归设一个确切停下来的位置。</p></details></li></ol></section><p class="jumps lesson-next"><a href="K013.html#K013">上一节：vector与动态存储</a> · <a href="#course-nav">回到课程目录</a> · <a href="K015.html#K015">下一节：结构体与记录建模</a></p>
+<section class="v3-practice" id="K014-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：提取共用计算</b></p><p>两摞票分别有 7、12 张，每 5 张一组，不满也算一组，各多少组？</p><details><summary>做过再看：建模提示与核对</summary><p>封装一个参数为票数的 ceil 分组函数，分别调用；答案 2、3。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：区分修改和返回</b></p><p>main 内有余额 8，函数用值参数减 3，却不返回也不接收结果。main 内还是多少？</p><details><summary>做过再看：建模提示与核对</summary><p>值参数是副本；原数仍为 8，要接收返回值或明确用引用。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：函数组合与副作用</b></p><p>三人买票，原价每人 6，人数不少于 3 则总价减 4。函数该收人数还是该改 main 变量？</p><details><summary>做过再看：建模提示与核对</summary><p>纯函数收人数、返回收费；先算 18 再优惠，答案 14。</p></details></div></section><p class="jumps lesson-next"><a href="K013.html#K013">上一节：vector与动态存储</a> · <a href="#course-nav">回到课程目录</a> · <a href="K015.html#K015">下一节：结构体与记录建模</a></p>
 </article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-14">返回目录</a><a rel="prev" href="K013.html">← 上一节</a><a rel="next" href="K015.html">下一节 →</a></nav></div><script src="../assets/js-08e89142476a.js" defer></script></body></html>
