@@ -22,6 +22,8 @@ python -m http.server 8000 --bind 127.0.0.1
 
 如果在 GitHub 网页直接修改了内容，下一次开始本地编辑前运行 `git pull --ff-only`，把本地分支更新到 GitHub 的版本。
 
-## 许可
+## 非商业使用与商业授权
 
-本项目有权授权的原创讲义、课程文本和教学示例采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，站点的原创样式和功能代码采用 MIT 许可。第三方题目、题库和资料保留各自的出处与权利。具体范围见 [LICENSE](LICENSE)。
+本项目有权授权的原创讲义、教学示例、图示和站点源码采用 CC BY-NC 4.0（署名–非商业性使用）。可以为非商业用途分享或改编，须注明来源、附上许可链接，并注明是否做过修改。[许可说明](LICENSE)
+
+商业使用前，请联系作者 LiangTiger 并另行取得授权。[商业授权联系入口](https://github.com/LiangTiger/ojsf-wiki/issues)

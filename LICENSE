@@ -1,15 +1,17 @@
 # OJSF Wiki 许可说明
 
-## 原创教学内容
+## 适用范围
 
-本项目有权授权的原创讲义、课程文字、教学示例及原创教学图示采用 Creative Commons Attribution 4.0 International（CC BY 4.0）许可。
+本项目有权授权的原创讲义、课程文字、教学示例、教学图示和站点源码，采用 Creative Commons 署名–非商业性使用 4.0 国际许可（CC BY-NC 4.0）。
 
-建议署名为「OJSF 信息学竞赛 Wiki」，附项目来源 https://wiki.ojsf.cn/ 和许可链接，并注明是否修改。完整许可条款见 https://creativecommons.org/licenses/by/4.0/legalcode 。
+## 非商业使用
 
-## 原创站点代码
+可以为非商业用途复制、分享和改编。请注明「OJSF 信息学竞赛 Wiki」及来源，附许可链接，并注明是否做过修改。[项目来源](https://wiki.ojsf.cn/) · [完整许可条款](https://creativecommons.org/licenses/by-nc/4.0/legalcode)
 
-本项目有权授权的原创站点样式和功能代码采用 MIT 许可，条款见 LICENSE-MIT。HTML 中的教学内容仍按上一节的许可处理。
+## 商业授权
+
+商业使用前，请联系作者 LiangTiger 并另行取得授权。[商业授权联系入口](https://github.com/LiangTiger/ojsf-wiki/issues)
 
 ## 第三方资料
 
-外部真题、题库、链接指向的材料和第三方标识的权利归各自权利人。以上两项许可只适用于本项目有权授权的内容。
+外部真题、题库、链接指向的材料和第三方标识的权利归各自权利人。
