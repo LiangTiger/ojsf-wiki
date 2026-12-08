@@ -1,6 +1,198 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>倍增祖先与LCA · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K084">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 96 / 144 节 · K084</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-96">返回目录</a><a rel="prev" href="K083.html">← 上一节</a><a rel="next" href="K085.html">下一节 →</a></nav><main><article id="K084" aria-labelledby="K084-heading">
-<h2 id="K084-heading">96 · K084 倍增祖先与 LCA</h2><section class="v2" id="K084-v2" aria-labelledby="K084-v2-head">
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>倍增祖先与LCA · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"><link rel="stylesheet" href="../assets/tree-self-study.css"></head><body class="wiki-lesson"><a class="skip" href="#K084">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 96 / 144 节 · K084</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-96">返回目录</a><a rel="prev" href="K083.html">← 上一节</a><a rel="next" href="K085.html">下一节 →</a></nav><main><article id="K084" aria-labelledby="K084-heading">
+<h2 id="K084-heading">96 · K084 倍增祖先与 LCA</h2>
+<div id="K084-student-revised" class="tree-self-study"><div class="tree-guide"><p><strong>七年级自学修订版 · 自学主线</strong></p><p>先手算，再写代码；卡住时只展开当前那一步的提示。</p><p><a href="#jump-lab">单点上跳练习</a> · <a href="#K084-original">展开原课程与原课末题</a></p></div><section class="chapter"><p class="step">K084 · 主线</p><p class="lead">两名同学分别从教室沿着「去校门的路线」向上走。你想知道他们的路线从哪间教室开始重合，不想每回都一层层找。</p>
+<h3>01 · 从一张图上找到碰头点</h3>
+<figure><svg viewbox="0 0 640 292" role="img" aria-label="七点树，以1为根；1连接2和3，2连接4和5，3连接6，6连接7。"><text class="depth" x="43" y="42">深度 0</text><text class="depth" x="43" y="116">深度 1</text><text class="depth" x="43" y="190">深度 2</text><text class="depth" x="43" y="264">深度 3</text><g class="edges"><line x1="320" y1="36" x2="175" y2="110"></line><line x1="320" y1="36" x2="465" y2="110"></line><line x1="175" y1="110" x2="100" y2="184"></line><line x1="175" y1="110" x2="238" y2="184"></line><line x1="465" y1="110" x2="465" y2="184"></line><line x1="465" y1="184" x2="465" y2="258"></line></g><g class="nodes"><circle cx="320" cy="36" r="19"></circle><text x="320" y="41">1</text><circle cx="175" cy="110" r="19"></circle><text x="175" y="115">2</text><circle cx="465" cy="110" r="19"></circle><text x="465" y="115">3</text><circle cx="100" cy="184" r="19"></circle><text x="100" y="189">4</text><circle cx="238" cy="184" r="19"></circle><text x="238" y="189">5</text><circle cx="465" cy="184" r="19"></circle><text x="465" y="189">6</text><circle cx="465" cy="258" r="19"></circle><text x="465" y="263">7</text></g></svg><figcaption>全册共用这棵树 · 根的深度记 0 · 无向边只在图中画一遍</figcaption></figure>
+<p>1 是根。把一个点自己也列进它的祖先表。写出 4、5、7 的向上路线。找 LCA(4,5)、LCA(3,7)、LCA(7,7)：两条路线重叠的点中，深度最大的就是「最近公共祖先」LCA。</p>
+<details><summary>核对</summary><p>4→2→1，5→2→1，7→6→3→1。三个答案是 2、3、7。公共祖先可以有多个；最近的是离根最远的那个，不是编号最小的那个。把根换掉，LCA 可以跟着变。</p></details>
+<h3>02 · 先写慢方法，再看它慢在哪</h3>
+<p>求 (4,7)：让深度为 3 的 7 先到 6，两点同为深度 2，再从 (4,6) 同时到 (2,3)、(1,1)。一个点是另一个的祖先时，刚对齐就可能已经相同。可以用 while 逐层走，但长链上一次询问可能走 n 步。若 n 和 m 都到 50 万，不可能靠逐层走过满数据。</p>
+<p>想像在 14 层楼：要上 13 层，不必上 13 次。用 8、4、1 三个步长就够。我们先记好每个点向上 1、2、4、8……层可以到哪。向上 4 层，是从当前位置先跳 2 层，再在到达的位置跳 2 层。</p>
+<div class="wide"><table><tr><th>当前点 u</th><th>up[0][u]：上 1 层</th><th>up[1][u]：上 2 层</th><th>up[2][u]：上 4 层</th></tr><tr><td>7</td><td>6</td><td>3</td><td>0</td></tr><tr><td>6</td><td>3</td><td>1</td><td>0</td></tr><tr><td>4</td><td>2</td><td>1</td><td>0</td></tr><tr><td>1</td><td>0</td><td>0</td><td>0</td></tr></table></div>
+<p>0 是越过根以后的占位符，不是节点，0 的所有上跳仍是 0。公式是 up[j][u] = up[j−1][up[j−1][u]]。代码中 <code>(d &gt;&gt; j) &amp; 1</code> 只问深度差 d 的二进制第 j 位是不是 1。例如 13 的二进制 1101 表示 8＋4＋1。</p>
+<div class="practice" id="jump-lab"><h4>上机小台阶｜只写 jump(u,k)</h4>
+<p>用一条链 1–2–3–4–5–6，1 为根。在纸上填 <code>up[2][6]</code>：先跳 2 层到 __，再从这个新点跳 2 层到 __。再从 6 跳 5 层：按 1、4 的顺序跳和按 4、1 的顺序跳会差几层？</p>
+<details><summary>核对中间格</summary><p>6→4→2，所以 up[2][6]=2。跳 5 层的两条写法是 6→5→1 和 6→2→1，都是跳了 5 层。用除以 2 取位时按 1、2、4……扫描就可以，不一定要先跳大的。注意 <strong>同步找 LCA</strong> 是后面的步骤，那里才按大到小试跳。</p></details>
+<p><b>输入：</b>第一行 n、q（1≤n,q≤200000）。第二行给出 1～n 各点的父节点，根为 0，保证是一棵树；父节点编号不一定更小。接下来 q 行各给 u、k，1≤u≤n，0≤k≤n。<b>输出：</b>向上 k 条边后的节点，每问一行；越过根就输出 0。</p>
+<p>先填第一行 up[0]，再按 j 从小到大填整张表。上机时先做到「跳 0 层不动」，再处理普通距离和越过根。用 k%2 看要不要跳当前档，用 k/=2 去看下一档。</p>
+<div class="pair case"><div><b>自测输入</b><pre>6 5
+0 1 2 3 4 5
+6 4
+6 5
+6 6
+3 0
+4 1</pre></div><div><b>应输出</b><pre>2
+1
+0
+3
+3</pre></div></div>
+<details><summary>写过再展开：离线验收：单点向上跳 · C++14</summary><pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+using namespace std;
+int main() {
+    ios::sync_with_stdio(false); cin.tie(nullptr);
+    int n,q; if (!(cin&gt;&gt;n&gt;&gt;q)) return 0;
+    int H=1; while ((1LL&lt;&lt;H)&lt;=n) ++H;
+    vector&lt;vector&lt;int&gt;&gt; up(H,vector&lt;int&gt;(n+1));
+    for (int u=1;u&lt;=n;++u) cin&gt;&gt;up[0][u];
+    for (int j=1;j&lt;H;++j)
+        for (int u=1;u&lt;=n;++u)
+            up[j][u]=up[j-1][up[j-1][u]]; // 两次跳半程
+    while (q--) {
+        int u,k; cin&gt;&gt;u&gt;&gt;k; // k &lt;= n；最多只需处理 H 位
+        for (int j=0;k&gt;0;++j,k/=2)
+            if (k%2) u=up[j][u]; // 消耗当前这一档后，从新位置继续
+        cout&lt;&lt;u&lt;&lt;'\n';
+    }
+}
+</code></pre></details>
+<p>以下正式程序的 <code>jump</code> 改用移位取位，意思不变。先过这一关，再组合「让两点同样深」与「同时试跳」。</p></div>
+<h3>03 · 找最近，为什么「试跳后相同」反而不跳？</h3>
+<p>4 和 5 同层。一起上跳两层都到 1，但 1 不是最近的，它们一层就能到 2。所以同层且尚未相遇时，<b>试跳之后不同才真的跳</b>。从最大步长降到 1，每次能跳就跳；没跳的那一档说明离碰头点没有那么远。</p>
+<div class="wide"><table><tr><th>正在找谁的 LCA</th><th>尝试</th><th>结果及下一步</th></tr><tr><td>4、5</td><td>上 2 层得 1、1；上 1 层得 2、2</td><td>都不跳，直接取父节点 2</td></tr><tr><td>4、7</td><td>先让 7 上到 6；上 2 层都到 1</td><td>不跳 2；上 1 得 2、3，可以跳；再取父节点 1</td></tr><tr><td>3、7</td><td>7 上 2 层后是 3</td><td>对齐已经重合，直接返回 3</td></tr></table></div>
+<p>为什么最后只差一层？能跳的步长都尽量跳，始终停在碰头点下面；若扫完连 1 层都多不出来，两点的父节点就同为 LCA。这个「只跳到答案下面」的想法也是倍增的关键。</p>
+<h3>04 · 洛谷例题：任意根、任意两点</h3>
+<p><a href="https://www.luogu.com.cn/problem/P3379">P3379 最近公共祖先</a>。按题目给的 s 建树，不能写死为 1。先父后子建表，孩子计算大步长时，它的祖先已经算好。用 vector 当栈，在长链上规避递归过深。预处理 O(n log n)，每问 O(log n)，空间 O(n log n)。</p>
+<div class="pair case"><div><b>自测输入</b><pre>7 4 1
+1 2
+1 3
+2 4
+2 5
+3 6
+6 7
+4 5
+4 7
+3 7
+7 7</pre></div><div><b>应输出</b><pre>2
+1
+3
+7</pre></div></div>
+<details><summary>写过再展开：P3379 LCA · C++14</summary><pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+
+struct Tree {
+    int n, H=1;
+    vector&lt;vector&lt;int&gt;&gt; g, up;
+    vector&lt;int&gt; parent, dep, order;
+    Tree(int n): n(n), g(n+1), parent(n+1), dep(n+1) {
+        while ((1LL&lt;&lt;H)&lt;=n) ++H;
+        up.assign(H,vector&lt;int&gt;(n+1));
+    }
+    void edge(int u,int v){g[u].push_back(v);g[v].push_back(u);}
+    void build(int root){
+        vector&lt;int&gt; st(1,root);
+        order.clear();
+        while(!st.empty()){
+            int u=st.back();st.pop_back();
+            order.push_back(u);
+            up[0][u]=parent[u];
+            for(int j=1;j&lt;H;++j)
+                up[j][u]=up[j-1][up[j-1][u]];
+            // 输入是树，跳过回到父亲的那条边就够了。
+            for(int v:g[u]) if(v!=parent[u]){
+                parent[v]=u;dep[v]=dep[u]+1;st.push_back(v);
+            }
+        }
+    }
+    int jump(int u,int k) const {
+        for(int j=H-1;j&gt;=0;--j) if((k&gt;&gt;j)&amp;1) u=up[j][u];
+        return u;
+    }
+    int lca(int a,int b) const {
+        if(dep[a]&lt;dep[b]) swap(a,b);
+        a=jump(a,dep[a]-dep[b]);
+        if(a==b) return a; // 一个点就是另一个点的祖先
+        for(int j=H-1;j&gt;=0;--j) if(up[j][a]!=up[j][b]){
+            a=up[j][a];b=up[j][b]; // 不跳到共同祖先或其上方
+        }
+        return parent[a];
+    }
+};
+int main(){
+    ios::sync_with_stdio(false);cin.tie(nullptr);
+    int n,m,s;if(!(cin&gt;&gt;n&gt;&gt;m&gt;&gt;s))return 0;
+    Tree tr(n);
+    for(int i=1,u,v;i&lt;n;++i){cin&gt;&gt;u&gt;&gt;v;tr.edge(u,v);}
+    tr.build(s);
+    for(int i=0,u,v;i&lt;m;++i){cin&gt;&gt;u&gt;&gt;v;cout&lt;&lt;tr.lca(u,v)&lt;&lt;'\n';}
+}
+</code></pre></details>
+<div class="practice"><h4>四项验收：同点、祖孙、跨分支、换根</h4>
+<p>前三项用上面同一份七点输入：LCA(7,7)=7，LCA(3,7)=3，LCA(4,7)=1。第四项把第一行的根从 1 改成 4，边与四组询问不动，重新运行。</p>
+<details><summary>换根后的四行答案</summary><pre>4
+4
+3
+7</pre><p>最容易漏掉的是新根 4 自己就是 LCA，或建表时仍从 1 出发。同一次构建只用一个固定根；这里是重新运行程序，不要求在线改根。</p></details></div>
+<h3>05 · 真题演练：题目不问祖先时，还能用吗？</h3>
+<p><a href="https://www.luogu.com.cn/problem/P8855">P8855 [POI 2002 R1] 商务旅行</a>。商人从 1 出发，依次去 4、7、6、6。先按图数总步数，再自己用 LCA 算。读题时留意：应不应该回到 1？</p>
+<details><summary>提示：划掉共有的路</summary><p>直接加两个端点到根的距离，会把「根到碰头点」那一段多算两次。试写表达式，而不是为每段重新 BFS。</p></details>
+<details><summary>校验与可提交思路</summary><p>四段为 2、5、1、0，总计 8。无权边距离 = dep[u]+dep[v]−2×dep[LCA(u,v)]。先读 n 与 n−1 条边，然后是 M，再依次读地点；从 1 起，计算并更新上一个地点，不补回程。用 long long 累加；每段 O(log n)。</p></details>
+<details><summary>写过再展开：P8855 合并多段路程 · C++14</summary><pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+
+struct Tree {
+    int n, H=1;
+    vector&lt;vector&lt;int&gt;&gt; g, up;
+    vector&lt;int&gt; parent, dep, order;
+    Tree(int n): n(n), g(n+1), parent(n+1), dep(n+1) {
+        while ((1LL&lt;&lt;H)&lt;=n) ++H;
+        up.assign(H,vector&lt;int&gt;(n+1));
+    }
+    void edge(int u,int v){g[u].push_back(v);g[v].push_back(u);}
+    void build(int root){
+        vector&lt;int&gt; st(1,root);
+        order.clear();
+        while(!st.empty()){
+            int u=st.back();st.pop_back();
+            order.push_back(u);
+            up[0][u]=parent[u];
+            for(int j=1;j&lt;H;++j)
+                up[j][u]=up[j-1][up[j-1][u]];
+            // 输入是树，跳过回到父亲的那条边就够了。
+            for(int v:g[u]) if(v!=parent[u]){
+                parent[v]=u;dep[v]=dep[u]+1;st.push_back(v);
+            }
+        }
+    }
+    int lca(int a,int b) const {
+        if(dep[a]&lt;dep[b]) swap(a,b);
+        int d=dep[a]-dep[b];
+        for(int j=H-1;j&gt;=0;--j) if((d&gt;&gt;j)&amp;1) a=up[j][a];
+        if(a==b) return a; // 一个点就是另一个点的祖先
+        for(int j=H-1;j&gt;=0;--j) if(up[j][a]!=up[j][b]){
+            a=up[j][a];b=up[j][b]; // 不跳到共同祖先或其上方
+        }
+        return parent[a];
+    }
+};
+int main() {
+    ios::sync_with_stdio(false); cin.tie(nullptr);
+    int n; if (!(cin &gt;&gt; n)) return 0;
+    Tree tr(n);
+    for (int i=1,a,b; i&lt;n; ++i) {cin&gt;&gt;a&gt;&gt;b; tr.edge(a,b);}
+    tr.build(1);
+    int m, from=1; cin&gt;&gt;m;
+    long long total=0;
+    for (int to; m--; ) {
+        cin&gt;&gt;to;
+        int w=tr.lca(from,to);
+        total+=tr.dep[from]+tr.dep[to]-2*tr.dep[w]; // 只累计相邻的两站
+        from=to;
+    }
+    cout&lt;&lt;total&lt;&lt;'\n';
+}
+</code></pre></details>
+<h3>06 · 独立迁移：从三条边变成三段不同长度</h3>
+<p>把共用图的走廊按图中边的顺序赋权：1–2 为 8，1–3 为 1，2–4 为 3，2–5 为 4，3–6 为 2，6–7 为 9。请写一个函数回答 4→5、4→7、7→7 的带权距离。你准备改哪张表，哪张表不动？</p>
+<details><summary>核对：深度与路程不能互换</summary><p>答案 7、23、0。用无权深度给倍增对齐，LCA 不变；另记 dist[u] 为根到 u 的权值总和，再用 dist[u]+dist[v]−2×dist[w]。两张表单位不同；用带权长度去跳层会错。K085 会把这条思路扩展到点权和与异或，也会处理多条路径叠加。</p></details>
+<details><summary>再改一个条件：从 u 开始走，路径上第 k 个点是谁？</summary><p>先把起点算第 1 个。令 w=LCA(u,v)，a=dep[u]−dep[w]，b=dep[v]−dep[w]，整条路有 a+b+1 个点。若 k≤a+1，从 u 向上跳 k−1 条边；否则从 v 反向上跳 a+b+1−k 条边。跳跃就是本章「拆成二进制步长」那一段。用 4→7 自测，k=1、3、4、6 分别是 4、1、3、7；k=0 或 7 不合法。这个问题用边的深度判断，不用带权路程。</p></details>
+<aside><b>本章过关：</b>能闭卷解释为什么试跳后同点不能跳；根是 4 时能重新算 LCA(4,5)；不看提示完成一次旅行距离统计。若同点答案变成父亲，回第 03 节检查对齐后的提前返回。</aside>
+</section></div><details class="tree-original" id="K084-original"><summary>原课程讲解、参考代码与课末练习</summary><section class="v2" id="K084-v2" aria-labelledby="K084-v2-head">
 <p class="v2-badge">新版 · 一步一步学</p><h3 id="K084-v2-head">倍增祖先与LCA</h3><p class="v2-scene">族谱里要找两人最近的共同上级。一级级上找太慢，就每次跨几层。</p>
 <p class="v2-pre">卡在前面的做法，可回看：<a href="K033.html">K033 位运算与集合编码</a>、<a href="K081.html">K081 树与二叉树的存储遍历</a>。</p>
 <section id="K084-think"><h4>1. 先用纸笔试</h4><p>一个人深 5、一个深 2，先做什么？</p><details><summary>写完再核对</summary><p>让深 5 的向上走 3 层，两人先对齐。</p></details></section>
@@ -70,4 +262,4 @@ int main() {
     }
 }</code></pre></div>
 <section class="v3-practice" id="K084-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：越级向上找祖先</b></p><p>家谱链 1—2—3—4—5—6—7—8，以 1 为根；8 向上找第 5 级祖先是谁？</p><details><summary>做过再看：建模提示与核对</summary><p>把 5 写成 4+1，两次跳转 8→4→3；答案 3。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：统一两点的深度</b></p><p>1 的孩子是 2、3，2 的孩子是 4、5，5 的孩子是 6。4 与 6 最近的共同祖先是谁？</p><details><summary>做过再看：建模提示与核对</summary><p>先把 6 抬一层到 5，再同时向上找到 2。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：从共同路段算距离</b></p><p>根 1 与 2 边长 4，2 与 4、5 的边长分别是 2、3。求 4 到 5 的路程，不能让两人都先绕回根。</p><details><summary>做过再看：建模提示与核对</summary><p>根距 6 与 7 减掉两份共同路 4，得 5。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li><a href="https://www.luogu.com.cn/problem/P11364">《树上查询》</a> <span class="v3-source">2024 NOIP 第 4 题</span><p>相邻编号 LCA 的区间表示；离线判定与数据结构维护</p><details><summary>卡住时看一条提示</summary><p>先证明区间 LCA 的转换，再训练小规模区间判定。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P18116">《勇者》</a> <span class="v3-source">2026 NOIP 第 2 题</span><p>预处理阻挡位置；跳过过程、倍增或等价快速推进</p><details><summary>卡住时看一条提示</summary><p>先做一次挑战的可信模拟，再检验跨查询复用的前提。</p></details></li></ol><details class="v3-more"><summary>本档还有 1 道选做赛题</summary><ol class="v3-reals" start="3"><li><a href="https://www.luogu.com.cn/problem/P8820">《数据传输》</a> <span class="v3-source">2022 CSP-S 第二轮 第 4 题</span><p>树链路径、动态规划合并；可用 min-plus 矩阵/相关路径优化</p><details><summary>卡住时看一条提示</summary><p>先练树剖与方向，满分解不是普通矩阵乘法模板。</p></details></li></ol></details></section><p class="jumps lesson-next"><a href="K083.html#K083">上一节：树的直径与重心</a> · <a href="#course-nav">回到课程目录</a> · <a href="K085.html#K085">下一节：树上前缀和与点边差分</a></p>
-</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-96">返回目录</a><a rel="prev" href="K083.html">← 上一节</a><a rel="next" href="K085.html">下一节 →</a></nav></div><script src="../assets/js-c1e3f9435fed.js" defer></script></body></html>
+</details></article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-96">返回目录</a><a rel="prev" href="K083.html">← 上一节</a><a rel="next" href="K085.html">下一节 →</a></nav></div><script src="../assets/js-c1e3f9435fed.js" defer></script><script src="../assets/tree-self-study.js" defer></script></body></html>

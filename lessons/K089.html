@@ -1,6 +1,144 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>笛卡尔树与分治应用 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K089">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 101 / 144 节 · K089</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-101">返回目录</a><a rel="prev" href="K088.html">← 上一节</a><a rel="next" href="T13.html">下一节 →</a></nav><main><article id="K089" aria-labelledby="K089-heading">
-<h2 id="K089-heading">第 101 节｜K089 笛卡尔树与分治应用</h2><section class="v2" id="K089-v2" aria-labelledby="K089-v2-head">
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>笛卡尔树与分治应用 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"><link rel="stylesheet" href="../assets/tree-self-study.css"></head><body class="wiki-lesson"><a class="skip" href="#K089">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 101 / 144 节 · K089</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-101">返回目录</a><a rel="prev" href="K088.html">← 上一节</a><a rel="next" href="T13.html">下一节 →</a></nav><main><article id="K089" aria-labelledby="K089-heading">
+<h2 id="K089-heading">第 101 节｜K089 笛卡尔树与分治应用</h2>
+<div id="K089-student-revised" class="tree-self-study"><div class="tree-guide"><p><strong>七年级自学修订版 · 进阶选学</strong></p><p>选做，不影响 K081–K085 主线过关。</p><p><a href="#K089-original">展开原课程与原课末题</a></p></div><section class="chapter"><p class="step">K089 · 选学</p><p class="lead">一排木板上架一块平板，高度由最矮的那块决定。怎么快速知道每一段里谁最矮？关键不是把木板按高度排，而是保留它们原来的位置。</p>
+<h3>01 · 先用最慢做法画一棵树</h3>
+<p>木板高为 [4,1,5,2,3]，下标是 1～5。请找全段最低点，把它放在根；左面的板在左子树，右面的在右子树，两边重复。空区间没有节点。</p>
+<details><summary>核对：这里的两套规则是什么？</summary>
+<pre>         2(高 1)
+        /       \
+    1(高 4)    4(高 2)
+              /      \
+          3(高 5)   5(高 3)</pre>
+<p>中序读到的下标是 1、2、3、4、5；父节点高度不高于孩子。根必须是区间最小值的位置，左右区间随后也被确定。所以在同值约定固定后，树唯一。本章有重复时先出现的低点优先。这叫小根笛卡尔树。若要找区间 [l,r] 的最小值位置，它也是树上 LCA(l,r)：两点若在根同侧，就往那边走；第一次分开（或某端点就是根）时，当前根恰位于区间且权值最小。与 K087 对比：笛卡尔树的优先级由输入决定，不能保证平衡。</p></details>
+<h3>02 · 为什么右边只要保留一条链？</h3>
+<p>新木板永远加在最右。为了使它在中序的最后一个位置，只会动从根沿右孩子走到底的那条链。用栈记这条链的下标，链上高度递增（允许相等）。新值太矮时，把右链上的高点弹出；最后弹出的点包含前面弹出点所在的子树，所以把它接为新点的左孩子。若栈还有顶，就把新点接成栈顶的右孩子。</p>
+<div class="wide"><table><tr><th>读到的下标（高）</th><th>弹出顺序</th><th>这一轮关键连边</th><th>新右链（下标）</th></tr><tr><td>1 (4)</td><td>无</td><td>1 暂时当根</td><td>1</td></tr><tr><td>2 (1)</td><td>1</td><td>2 左接 1</td><td>2</td></tr><tr><td>3 (5)</td><td>无</td><td>2 右接 3</td><td>2、3</td></tr><tr><td>4 (2)</td><td>3</td><td>4 左接 3；2 右改接 4</td><td>2、4</td></tr><tr><td>5 (3)</td><td>无</td><td>4 右接 5</td><td>2、4、5</td></tr></table></div>
+<p>每点最多进栈、出栈一次，O(n)；不是「每次弹多点，所以 O(n²)」。相同高度不弹，等价于同值取更早下标。不使用递归构树：单调序列的树可能就是长链。</p>
+<div class="practice"><h4>一轮弹很多点，究竟接谁？</h4>
+<p>高度是 [3,4,5,1]。插入第 4 块之前，右链是 1→2→3。试着连续弹栈，圈出<strong>最后</strong>弹出的下标。接错的话，中序还能读出 1、2、3、4 吗？</p>
+<details><summary>核对弹栈和接线</summary><pre>弹出：3，2，1
+构树：4 左接 1；1 右接 2；2 右接 3</pre><p>不能把最先弹的 3 接过去；2 和 1 就会掉出这棵树。写循环时每弹出一个就覆盖 last，出循环后用最后保住的 last 接左边。</p></details></div>
+<h3>03 · 洛谷例题：构树和原题的输出是两道检查</h3>
+<p><a href="https://www.luogu.com.cn/problem/P5854">P5854 笛卡尔树</a>的输入是排列。先跑离线版，对照树图确认左右孩子；提交题目时，不能照抄「一行一个左右孩子」，应计算两路异或。i×(孩子编号＋1) 可能超过 int，要写 1LL*i*(child+1)。空孩子是 0。本章先检查构树，最后再做原题输出。</p>
+<div class="pair case"><div><b>自测输入</b><pre>5
+4 1 5 2 3</pre></div><div><b>应输出</b><pre>2
+0 0
+1 4
+0 0
+3 5
+0 0</pre></div></div>
+<details><summary>写过再展开：离线版：输出根和孩子 · C++14</summary><pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+using namespace std;
+int main(){
+    int n;if(!(cin&gt;&gt;n))return 0;
+    vector&lt;int&gt;a(n+1),l(n+1),r(n+1),st;
+    for(int i=1;i&lt;=n;++i)cin&gt;&gt;a[i];
+    for(int i=1;i&lt;=n;++i){
+        int last=0;
+        // 相等不弹：相同值里较早下标拥有较高优先级。
+        while(!st.empty()&amp;&amp;a[st.back()]&gt;a[i]){
+            last=st.back();st.pop_back();
+        }
+        l[i]=last;
+        if(!st.empty())r[st.back()]=i;
+        st.push_back(i);
+    }
+    // 本演示输出根及各点的孩子；提交 P5854 前需按题面改输出。
+    cout&lt;&lt;st.front()&lt;&lt;'\n';
+    for(int i=1;i&lt;=n;++i)cout&lt;&lt;l[i]&lt;&lt;' '&lt;&lt;r[i]&lt;&lt;'\n';
+}
+</code></pre></details>
+<details><summary>进阶选读：P5854 大数据与快速读入</summary><p>另附节省空间的提交格式版：不存左右孩子全表。新点加入时，它的左孩子一生不变，立即算异或；某点出栈时，它的右孩子就是同一轮上一个弹出的点（第一个出栈时是空），立即结算。最后留在栈上的点，把栈里下一点当右孩子即可。栈最坏存 n 对 int，约 80 MB；用 fread 分块读入。没理解前先用离线版画对树。</p><div class="pair case"><div><b>自测输入</b><pre>5
+4 1 5 2 3</pre></div><div><b>应输出</b><pre>19 21</pre></div></div>
+<details><summary>写过再展开：P5854 快速读入与按题面输出 · C++14</summary><pre><code>#include &lt;cstdio&gt;
+#include &lt;vector&gt;
+using namespace std;
+class Reader {
+    static constexpr size_t cap = 1 &lt;&lt; 16;
+    char buf[cap];
+    size_t pos=0, len=0;
+    int next() {
+        if(pos==len) {len=fread(buf,1,cap,stdin);pos=0;if(!len)return EOF;}
+        return static_cast&lt;unsigned char&gt;(buf[pos++]);
+    }
+public:
+    int positive() { // 题面只给正整数
+        int c=next(), x=0;
+        while(c!=EOF &amp;&amp; (c&lt;'0'||c&gt;'9')) c=next();
+        while(c&gt;='0'&amp;&amp;c&lt;='9') {x=x*10+c-'0';c=next();}
+        return x;
+    }
+};
+struct Item {int index, key;};
+int main() {
+    Reader read;
+    int n=read.positive();
+    vector&lt;Item&gt; st; st.reserve(n);
+    long long outL=0,outR=0;
+    for(int i=1;i&lt;=n;++i){
+        int key=read.positive(),last=0;
+        while(!st.empty() &amp;&amp; st.back().key&gt;key){
+            int j=st.back().index; st.pop_back();
+            // j 一旦离开右链，它的右孩子就确定了。
+            outR^=1LL*j*(last+1);
+            last=j;
+        }
+        // i 的左孩子建好后不会再变。
+        outL^=1LL*i*(last+1);
+        st.push_back({i,key});
+    }
+    for(size_t k=0;k&lt;st.size();++k){
+        int r=k+1&lt;st.size()?st[k+1].index:0;
+        outR^=1LL*st[k].index*(r+1);
+    }
+    printf("%lld %lld\n",outL,outR);
+}
+</code></pre></details>
+</details>
+<h3>04 · 经典例题：区间最小值乘长度</h3>
+<p><a href="https://www.luogu.com.cn/problem/P2659">P2659 美丽的序列</a>。在 [4,1,5,2,3] 上自己试 [5]、[5,2,3]、全段。若确定最矮高度 h，想让积最大，只需尽量扩张，直到碰到更矮的板。如果某段最小值出现多次，可约定归给其中一个同高位置。</p>
+<p>从笛卡尔树想：一个节点管一个连续的子树区间，且自己是这段最小值。一段任意区间的最优候选，至少能扩到某个这样的子树区间：找区间内按「高度、下标」最小的点，其子树一定含整个原区间。高度非负，扩张不减分。因此也可只求每个候选管多宽，不必真存树。</p>
+<p>代码把高度放进单调栈，记每个候选可向左延伸的起点。碰到更矮或等高的板，弹出旧板并用「当前下标−旧左端」结算，当前板可继承旧左端。同高时这里约定<strong>后一个</strong>负责把整块覆盖到底；和前面构树的平局约定不同，但最终最大面积相同。尾部追加 −1，让所有板都结算。例子最大为 6，由 [5,2,3] 达到。</p>
+<div class="pair case"><div><b>自测输入</b><pre>5
+4 1 5 2 3</pre></div><div><b>应输出</b><pre>6</pre></div></div>
+<details><summary>写过再展开：P2659 求最大宽高积 · C++14</summary><pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+int main() {
+    ios::sync_with_stdio(false); cin.tie(nullptr);
+    int n; if (!(cin &gt;&gt; n)) return 0;
+    vector&lt;int&gt; a(n + 2), st, leftLimit(n + 2, 1);
+    long long answer = 0;
+    for (int i = 1; i &lt;= n + 1; ++i) {
+        if (i &lt;= n) cin &gt;&gt; a[i];
+        else a[i] = -1; // 原题高度非负；更矮的哨兵结算全部柱子
+        int start = i;
+        while (!st.empty() &amp;&amp; a[st.back()] &gt;= a[i]) {
+            int j = st.back(); st.pop_back();
+            answer = max(answer, 1LL * a[j] * (i - leftLimit[j]));
+            start = leftLimit[j]; // 更矮或等高的 i 还能向左延伸
+        }
+        leftLimit[i] = start;
+        st.push_back(i);
+    }
+    cout &lt;&lt; answer &lt;&lt; '\n';
+}
+</code></pre></details>
+<div class="practice"><h4>比较相等时的两套规则，再进入二维</h4>
+<p>试 [2,2,2]。构树用「只弹更高的」，三个点都留在右链上，根为 1；求面积的代码用「更高或同高就弹」，左端会被继承到最后一根，最后结算 2×3=6。一个要返回约定下的树，另一个只要最大面积，不必让它们的等值规则一样。</p>
+<p>先独立做出一维 P2659；再自测 [2,0,2]（应为 2）和 [1,2,3,4]（应为 6）。然后再去第 06 节，每行都调用一次你自己写好的「求一排的最大面积」。</p></div>
+<h3>05 · 真题演练：把「找更矮」改成「找挡路的」</h3>
+<p><a href="https://www.luogu.com.cn/problem/P2866">P2866 [USACO06NOV] Bad Hair Day</a>。试身高 5、3、3、1、6。对每头牛，找右边第一头<strong>不比它矮</strong>的牛。没挡板时看到队尾。先写 C 的五个数，再决定栈何时弹。</p>
+<details><summary>提示与核对</summary><p>C 为 3、0、1、0、0，共 4。同高度会挡住；栈里存还没找到挡板的下标，当前高度 ≥栈顶时弹，计 i−j−1。最后没弹的每头牛计 n−j。高度递减时可见对数约 n²/2，累计用 long long。这题只问范围端点，不必构树。</p></details>
+<h3>06 · 独立迁移：不是一排板，而是一张方格纸</h3>
+<p><a href="https://www.luogu.com.cn/problem/P4147">P4147 玉蟾宫</a>。三行分别为 F F R F、F F F F、R F F F。先画一画：若矩形的底边必须在第 3 行，各列最高连续 F 有多高？再想怎样同时考虑底边在第 1、2 行。原题问的是面积的三倍。</p>
+<details><summary>核对与路线</summary><p>到第 3 行的高度是 0、3、2、3。以这一行为底最大面积 6；三行总体最大也是 6，输出 18。逐行更新高度：遇 F 加一，遇 R 归零。每一行调用一次 P2659 的线性写法求最大矩形。总 O(nm)，工作数组只需 O(m)。</p></details>
+<details><summary>另一道选做：把 K086 的插入过程搬过来</summary><p><a href="https://www.luogu.com.cn/problem/P2171">P2171 Hz 吐泡泡</a>。先试按 5、2、8、1、4 插进 BST。大数据不逐个插：先按键值排序，排行当中序下标，插入时间当优先级；先到者必比后来的子孙早，于是有唯一的小根笛卡尔树。再用显式栈求层数和后序，先父后子的顺序倒过来时要照顾左右（例如先得到根、右、左，再倒序）。复杂度由排序主导 O(n log n)。示例按层计高度 3，后序 1、4、2、8、5。</p></details>
+<aside><b>本章过关：</b>在升序、降序和有重复的数组上画对右链与左右孩子；能分辨「要输出树」和「只要找到每段边界」。若同高板时结果偏小，用 [2,2,2] 回第 04 节重测，应答 6。</aside>
+</section><aside class="practice"><b>学完怎么接？</b><p>巩固普通树的同学接 <a href="T13.html">T13 树上路径与子树训练</a>；只走主线不必先做进阶选题。试题先关提示，赛后再回对应课。</p></aside></div><details class="tree-original" id="K089-original"><summary>原课程讲解、参考代码与课末练习</summary><section class="v2" id="K089-v2" aria-labelledby="K089-v2-head">
 <p class="v2-badge">新版 · 一步一步学</p><h3 id="K089-v2-head">笛卡尔树与分治应用</h3><p class="v2-scene">一排列车车厢有不同高度。想用「最高或最低的那一节」把原顺序分成左右两段。</p>
 <p class="v2-pre">卡在前面的做法，可回看：<a href="K050.html">K050 单调栈与最近关系</a>、<a href="K081.html">K081 树与二叉树的存储遍历</a>、<a href="K023.html">K023 分治排序与逆序对</a>。</p>
 <section id="K089-think"><h4>1. 先用纸笔试</h4><p>对序列 3、1、2，按最小值建根，谁在根？</p><details><summary>写完再核对</summary><p>1；原位置的左边剩 3，右边剩 2。</p></details></section>
@@ -59,4 +197,4 @@ int main() {
     cout &lt;&lt; ansL &lt;&lt; ' ' &lt;&lt; ansR &lt;&lt; '\n';
 }</code></pre></div>
 <section class="v3-practice" id="K089-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：一边保留原顺序一边按最小值分割</b></p><p>货物高度 [4,1,3,2]，按最小值作根、下标左右分成子树。根及其左右孩子数值？</p><details><summary>做过再看：建模提示与核对</summary><p>最小值 1 是根；左只有 4，右段最小值 2，所以右孩子是 2。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：由两个点找中间最矮处</b></p><p>高度 [4,1,3,2] 建最小笛卡尔树，问第 3 至 4 根柱子之间最矮哪里？</p><details><summary>做过再看：建模提示与核对</summary><p>取两个下标所在结点的最近共同祖先，位于第 4 根，高 2。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：最矮柱决定可覆盖宽度</b></p><p>货架柱高 [2,3,1,4]，矩形只能连续跨柱且不高过任何所跨柱，最大面积？</p><details><summary>做过再看：建模提示与核对</summary><p>在最小树的每棵子树试「根高×子树宽」；前两柱用高 2 得 4，整段高 1 也得 4，最大 4。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>再做 · 换一种题面</h4><ol class="v3-reals"><li data-v54-problem="P2171"><a href="https://www.luogu.com.cn/problem/P2171" rel="noopener noreferrer">P2171《Hz 吐泡泡》</a><details><summary>卡住时看一条提示</summary><p>回想 K086 的二叉搜索树。为了构造相同的树形，按键值排序作为中序，以原插入时刻为小根堆权，再建笛卡尔树；不是把排序后的顺序直接用来朴素插入。原题最多 30 万个键，排完序后用单调栈建树，并用显式栈算深度和后序，避免退化长链撑爆递归栈。</p></details></li></ol><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li data-v53-problem="P4147" data-v53-match="同单元迁移"><a href="https://www.luogu.com.cn/problem/P4147" rel="noopener noreferrer">P4147 《玉蟾宫》</a><p class="v3-meta">题面公布分档或子任务说明</p><details><summary>卡住时看一条提示</summary><p>提高：把每行上方连续可用的格子变成柱高，再求最大矩形。</p></details></li></ol></section><p class="jumps lesson-next"><a href="K088.html#K088">上一节：平衡树六操作与有序集合应用</a> · <a href="#course-nav">回到课程目录</a> · <a href="T13.html#T13">下一节：树上路径与子树训练</a></p>
-</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-101">返回目录</a><a rel="prev" href="K088.html">← 上一节</a><a rel="next" href="T13.html">下一节 →</a></nav></div><script src="../assets/js-d984dff50689.js" defer></script></body></html>
+</details></article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-101">返回目录</a><a rel="prev" href="K088.html">← 上一节</a><a rel="next" href="T13.html">下一节 →</a></nav></div><script src="../assets/js-d984dff50689.js" defer></script><script src="../assets/tree-self-study.js" defer></script></body></html>

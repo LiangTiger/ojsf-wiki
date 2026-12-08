@@ -1,6 +1,180 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>平衡树六操作与有序集合应用 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K088">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 100 / 144 节 · K088</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-100">返回目录</a><a rel="prev" href="K087.html">← 上一节</a><a rel="next" href="K089.html">下一节 →</a></nav><main><article id="K088" aria-labelledby="K088-heading">
-<h2 id="K088-heading">第 100 节｜K088 平衡树六操作与有序集合应用</h2><section class="v2" id="K088-v2" aria-labelledby="K088-v2-head">
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>平衡树六操作与有序集合应用 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"><link rel="stylesheet" href="../assets/tree-self-study.css"></head><body class="wiki-lesson"><a class="skip" href="#K088">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 100 / 144 节 · K088</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-100">返回目录</a><a rel="prev" href="K087.html">← 上一节</a><a rel="next" href="K089.html">下一节 →</a></nav><main><article id="K088" aria-labelledby="K088-heading">
+<h2 id="K088-heading">第 100 节｜K088 平衡树六操作与有序集合应用</h2>
+<div id="K088-student-revised" class="tree-self-study"><div class="tree-guide"><p><strong>七年级自学修订版 · 进阶选学</strong></p><p>选做，不影响 K081–K085 主线过关。</p><p><a href="#six-lab">有序数组检查器</a> · <a href="#K088-original">展开原课程与原课末题</a></p></div><section class="chapter"><p class="step">K088 · 选学</p><p class="lead">比赛报名表里，同一个分数可以出现很多次。你要能插入、取消一个人，还要马上回答名次和相邻分数。</p>
+<h3>01 · 一张表先手算六种操作</h3>
+<p>从空表依次加入 2、5、5、8，得到 [2,5,5,8]。先回答：5 排名多少？第 3 小？5 的严格前驱和后继？删除一个 5 后，第 3 小变成多少？</p>
+<details><summary>核对：排名、位置和相邻值不是同一件事</summary><p>5 的排名为 2；第 3 小是 5；前驱 2，后继 8；删除一个 5 后得到 [2,5,8]，第 3 小变成 8。即使 x 不在树里也可以查排名和相邻值。5 的重复项占多个位置，却不能当成 5 的严格前驱或后继。</p></details>
+<h3>02 · 不背六段，先把「数几个」和「第几个」学会</h3>
+<p>记 c&lt; 为严格小于 x 的个数，c≤ 为小于等于 x 的个数。对 [2,5,5,8] 中的 x=5，它们分别是 1 和 3。用这两个数字来推式子：</p>
+<div class="wide"><table><tr><th>操作</th><th>做法</th><th>理由</th></tr><tr><td>插入 x</td><td>切出 ≤x 与 &gt;x，拼左份、单个 x、右份</td><td>合并后仍非降</td></tr><tr><td>删除一个 x</td><td>切三份 &lt;x、=x、&gt;x，只删中间树的根，把它的两个孩子合并</td><td>中间每个点都等于 x，丢其中一个即可</td></tr><tr><td>排名</td><td>c&lt; + 1</td><td>排在所有严格比 x 小的数后面</td></tr><tr><td>第 k 小</td><td>比较 k 与 L+1，L 是左树大小</td><td>右边的局部位置应扣 L+1，不能只扣 L</td></tr><tr><td>前驱</td><td>第 c&lt; 小</td><td>所有比 x 小的数里最后一个</td></tr><tr><td>后继</td><td>第 c≤+1 小</td><td>跳过小的和等于 x 的</td></tr></table></div>
+<p>什么时候可以一次计入左树与根？例如求 c&lt;，看到当前键 5，而目标 x=7，则左树和 5 都合格，之后只需查右树；若目标也是 5，不能打包计入左树，因为左树中可能也有 5，必须继续去左找。查询走一条树链，期望 O(log n)。</p>
+<div class="practice" id="six-lab"><h4>先写一份慢但好检查的程序</h4>
+<p>输入、输出先用下面 P3369 的同一套格式：第一行操作数 q，之后每行 op、x。1～6 分别是插入、删除一份、排名、第 k 小（此时 x 就是 k）、严格前驱、严格后继；只为后四类各输出一行。小检查器只用于 q≤1000 的合法操作，不拿去跑大数据。</p>
+<p>用 vector 按非降顺序保存值。可先线性寻找第一个 ≥x 和第一个 &gt;x 的位置，随后换成 <code>lower_bound</code>、<code>upper_bound</code>。插入后其后的数要向后挪，删除只抹掉选中那一份。每步都保持有序，不必每次整表重排。</p>
+<div class="pair case"><div><b>自测输入</b><pre>10
+1 2
+1 5
+1 5
+1 8
+3 5
+4 3
+5 5
+6 5
+2 5
+4 3</pre></div><div><b>应输出</b><pre>2
+5
+2
+8
+8</pre></div></div>
+<details><summary>写过再展开：离线对照：有序数组六操作 · C++14</summary><pre><code>#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;vector&gt;
+using namespace std;
+int main() {
+    int q; if (!(cin&gt;&gt;q)) return 0;
+    vector&lt;int&gt; a;
+    while (q--) {
+        int op,x; cin&gt;&gt;op&gt;&gt;x;
+        auto lo=lower_bound(a.begin(),a.end(),x); // 第一个 &gt;= x
+        auto hi=upper_bound(a.begin(),a.end(),x); // 第一个 &gt; x
+        if (op==1) a.insert(hi,x);
+        if (op==2 &amp;&amp; lo!=a.end() &amp;&amp; *lo==x) a.erase(lo); // 只删一个
+        if (op==3) cout&lt;&lt;(lo-a.begin()+1)&lt;&lt;'\n';
+        if (op==4) cout&lt;&lt;a[x-1]&lt;&lt;'\n';
+        if (op==5) cout&lt;&lt;*(lo-1)&lt;&lt;'\n';
+        if (op==6) cout&lt;&lt;*hi&lt;&lt;'\n';
+    }
+}
+</code></pre></details>
+<p>再写树版。先检查插入与删除之后的中序，再依次比较排名、第 k 小、前驱、后继，每次只新增一种查询。建议测试 x 本来不存在（在 [2,5,8] 中查 x=6）、重复键（删一个 5），以及查询第一个与最后一个元素。</p></div>
+<h3>03 · 洛谷例题：操作合法也要测试边界</h3>
+<p><a href="https://www.luogu.com.cn/problem/P3369">P3369 普通平衡树</a>。题目保证第 k 小、前驱、后继有答案。其他题若没有这个保证，先判排名在 1～size 内，别把返回的占位数当正常答案。先用数组排序作小数据标准答案，再逐条比输出。</p>
+<div class="pair case"><div><b>自测输入</b><pre>10
+1 2
+1 5
+1 5
+1 8
+3 5
+4 3
+5 5
+6 5
+2 5
+4 3</pre></div><div><b>应输出</b><pre>2
+5
+2
+8
+8</pre></div></div>
+<details><summary>写过再展开：P3369 六种操作 · C++14</summary><pre><code>#include &lt;iostream&gt;
+#include &lt;random&gt;
+#include &lt;vector&gt;
+using namespace std;
+struct Treap {
+    struct N {int x=0,l=0,r=0,s=0;unsigned pri=0;};
+    vector&lt;N&gt;t; mt19937 rng; int root=0;
+    Treap(int q):t(1),rng(random_device{}()){ t.reserve(q+1); }
+    void pull(int u){t[u].s=1+t[t[u].l].s+t[t[u].r].s;}
+    // le=false 分成 &lt;x 与 &gt;=x；le=true 分成 &lt;=x 与 &gt;x。
+    void split(int u,int x,bool le,int &amp;a,int &amp;b){
+        if(!u){a=b=0;return;}
+        if(t[u].x&lt;x||(le&amp;&amp;t[u].x==x)){
+            a=u;split(t[u].r,x,le,t[u].r,b);pull(a);
+        }else{
+            b=u;split(t[u].l,x,le,a,t[u].l);pull(b);
+        }
+    }
+    int merge(int a,int b){
+        if(!a||!b)return a?a:b;
+        if(t[a].pri&lt;t[b].pri){t[a].r=merge(t[a].r,b);pull(a);return a;}
+        t[b].l=merge(a,t[b].l);pull(b);return b;
+    }
+    void insert(int x){
+        int a,b;split(root,x,true,a,b);
+        N z;z.x=x;z.s=1;z.pri=rng();
+        t.push_back(z);
+        root=merge(merge(a,int(t.size())-1),b);
+    }
+    void erase(int x){
+        int a,b,c,m;split(root,x,false,a,b);split(b,x,true,m,c);
+        if(m)m=merge(t[m].l,t[m].r); // 只删一个等于 x 的节点
+        root=merge(merge(a,m),c);
+    }
+    int lessCount(int x,bool le)const{
+        int u=root,k=0;
+        while(u){int v=t[u].x;
+            if(v&lt;x||(le&amp;&amp;v==x)){k+=t[t[u].l].s+1;u=t[u].r;}
+            else u=t[u].l;
+        }
+        return k;
+    }
+    int kth(int k)const{
+        int u=root;
+        while(u){int l=t[t[u].l].s;
+            if(k==l+1)return t[u].x;
+            if(k&lt;=l)u=t[u].l;
+            else{k-=l+1;u=t[u].r;}
+        }
+        return 0; // 主程序只传入题面保证合法的排名
+    }
+};
+int main(){
+    ios::sync_with_stdio(false);cin.tie(nullptr);
+    int q;if(!(cin&gt;&gt;q))return 0;
+    Treap t(q);
+    while(q--){
+        int op,x;cin&gt;&gt;op&gt;&gt;x;
+        if(op==1)t.insert(x);
+        if(op==2)t.erase(x);
+        if(op==3)cout&lt;&lt;t.lessCount(x,false)+1&lt;&lt;'\n';
+        if(op==4)cout&lt;&lt;t.kth(x)&lt;&lt;'\n';
+        if(op==5)cout&lt;&lt;t.kth(t.lessCount(x,false))&lt;&lt;'\n';
+        if(op==6)cout&lt;&lt;t.kth(t.lessCount(x,true)+1)&lt;&lt;'\n';
+    }
+}
+</code></pre></details>
+<h3>04 · 真题演练：相差一样时选谁？</h3>
+<p><a href="https://www.luogu.com.cn/problem/P2286">P2286 [HNOI2004] 宠物收养场</a>。按顺序来两只特点值为 2、6 的宠物，再来希望值为 4、6 的领养者。先写谁与谁配、差的总和是多少。如果先来的是两位领养者，排队的是哪一类？</p>
+<details><summary>提示：等待区不会两类混放</summary><p>来同类就存起来，来异类就和等待区最合适的一个立刻配。比较第一个 ≥x 的候选与它前一个；平手按题意选较小值。完全相等时直接得到 0。</p></details>
+<details><summary>核对与两种写法</summary><p>先配值 2（差 2），再配 6（差 0），总计 2。若先来两位领养者，等待区就保留领养者的值；处理规则不变。可用平衡树的前驱/后继和计数，或用标准库 multiset。multiset 支持重复；<code>erase(iterator)</code> 只删选中的一份，<code>erase(value)</code> 会删光等值键。每次查询 O(log n)，按题意对 1000000 取模。</p></details>
+<details><summary>写过再展开：P2286 在线匹配 · C++14</summary><pre><code>#include &lt;iostream&gt;
+#include &lt;set&gt;
+#include &lt;iterator&gt;
+using namespace std;
+int main() {
+    ios::sync_with_stdio(false); cin.tie(nullptr);
+    int n; if (!(cin&gt;&gt;n)) return 0;
+    multiset&lt;long long&gt; wait;
+    int kind=-1; long long ans=0;
+    while(n--) {
+        int type; long long x; cin&gt;&gt;type&gt;&gt;x;
+        if(wait.empty() || kind==type) {
+            kind=type; wait.insert(x);
+            continue;
+        }
+        auto right=wait.lower_bound(x), chosen=right;
+        if(right!=wait.begin()) {
+            auto left=prev(right);
+            // 平手选更小；right==end 时不能解引用。
+            if(right==wait.end() || x-*left&lt;=*right-x) chosen=left;
+        }
+        long long gap=*chosen-x;
+        if(gap&lt;0) gap=-gap;
+        ans=(ans+gap)%1000000;
+        wait.erase(chosen); // 传迭代器，只删除这一份
+    }
+    cout&lt;&lt;ans&lt;&lt;'\n';
+}
+</code></pre></details>
+<h3>05 · 进阶迁移（P3369 稳定后）：上一次答案决定下一次输入</h3>
+<p><a href="https://www.luogu.com.cn/problem/P6136">P6136 普通平衡树（数据加强版）</a>。先给 [1,4,4,8]。编码操作 (3,4)、(2,6)、(4,1)；第一条的解码密钥从 0 开始。只手算三条真实命令与最终异或值，先别改代码。再判断：可以事先把所有操作数排序去重吗？</p>
+<details><summary>核对：把 last 与汇总值分成两个变量</summary><p>第一条查 4 排名，答 2，last=2。第二条 x=6^2=4，删除一份 4，不改变 last。第三条 x=1^2=3，查第 3 小答 8，最终输出 2^8=10。每次输入只用当前 last 解码，不能事先知道全部真实操作数。本题读入更大，先保证快读与已验证的正确性。K087 的 NOI 工资真题可作为隔几天的另一种场景复测。</p></details>
+<details><summary>核对 P6136 的三笔记录</summary>
+<div class="wide"><table><tr><th>解码后的操作</th><th>处理后的 last</th><th>目前查询答案的累计异或</th></tr>
+<tr><td>查 4 的排名</td><td>2</td><td>2</td></tr>
+<tr><td>删除一个 4</td><td>2（不变）</td><td>2（不变）</td></tr>
+<tr><td>查第 3 小</td><td>8</td><td>10</td></tr></table></div></details>
+<aside><b>本章过关：</b>随机造 20 条小操作，让程序逐行与排序数组比对；要覆盖 x 不存在和重复值删一份。若某个查询把等于 x 的数当成后继，回第 02 节比较 c&lt; 与 c≤。</aside>
+</section></div><details class="tree-original" id="K088-original"><summary>原课程讲解、参考代码与课末练习</summary><section class="v2" id="K088-v2" aria-labelledby="K088-v2-head">
 <p class="v2-badge">新版 · 一步一步学</p><h3 id="K088-v2-head">平衡树六操作与有序集合应用</h3><p class="v2-scene">排位名单随时加人和退人，还要查某分数的名次、上一档和下一档。</p>
 <p class="v2-pre">卡在前面的做法，可回看：<a href="K087.html">K087 FHQ-Treap与分裂合并</a>、<a href="K049.html">K049 离散化与有序集合</a>。</p>
 <section id="K088-think"><h4>1. 先用纸笔试</h4><p>成绩升序 2、4、4、9，问第 3 名分数是多少？</p><details><summary>写完再核对</summary><p>4；两个相同的分数各占一个位置。</p></details></section>
@@ -119,4 +293,4 @@ int main() {
     }
 }</code></pre></div>
 <section class="v3-practice" id="K088-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：从成绩求名次</b></p><p>成绩 60、80、80、95。80 的排名若定义为比它小的个数加一，该是多少？</p><details><summary>做过再看：建模提示与核对</summary><p>重复成绩保留份数，严格小于 80 的仅 60；排名 2。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：动态找左右最近的门牌</b></p><p>集合中有 2、5、9，删除 5 后，问 6 的严格前驱和后继。</p><details><summary>做过再看：建模提示与核对</summary><p>模型是维护有序且可删的集合；前驱 2、后继 9。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：滑动窗口查中位数</b></p><p>最近三天温度窗口从 [2,9,5] 滑到 [9,5,1]；窗口中位数如何随窗口更新？</p><details><summary>做过再看：建模提示与核对</summary><p>删离开的一个 2，插入一个 1，再查第 2 小；两次都是 5，不能因结果相同省略更新。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>先做 · 从熟悉的规则入手</h4><ol class="v3-reals"><li data-v53-problem="P1486" data-v53-match="同单元迁移"><a href="https://www.luogu.com.cn/problem/P1486" rel="noopener noreferrer">P1486 《[NOI2004] 郁闷的出纳员》</a><details><summary>卡住时看一条提示</summary><p>全局加减只维护一个偏移；删去越过门槛的元素时再实际处理集合。</p></details></li></ol><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li data-v53-problem="P2234" data-v53-match="同单元迁移"><a href="https://www.luogu.com.cn/problem/P2234" rel="noopener noreferrer">P2234 《[HNOI2002] 营业额统计》</a><details><summary>卡住时看一条提示</summary><p>插入新数据时找两侧邻居，不需要为全部旧元素重新排序。</p></details></li></ol></section><p class="jumps lesson-next"><a href="#course-nav">回到课程目录</a> · <a href="K089.html#K089">下一节：笛卡尔树与分治应用</a></p>
-</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-100">返回目录</a><a rel="prev" href="K087.html">← 上一节</a><a rel="next" href="K089.html">下一节 →</a></nav></div><script src="../assets/js-d984dff50689.js" defer></script></body></html>
+</details></article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-100">返回目录</a><a rel="prev" href="K087.html">← 上一节</a><a rel="next" href="K089.html">下一节 →</a></nav></div><script src="../assets/js-d984dff50689.js" defer></script><script src="../assets/tree-self-study.js" defer></script></body></html>

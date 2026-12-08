@@ -1,6 +1,102 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>树与二叉树的存储遍历 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K081">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 93 / 144 节 · K081</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-93">返回目录</a><a rel="prev" href="T12.html">← 上一节</a><a rel="next" href="K082.html">下一节 →</a></nav><main><article id="K081" aria-labelledby="K081-heading">
-<h2 id="K081-heading">93 · K081 树与二叉树的存储遍历</h2><section class="v2" id="K081-v2" aria-labelledby="K081-v2-head">
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>树与二叉树的存储遍历 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"><link rel="stylesheet" href="../assets/tree-self-study.css"></head><body class="wiki-lesson"><a class="skip" href="#K081">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 93 / 144 节 · K081</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-93">返回目录</a><a rel="prev" href="T12.html">← 上一节</a><a rel="next" href="K082.html">下一节 →</a></nav><main><article id="K081" aria-labelledby="K081-heading">
+<h2 id="K081-heading">93 · K081 树与二叉树的存储遍历</h2>
+<div id="K081-student-revised" class="tree-self-study"><div class="tree-guide"><p><strong>七年级自学修订版 · 自学主线</strong></p><p>先手算，再写代码；卡住时只展开当前那一步的提示。</p><p><a href="#recursion-lab">递归调用练习</a> · <a href="#K081-original">展开原课程与原课末题</a></p></div><aside class="practice"><b>先修自查</b><p>无向边依次为 1–2、1–3、2–4。先写 g[2]，再分别写从 1 按输入顺序访问的 DFS 和 BFS 序列。</p><details><summary>核对起点</summary><p>g[2] 是 [1,4]；DFS 是 1、2、4、3，BFS 是 1、2、3、4。若双向存边或遍历顺序没写对，先回 <a href="K055.html">K055 图的存储与连通遍历</a>。</p></details></aside><section class="chapter"><p class="step">K081 · 主线</p><p class="lead">把学校的房间图存进电脑。先分清「树上的路」和「二叉树的左右」，再从一张图读出三种遍历。</p>
+<h3>01 · 用纸笔认识一棵树</h3>
+<figure><svg viewbox="0 0 640 292" role="img" aria-label="七点树，以1为根；1连接2和3，2连接4和5，3连接6，6连接7。"><text class="depth" x="43" y="42">深度 0</text><text class="depth" x="43" y="116">深度 1</text><text class="depth" x="43" y="190">深度 2</text><text class="depth" x="43" y="264">深度 3</text><g class="edges"><line x1="320" y1="36" x2="175" y2="110"></line><line x1="320" y1="36" x2="465" y2="110"></line><line x1="175" y1="110" x2="100" y2="184"></line><line x1="175" y1="110" x2="238" y2="184"></line><line x1="465" y1="110" x2="465" y2="184"></line><line x1="465" y1="184" x2="465" y2="258"></line></g><g class="nodes"><circle cx="320" cy="36" r="19"></circle><text x="320" y="41">1</text><circle cx="175" cy="110" r="19"></circle><text x="175" y="115">2</text><circle cx="465" cy="110" r="19"></circle><text x="465" y="115">3</text><circle cx="100" cy="184" r="19"></circle><text x="100" y="189">4</text><circle cx="238" cy="184" r="19"></circle><text x="238" y="189">5</text><circle cx="465" cy="184" r="19"></circle><text x="465" y="189">6</text><circle cx="465" cy="258" r="19"></circle><text x="465" y="263">7</text></g></svg><figcaption>全册共用这棵树 · 根的深度记 0 · 无向边只在图中画一遍</figcaption></figure>
+<p>从 4 到 7，找一条不重复经过房间的路。如果从 4 到 7 再开一条直达走廊，会怎样？如果把 1–3 拆掉呢？先画再核对。</p>
+<details><summary>核对：为什么是树？</summary><p>原路线是 4→2→1→3→6→7。加直达边，两点之间就有两条不同的简单路径，围成了环；拆边后会断成两块。树就是连通、没有环的无向图，等价说法是任意两点间恰有一条简单路径。连通图若刚好有 n−1 条边，也是树；只有边数对还不够，例如「三角形＋孤点」。</p></details>
+<p>把 1 定为根。2 的父亲是 1，孩子是 4、5，深度是 1（离根一条边），子树是 2、4、5。没有孩子的点是叶子。在这棵有根树上，7 是叶子，1 不是。换成 6 为根，3 的父亲变成 6，但道路没变；<strong>父亲、深度和子树随根改变，简单路径不变</strong>。</p>
+<h3>02 · 两种输入，存法也不同</h3>
+<div class="wide"><table><tr><th>输入长相</th><th>怎么存</th><th>走图时小心什么</th></tr><tr><td>无向边 u v</td><td>邻接表 g[u] 放 v，g[v] 放 u</td><td>已知是树时，跳过父节点；一般图仍需 visited</td></tr><tr><td>每个点明确给左、右孩子</td><td>left[u]、right[u]，用 0 或 * 标空</td><td>只沿孩子往下走；只有右孩子，不等于只有左孩子</td></tr></table></div>
+<p>七间教室也可以画成 7×7 的邻接矩阵 M：M[2][5] 和 M[5][2] 都是 1，M[1][5] 是 0。矩阵可以一眼判断两点有没有直接相连；邻接表会直接列出 2 的邻居 1、4、5，适合沿树遍历。n 个点的树只有 n−1 条边，邻接表只存约 2n 个邻居，矩阵却要 n² 格。比赛里的大树优先用邻接表。</p>
+<p>把共用图约定为二叉树时，令 2、4、6、7 分别是各自父节点的左孩子，3、5 是右孩子。一般树不一定能这样存：如果一个点有三个孩子，就不是二叉树。下面的三种读法只比较<strong>什么时候记自己</strong>，左右顺序不变。</p>
+<div class="wide"><table><tr><th>读法</th><th>先做什么</th><th>在共用图上的结果</th></tr><tr><td>前序</td><td>自己 → 左子树 → 右子树</td><td>1 2 4 5 3 6 7</td></tr><tr><td>中序</td><td>左子树 → 自己 → 右子树</td><td>4 2 5 1 7 6 3</td></tr><tr><td>后序</td><td>左子树 → 右子树 → 自己</td><td>4 5 2 7 6 3 1</td></tr></table></div>
+<p>只练 2 这棵小树：前序先写 2；中序要等左边的 4；后序要等 4、5 都写完。如果要算「下面有多少人」，应先拿到孩子的答案，选后序。只想找最深层，用队列从根按层找也行。<a href="https://www.luogu.com.cn/problem/P4913">P4913 二叉树深度</a>按层数输出，只有根答 1；本册多用边数定义深度，根答 0。百万点长链别递归，可用队列，同时给孩子记 depth[child] = depth[parent] + 1。</p>
+<div class="practice" id="recursion-lab"><h4>上机小台阶｜看清一次调用怎么回来</h4>
+<p>只看 2 这棵小树：2 的左孩子是 4，右孩子是 5。4 和 5 的孩子都是 0。0 表示空，调用遇到 0 就返回，不输出。拿纸给每个正在运行的函数画一张小卡，函数返回就拿走最上面一张。</p>
+<pre><code>void walk(int u) {
+    if (u == 0) return;
+    cout &lt;&lt; u &lt;&lt; ' '; // 本次先输出
+    walk(leftChild[u]);
+    walk(rightChild[u]);
+}</code></pre>
+<div class="wide"><table><tr><th>动作</th><th>接下来去哪里</th><th>已经输出</th></tr>
+<tr><td>进入 walk(2)，输出 2</td><td>调用 walk(4)，walk(2) 暂停在左调用处</td><td>2</td></tr>
+<tr><td>进入 walk(4)，输出 4</td><td>左、右各调用一次 walk(0)，都马上返回</td><td>2 4</td></tr>
+<tr><td>walk(4) 执行完，回到 walk(2)</td><td>继续下一行，调用 walk(5)</td><td>2 4</td></tr>
+<tr><td>进入 walk(5)，输出 5</td><td>两个空调用都回来后，先结束 walk(5)，再结束 walk(2)</td><td>2 4 5</td></tr></table></div>
+<p><b>自己动手：</b>左右调用不换，只移动输出行，分别跑出中序和后序。再把 2 的左孩子改成 0，预测三个输出后才运行。</p>
+<details><summary>核对输出与卡点</summary><p>中序把输出放在两次调用中间，得到 4 2 5；后序放在两次调用后，得到 4 5 2。只剩右孩子 5 时，前序、中序都是 2 5，后序是 5 2。若出现 0，先查是否把空判断放在了输出之后。</p><p>自己搭程序时，先用 <code>int leftChild[8]={}, rightChild[8]={};</code> 做两个全局数组，并在 main 中赋值：<code>leftChild[2]=4; rightChild[2]=5; walk(2);</code>。还要包含 iostream 并写 using namespace std。</p></details></div>
+<h3>03 · 洛谷例题：把左、右位置读对</h3>
+<p><a href="https://www.luogu.com.cn/problem/P1305">P1305 新二叉树</a>给出小写字母节点及其左右孩子，首个节点是根，空位是 *。令 1～7 对应 a～g，输入如下。读到 c*f 时，不是这张图：图中 6 是 3 的<strong>左</strong>孩子，应写 cf*。</p>
+<div class="pair case"><div><b>自测输入</b><pre>7
+abc
+bde
+cf*
+d**
+e**
+fg*
+g**</pre></div><div><b>应输出</b><pre>abdecfg</pre></div></div>
+<p>写 preorder(u)：遇空先返回；输出 u；分别处理两个孩子。一棵树里每个非空节点只调用一次，时间 O(n)，递归深度等于树高。原题最多 26 个点，所以写递归没问题。</p>
+<details><summary>写过再展开：P1305 前序遍历 · C++14</summary><pre><code>#include &lt;iostream&gt;
+#include &lt;string&gt;
+using namespace std;
+char leftChild[26], rightChild[26];
+
+void preorder(char u) {
+    if (u == '*') return; // 空位置不是节点
+    int i = u - 'a';
+    cout &lt;&lt; u;                 // 前序：先读自己
+    preorder(leftChild[i]);    // 再走左边
+    preorder(rightChild[i]);   // 最后走右边
+}
+
+int main() {
+    int n;
+    if (!(cin &gt;&gt; n)) return 0;
+    char root = '*';
+    for (int i = 0; i &lt; n; ++i) {
+        char u, l, r;
+        cin &gt;&gt; u &gt;&gt; l &gt;&gt; r; // “abd”和“a b d”都能按三个字符读
+        if (i == 0) root = u;
+        leftChild[u - 'a'] = l;
+        rightChild[u - 'a'] = r;
+    }
+    preorder(root);
+    cout &lt;&lt; '\n';
+}
+</code></pre></details>
+<h3>04 · 真题演练：两张阅读顺序能还原什么？</h3>
+<p><a href="https://www.luogu.com.cn/problem/P1827">P1827 [USACO3.4] 美国血统</a>。先不看提示，给你中序 DBEAGFC、前序 ABDECFG，写出根、根的左/右子树，再输出后序。原题先输入中序，节点字母不重复。</p>
+<details><summary>提示 1：先圈根的位置</summary><p>前序第一个 A 是根。中序里 A 左边 DBE 都在左子树，右边 GFC 都在右子树。再问：前序里接着的 B 属于哪一棵？</p></details>
+<details><summary>对答案与写法</summary><p>左子树根 B，左右是 D、E；右子树根 C，有左孩子 F，F 又有左孩子 G。后序 DEBGFCA。用游标依次读前序，每次只在当前中序区间找根，递归处理两边，最后输出根。每次递归在当前区间线性找根，整段程序最坏 O(n²)，26 个点足够；大数据可记录每个字母在中序的位置。</p></details>
+<details><summary>写过再展开：P1827 重建后序 · C++14</summary><pre><code>#include &lt;iostream&gt;
+#include &lt;string&gt;
+using namespace std;
+string in, pre;
+int nextPre = 0;
+// 只处理 in 的闭区间 [l,r]；nextPre 总指向下一棵子树的根。
+void outputPost(int l, int r) {
+    if (l &gt; r) return;
+    char root = pre[nextPre++];
+    int m = l;
+    while (in[m] != root) ++m; // 题目保证两个遍历合法且节点不重名
+    outputPost(l, m - 1);
+    outputPost(m + 1, r);
+    cout &lt;&lt; root;
+}
+int main() {
+    if (!(cin &gt;&gt; in &gt;&gt; pre)) return 0; // 注意：题面先给中序
+    outputPost(0, int(in.size()) - 1);
+    cout &lt;&lt; '\n';
+}
+</code></pre></details>
+<h3>05 · 不换算法名，换真正的条件</h3>
+<p><b>独立迁移：</b>只给先序 AB 和后序 BA，能确定 B 在 A 左边还是右边吗？再试预备挑战 <a href="https://www.luogu.com.cn/problem/P7073">P7073 [CSP-J 2020] 表达式</a>：先只做建树和算原表达式两步。手推 x1 x2 &amp; x3 |，给 x1=1、x2=0、x3=1。不要求在此处做完全题。</p>
+<details><summary>核对与通向真题满分的桥</summary><p>左右都可以，缺少中序无法确定。后缀表达式从左读到右：变量压栈，遇二元运算先弹右后弹左，建一棵小树再压回；! 只弹一个。示例原值为 1。进一步读真题：每个变量只出现一次，所以一次翻转至多沿一条祖先链影响根。与运算只有在另一边为 1 时才能传递影响；或运算要求另一边为 0；取反总能传递。后序求节点值，再从根向下传「翻转是否能影响根」，预处理 O(表达式长度)，每个询问 O(1)。这也是一次父子关系迁移。</p></details>
+<aside><b>本章过关：</b>能说出树的两个判定条件，在陌生的二叉树上独立写出三种顺序，能解释 P1827 为什么要定位中序里的根。若总交换左右，回到第 02 节，只用一个根和一个右孩子重测。</aside>
+</section></div><details class="tree-original" id="K081-original"><summary>原课程讲解、参考代码与课末练习</summary><section class="v2" id="K081-v2" aria-labelledby="K081-v2-head">
 <p class="v2-badge">新版 · 一步一步学</p><h3 id="K081-v2-head">树与二叉树的存储遍历</h3><p class="v2-scene">图书架的分类从「全馆」分到各层，再分到各书架。每个分类只有一个直接上级。</p>
 <p class="v2-pre">卡在前面的做法，可回看：<a href="K022.html">K022 递归与调用栈</a>、<a href="K055.html">K055 图的存储与连通遍历</a>。</p>
 <section id="K081-think"><h4>1. 先用纸笔试</h4><p>怎样找一类下面所有的小类？</p><details><summary>写完再核对</summary><p>从这一类出发，沿它的孩子逐层找。</p></details></section>
@@ -40,4 +136,4 @@ int main() {
     walk(root,l,r);cout&lt;&lt;'\n';
 }</code></pre></div>
 <section class="v3-practice" id="K081-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：指定根后查父子</b></p><p>社团关系是 A—B、A—C、B—D。把 A 当根，D 的父亲是谁？B 有几个孩子？</p><details><summary>做过再看：建模提示与核对</summary><p>从 A 出发，第一次走进点时记来处；D 的父亲是 B，B 有一个孩子。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：按遍历顺序交接</b></p><p>二叉树 A 左 B 右 C，B 右边有 D。先查左边、再查自己、最后查右边，交接顺序是什么？</p><details><summary>做过再看：建模提示与核对</summary><p>每到一个点都按同一条规则处理；中序为 B、D、A、C。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：由交接日志恢复结构</b></p><p>节点互异，前序 A B D C，中序 D B A C。A 的左右孩子和 D 的父亲是谁？</p><details><summary>做过再看：建模提示与核对</summary><p>前序开头定根，中序按根切两边；A 左 B 右 C，D 的父亲是 B。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li><a href="https://www.luogu.com.cn/problem/P11234">《擂台游戏》</a> <span class="v3-source">2024 CSP-S 第二轮 第 4 题</span><p>满二叉比赛树自底向上和动态条件维护</p><details><summary>卡住时看一条提示</summary><p>先用小树解释确定与未知如何合并；不直接估整题分。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P11363">《树的遍历》</a> <span class="v3-source">2024 NOIP 第 3 题</span><p>将边遍历建模成计数，树上重复贡献统计；换根为一种路线</p><details><summary>卡住时看一条提示</summary><p>先用链、星形和小树核对，不以会写 DFS 当达标。</p></details></li></ol><details class="v3-more"><summary>本档还有 4 道选做赛题</summary><ol class="v3-reals" start="3"><li><a href="https://www.luogu.com.cn/problem/P17834">《研发基地》</a> <span class="v3-source">2026 CSP-S 第二轮 第 4 题</span><p>树形结构、二分判定和路径覆盖类信息维护</p><details><summary>卡住时看一条提示</summary><p>先练判定的单调性及树上覆盖；独立题解不当普通基础达标项。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P18118">《拆弹》</a> <span class="v3-source">2026 NOIP 第 4 题</span><p>抽象树上的复杂方案计数和合并约束</p><details><summary>卡住时看一条提示</summary><p>仅作高阶题位与前置关联记录，不列入七年级达标面。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P9754">《结构体》</a> <span class="v3-source">2023 CSP-S 第二轮 第 3 题</span><p>字段偏移、对齐补齐、路径到地址与地址反查</p><details><summary>卡住时看一条提示</summary><p>不能把会写 struct 等同于会模拟题面布局；补地址落在填充区。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P9755">《种树》</a> <span class="v3-source">2023 CSP-S 第二轮 第 4 题</span><p>二分答案与树上期限/调度的组合</p><details><summary>卡住时看一条提示</summary><p>先明确二分判定，分解无树限制的调度小题。</p></details></li></ol></details></section><p class="jumps lesson-next"><a href="T12.html#T12">上一节：区间数据结构综合</a> · <a href="#course-nav">回到课程目录</a> · <a href="K082.html#K082">下一节：DFS序与子树区间</a></p>
-</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-93">返回目录</a><a rel="prev" href="T12.html">← 上一节</a><a rel="next" href="K082.html">下一节 →</a></nav></div><script src="../assets/js-c1e3f9435fed.js" defer></script></body></html>
+</details></article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-93">返回目录</a><a rel="prev" href="T12.html">← 上一节</a><a rel="next" href="K082.html">下一节 →</a></nav></div><script src="../assets/js-c1e3f9435fed.js" defer></script><script src="../assets/tree-self-study.js" defer></script></body></html>

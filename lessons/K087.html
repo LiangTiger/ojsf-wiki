@@ -1,6 +1,335 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FHQ-Treap与分裂合并 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K087">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 99 / 144 节 · K087</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-99">返回目录</a><a rel="prev" href="K086.html">← 上一节</a><a rel="next" href="K088.html">下一节 →</a></nav><main><article id="K087" aria-labelledby="K087-heading">
-<h2 id="K087-heading">99 · K087 FHQ-Treap 与分裂合并</h2><section class="v2" id="K087-v2" aria-labelledby="K087-v2-head">
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FHQ-Treap与分裂合并 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"><link rel="stylesheet" href="../assets/tree-self-study.css"></head><body class="wiki-lesson"><a class="skip" href="#K087">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 99 / 144 节 · K087</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-99">返回目录</a><a rel="prev" href="K086.html">← 上一节</a><a rel="next" href="K088.html">下一节 →</a></nav><main><article id="K087" aria-labelledby="K087-heading">
+<h2 id="K087-heading">99 · K087 FHQ-Treap 与分裂合并</h2>
+<div id="K087-student-revised" class="tree-self-study"><div class="tree-guide"><p><strong>七年级自学修订版 · 进阶选学</strong></p><p>选做，不影响 K081–K085 主线过关。</p><p><a href="#split-lab">分裂接线练习</a> · <a href="#K087-original">展开原课程与原课末题</a></p></div><section class="chapter"><p class="step">K087 · 选学</p><p class="lead">把写有录取分数的卡片排成一串。要把不及格的整段抽出来，再把剩下的拼回去。如果不逐张找，能不能像沿分界线剪纸一样快？</p>
+<h3>01 · 为什么要同时维护两套顺序？</h3>
+<p>K086 的 BST 按数字找左右。但按 1、2、3、4、5 插入，就排成长链。给每张卡再加一个独立的随机号码，叫优先级；号码只用来决定谁在上方，不改变数据的大小顺序。采用<strong>小根堆</strong>规则：每个父节点的优先级不大于孩子。下面的键与优先级是两件事。</p>
+<pre>       5(10)
+      /     \
+   2(20)    8(30)
+            /
+          7(40)
+键：看括号外；优先级：看括号里。</pre>
+<p>中序读出来是 2、5、7、8；每个父节点的优先级比孩子小。若不同点的优先级独立随机，树形由随机优先级决定，不由插入顺序决定，操作期望 O(log n)，<b>不是每次最坏都保证</b>，极端情况下仍可成链。</p>
+<h3>02 · 分裂：沿一条路剪，不用拆所有卡</h3>
+<p>按 x=7 切成「&lt;7」和「≥7」。摸到根 5，它属于左份，5 的左边全比 7 小，不必再看；只剪 5 的右边。到了 8，它属于右份，8 的右边不必再看；只剪 8 的左边。到了 7，它属于右份，左边为空。请自己沿这条线画到结束，然后从下往上把每段接回去。</p>
+<div class="wide"><table><tr><th>当前根 u</th><th>根留下在哪边</th><th>哪条孩子边要更新</th></tr><tr><td>5</td><td>左份</td><td>原右子树剪出的左份，接回 5 的右边；另一份上交</td></tr><tr><td>8</td><td>右份</td><td>原左子树剪出的右份（7），接回 8 的左边；另一份上交</td></tr><tr><td>7</td><td>右份</td><td>左边为空；等于门槛的值不能混入左份</td></tr></table></div>
+<p>结果左树中序 2、5，右树中序 7、8。一个 split 只递归走一条路。孩子接法变了，就用 pull 重算 size=左边点数＋右边点数＋1。实验程序的 <code>int &amp;a</code> 是引用：函数里给 a 赋值，调用者收到分裂后的树根编号；它不是第 a 个值。</p>
+<h3>03 · 合并：先检查能不能拼，再看优先级</h3>
+<p>merge(A,B) 的前提是 A 的所有键不大于 B 的所有键，中序必须接成 A 后接 B。根在两棵树的根里选优先级较小的。若 A 根赢，它的左边已就位，只合并 A 的右子树与 B；若 B 根赢，只合并 A 与 B 的左子树。任何一份为空，直接返回另一份。每次接完仍记得 pull。拿第 02 节两树复原：根选 5，左边 2 不动；8 那棵接成右树。</p>
+<p>下一份代码是可离线跑的实验，不是洛谷题目的提交格式。输入 n 与门槛，再输入 n 个键；输出切开的两组中序和合回去的中序。随机优先级让形状每次可能不同，但这三行不会变。</p>
+<div class="pair case"><div><b>自测输入</b><pre>5 7
+5 2 8 7 7</pre></div><div><b>应输出</b><pre>2 5
+7 7 8
+2 5 7 7 8</pre></div></div>
+<details><summary>写过再展开：离线版：练习分裂与合并 · C++14</summary><pre><code>#include &lt;iostream&gt;
+#include &lt;random&gt;
+#include &lt;vector&gt;
+using namespace std;
+struct Treap {
+    struct N {int x=0,l=0,r=0,s=0;unsigned pri=0;};
+    vector&lt;N&gt;t; mt19937 rng; int root=0;
+    Treap(int q):t(1),rng(random_device{}()){ t.reserve(q+1); }
+    void pull(int u){t[u].s=1+t[t[u].l].s+t[t[u].r].s;}
+    // le=false 分成 &lt;x 与 &gt;=x；le=true 分成 &lt;=x 与 &gt;x。
+    void split(int u,int x,bool le,int &amp;a,int &amp;b){
+        if(!u){a=b=0;return;}
+        if(t[u].x&lt;x||(le&amp;&amp;t[u].x==x)){
+            a=u;split(t[u].r,x,le,t[u].r,b);pull(a);
+        }else{
+            b=u;split(t[u].l,x,le,a,t[u].l);pull(b);
+        }
+    }
+    int merge(int a,int b){
+        if(!a||!b)return a?a:b;
+        if(t[a].pri&lt;t[b].pri){t[a].r=merge(t[a].r,b);pull(a);return a;}
+        t[b].l=merge(a,t[b].l);pull(b);return b;
+    }
+    void insert(int x){
+        int a,b;split(root,x,true,a,b);
+        N z;z.x=x;z.s=1;z.pri=rng();
+        t.push_back(z);
+        root=merge(merge(a,int(t.size())-1),b);
+    }
+    void erase(int x){
+        int a,b,c,m;split(root,x,false,a,b);split(b,x,true,m,c);
+        if(m)m=merge(t[m].l,t[m].r); // 只删一个等于 x 的节点
+        root=merge(merge(a,m),c);
+    }
+    int lessCount(int x,bool le)const{
+        int u=root,k=0;
+        while(u){int v=t[u].x;
+            if(v&lt;x||(le&amp;&amp;v==x)){k+=t[t[u].l].s+1;u=t[u].r;}
+            else u=t[u].l;
+        }
+        return k;
+    }
+    int kth(int k)const{
+        int u=root;
+        while(u){int l=t[t[u].l].s;
+            if(k==l+1)return t[u].x;
+            if(k&lt;=l)u=t[u].l;
+            else{k-=l+1;u=t[u].r;}
+        }
+        return 0; // 主程序只传入题面保证合法的排名
+    }
+};
+// 离线实验：输出中序，观察分裂是否丢数、合并是否打乱顺序。
+void inorder(const Treap &amp;t,int u,bool &amp;first) {
+    if (!u) return;
+    inorder(t,t.t[u].l,first);
+    if (!first) cout &lt;&lt; ' ';
+    first=false; cout &lt;&lt; t.t[u].x;
+    inorder(t,t.t[u].r,first);
+}
+void print(const Treap &amp;t,int u) {
+    bool first=true; inorder(t,u,first); cout &lt;&lt; '\n';
+}
+int main() {
+    int n,x;
+    if (!(cin&gt;&gt;n&gt;&gt;x)) return 0; // n 个数，按 &lt;x 与 &gt;=x 切开
+    Treap t(n);
+    for (int i=0,k;i&lt;n;++i) {cin&gt;&gt;k; t.insert(k);}
+    int a,b;
+    t.split(t.root,x,false,a,b);
+    print(t,a); print(t,b);
+    t.root=t.merge(a,b); print(t,t.root);
+}
+</code></pre></details>
+<p><b>查询别让集合变了。</b>如为查询临时按门槛切两份，读完 size 要把两份再 merge，并把新根写回 root；否则旧 root 只指向其中一份。K088 的计数直接沿一条链找，不需要临时拆树。</p>
+<div class="practice" id="split-lab"><h4>先补两条接线，再做批量删除</h4>
+<p>固定三张卡：根 5 的优先级为 1，左孩子 2 的优先级为 3，右孩子 8 的优先级为 2。「优先级」数字越小越靠上。以 7 切成 &lt;7 和 ≥7 两份，先画出会动的根和边。</p>
+<p>读配套的 <code>treap_lab.cpp</code> 时，只抄 <code>split</code> 与 <code>merge</code> 两段，遮住递归句子，自行填空。a、b 前面的 <code>&amp;</code> 让被调用的函数把两棵根直接交回调用者。</p>
+<pre>若当前 u 放进左份：
+  a = u; split(原右孩子, x, 条件, ______, b); pull(a);
+若合并时 a 赢：
+  t[a].r = merge(______, b); pull(a); return a;</pre>
+<details><summary>核对两处空格</summary><p>两空都填 <code>t[a].r</code>。前一个是把原右树分出的合格那半接回 a 的右边；后一个是让原右树与 b 合并后接回。模拟结果：左份是「5 左接 2、右边空」，右份是单点 8；合并后回到原图。再自行推「u 放右份」的镜像写法。</p></details>
+<p><b>离线变式（先不做工资题）：</b>输入 n、x，再输入 n 个整数，1≤n≤1000。删去所有 &lt;x 的键，输出删除数一行，再输出留下的键（升序、保留重复，若空输出空行）。输入 <code>5 7</code> 与 <code>5 2 8 7 7</code> 时，两行应为 <code>2</code> 和 <code>7 7 8</code>。</p>
+<details><summary>卡住时看，怎么由三行实验改成两行</summary><p>split 后读左份的 size，随后令根指向右份，不再 merge。用门槛 7、9、2 各测一次。若门槛等于 7 却删了两个 7，查 le 参数是否误写成 true。</p></details><div class="pair case"><div><b>自测输入</b><pre>5 7
+5 2 8 7 7</pre></div><div><b>应输出</b><pre>2
+7 7 8</pre></div></div>
+<details><summary>写过再展开：离线变式：按阈值批量删 · C++14</summary><pre><code>#include &lt;iostream&gt;
+#include &lt;random&gt;
+#include &lt;vector&gt;
+using namespace std;
+struct Treap {
+    struct N {int x=0,l=0,r=0,s=0;unsigned pri=0;};
+    vector&lt;N&gt;t; mt19937 rng; int root=0;
+    Treap(int q):t(1),rng(random_device{}()){ t.reserve(q+1); }
+    void pull(int u){t[u].s=1+t[t[u].l].s+t[t[u].r].s;}
+    // le=false 分成 &lt;x 与 &gt;=x；le=true 分成 &lt;=x 与 &gt;x。
+    void split(int u,int x,bool le,int &amp;a,int &amp;b){
+        if(!u){a=b=0;return;}
+        if(t[u].x&lt;x||(le&amp;&amp;t[u].x==x)){
+            a=u;split(t[u].r,x,le,t[u].r,b);pull(a);
+        }else{
+            b=u;split(t[u].l,x,le,a,t[u].l);pull(b);
+        }
+    }
+    int merge(int a,int b){
+        if(!a||!b)return a?a:b;
+        if(t[a].pri&lt;t[b].pri){t[a].r=merge(t[a].r,b);pull(a);return a;}
+        t[b].l=merge(a,t[b].l);pull(b);return b;
+    }
+    void insert(int x){
+        int a,b;split(root,x,true,a,b);
+        N z;z.x=x;z.s=1;z.pri=rng();
+        t.push_back(z);
+        root=merge(merge(a,int(t.size())-1),b);
+    }
+    void erase(int x){
+        int a,b,c,m;split(root,x,false,a,b);split(b,x,true,m,c);
+        if(m)m=merge(t[m].l,t[m].r); // 只删一个等于 x 的节点
+        root=merge(merge(a,m),c);
+    }
+    int lessCount(int x,bool le)const{
+        int u=root,k=0;
+        while(u){int v=t[u].x;
+            if(v&lt;x||(le&amp;&amp;v==x)){k+=t[t[u].l].s+1;u=t[u].r;}
+            else u=t[u].l;
+        }
+        return k;
+    }
+    int kth(int k)const{
+        int u=root;
+        while(u){int l=t[t[u].l].s;
+            if(k==l+1)return t[u].x;
+            if(k&lt;=l)u=t[u].l;
+            else{k-=l+1;u=t[u].r;}
+        }
+        return 0; // 主程序只传入题面保证合法的排名
+    }
+};
+// 离线实验：输出中序，观察分裂是否丢数、合并是否打乱顺序。
+void inorder(const Treap &amp;t,int u,bool &amp;first) {
+    if (!u) return;
+    inorder(t,t.t[u].l,first);
+    if (!first) cout &lt;&lt; ' ';
+    first=false; cout &lt;&lt; t.t[u].x;
+    inorder(t,t.t[u].r,first);
+}
+void print(const Treap &amp;t,int u) {
+    bool first=true; inorder(t,u,first); cout &lt;&lt; '\n';
+}
+int main() {
+    int n,x;
+    if (!(cin&gt;&gt;n&gt;&gt;x)) return 0; // n 个数，按 &lt;x 与 &gt;=x 切开
+    Treap t(n);
+    for (int i=0,k;i&lt;n;++i) {cin&gt;&gt;k; t.insert(k);}
+    int a,b;
+    t.split(t.root,x,false,a,b);
+    // 整份左树都删掉，右树接为新根；不要再合并。
+    cout&lt;&lt;t.t[a].s&lt;&lt;'\n';
+    t.root=b;
+    print(t,t.root);
+}
+</code></pre></details>
+</div>
+<h3>04 · 真题演练（先完成批量删除）：所有人工资同时变化怎么办？</h3>
+<p><a href="https://www.luogu.com.cn/problem/P1486">P1486 [NOI2004] 郁闷的出纳员</a>。下限 100，录入 120、100、80；统一加 10，问第 1 高；统一减 15，问第 2 高。先写出每步剩下的人，再计划如何一次切掉所有离开的人。</p>
+<details><summary>提示：总账改一行，不去改每个人</summary><p>用 delta 表示全体偏移，真实工资=存入的键＋delta。录入当前工资 x 时存 x−delta；统一变化只改 delta。当真实工资 &lt;100，等价于键 &lt;100−delta。</p></details>
+<details><summary>核对与程序阅读顺序</summary><p>80 从未录入；两次查询答 130、−1；离开计 1 人。通过 split 一次得到 low 和 keep，统计 low 的 size 后丢弃。若树有 m 人，第 k 高就是第 m−k+1 小：左大小为 L，k=L+1 时选根，k≤L 向左，其他向右再扣 L+1。读代码时只先看四类指令，删掉的子树不再被任何操作访问，不用在当场逐点回收。</p></details>
+<details><summary>写过再展开：P1486 偏移与批量删除 · C++14</summary><pre><code>#include &lt;iostream&gt;
+#include &lt;random&gt;
+#include &lt;vector&gt;
+using namespace std;
+struct Treap {
+    struct N {int x=0,l=0,r=0,s=0;unsigned pri=0;};
+    vector&lt;N&gt;t; mt19937 rng; int root=0;
+    Treap(int q):t(1),rng(random_device{}()){ t.reserve(q+1); }
+    void pull(int u){t[u].s=1+t[t[u].l].s+t[t[u].r].s;}
+    // le=false 分成 &lt;x 与 &gt;=x；le=true 分成 &lt;=x 与 &gt;x。
+    void split(int u,int x,bool le,int &amp;a,int &amp;b){
+        if(!u){a=b=0;return;}
+        if(t[u].x&lt;x||(le&amp;&amp;t[u].x==x)){
+            a=u;split(t[u].r,x,le,t[u].r,b);pull(a);
+        }else{
+            b=u;split(t[u].l,x,le,a,t[u].l);pull(b);
+        }
+    }
+    int merge(int a,int b){
+        if(!a||!b)return a?a:b;
+        if(t[a].pri&lt;t[b].pri){t[a].r=merge(t[a].r,b);pull(a);return a;}
+        t[b].l=merge(a,t[b].l);pull(b);return b;
+    }
+    void insert(int x){
+        int a,b;split(root,x,true,a,b);
+        N z;z.x=x;z.s=1;z.pri=rng();
+        t.push_back(z);
+        root=merge(merge(a,int(t.size())-1),b);
+    }
+    void erase(int x){
+        int a,b,c,m;split(root,x,false,a,b);split(b,x,true,m,c);
+        if(m)m=merge(t[m].l,t[m].r); // 只删一个等于 x 的节点
+        root=merge(merge(a,m),c);
+    }
+    int lessCount(int x,bool le)const{
+        int u=root,k=0;
+        while(u){int v=t[u].x;
+            if(v&lt;x||(le&amp;&amp;v==x)){k+=t[t[u].l].s+1;u=t[u].r;}
+            else u=t[u].l;
+        }
+        return k;
+    }
+    int kth(int k)const{
+        int u=root;
+        while(u){int l=t[t[u].l].s;
+            if(k==l+1)return t[u].x;
+            if(k&lt;=l)u=t[u].l;
+            else{k-=l+1;u=t[u].r;}
+        }
+        return 0; // 主程序只传入题面保证合法的排名
+    }
+};
+int main() {
+    ios::sync_with_stdio(false); cin.tie(nullptr);
+    int q,limit; if (!(cin&gt;&gt;q&gt;&gt;limit)) return 0;
+    Treap t(q);
+    int delta=0, leftCount=0;
+    while(q--) {
+        char op; int k; cin&gt;&gt;op&gt;&gt;k;
+        if (op=='I') {
+            if (k&gt;=limit) t.insert(k-delta); // 原题范围内 offset 与键都能用 int
+        } else if(op=='A') delta+=k;
+        else if(op=='S') {
+            delta-=k;
+            int low,keep;
+            t.split(t.root,limit-delta,false,low,keep);
+            leftCount+=t.t[low].s; // 切掉整棵子树，不逐个删
+            t.root=keep;
+        } else {
+            int size=t.t[t.root].s;
+            if (k&gt;size) cout&lt;&lt;-1&lt;&lt;'\n';
+            else cout&lt;&lt;t.kth(size-k+1)+delta&lt;&lt;'\n';
+        }
+    }
+    cout&lt;&lt;leftCount&lt;&lt;'\n';
+}
+</code></pre></details>
+<h3>05 · 进阶选读：如果这次要求按位置切？</h3>
+<p><a href="https://www.luogu.com.cn/problem/P3391">P3391 文艺平衡树</a>是进阶经典题。序列 [1,2,3,4,5] 翻转第 2～4 项；下一次翻转第 1～3 项。先写每一步切成的三段，再动手。先用数组把序列切成「前 l−1 个 / 中间 r−l+1 个 / 剩下的」，把中段倒读再拼回。能用数组做对两次，再读下面的按位置分裂和翻转标记。这里不能用「值小于几」来剪，因为翻完之后，再按值排序就把答案改没了。</p>
+<details><summary>分层提示：一段序列也是中序</summary><p>split(u,k) 按<strong>前 k 个位置</strong>切。若 k≤左树大小就去左，否则去右，扣掉左树和根。切前 l−1 个，再切 r−l+1 个。翻中段时交换孩子，并记「这两个孩子内部还需要翻」；将来拆分、进入会改孩子的根或按中序输出前，先把标签下传。两个翻转标签叠在一起会抵消。这个 merge 的前提是 A 的位置在 B 前，不再比较值本身。两次操作后为 3、4、1、2、5。</p></details>
+<details><summary>写过再展开：P3391 按位置分裂 · C++14</summary><pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;random&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+struct Node {int l=0, r=0, size=0, value=0; unsigned priority=0; bool rev=false;};
+vector&lt;Node&gt; t(1);
+void pull(int u) { t[u].size = t[t[u].l].size + t[t[u].r].size + 1; }
+void reversePart(int u) {
+    if (!u) return;
+    swap(t[u].l, t[u].r);
+    t[u].rev = !t[u].rev; // 左右已交换，两个孩子内部的翻转先记账
+}
+void push(int u) {
+    if (!t[u].rev) return;
+    reversePart(t[u].l); reversePart(t[u].r);
+    t[u].rev = false;
+}
+void split(int u,int k,int &amp;a,int &amp;b) { // 取中序中的前 k 项
+    if (!u) { a=b=0; return; }
+    push(u);
+    int ls=t[t[u].l].size;
+    if (k&lt;=ls) { b=u; split(t[u].l,k,a,t[u].l); }
+    else { a=u; split(t[u].r,k-ls-1,t[u].r,b); }
+    pull(u);
+}
+int merge(int a,int b) { // a 的全部位置排在 b 前面，值的大小无关
+    if (!a||!b) return a?a:b;
+    if (t[a].priority&lt;t[b].priority) {
+        push(a); t[a].r=merge(t[a].r,b); pull(a); return a;
+    }
+    push(b); t[b].l=merge(a,t[b].l); pull(b); return b;
+}
+void output(int u,bool &amp;first) {
+    if(!u) return;
+    push(u); output(t[u].l,first);
+    if(!first) cout&lt;&lt;' ';
+    first=false; cout&lt;&lt;t[u].value;
+    output(t[u].r,first);
+}
+int main() {
+    ios::sync_with_stdio(false); cin.tie(nullptr);
+    int n,m; if(!(cin&gt;&gt;n&gt;&gt;m)) return 0;
+    t.reserve(n+1); mt19937 rng(random_device{}()); int root=0;
+    for(int i=1;i&lt;=n;++i) {
+        Node a; a.size=1; a.value=i; a.priority=rng(); t.push_back(a);
+        root=merge(root,i);
+    }
+    while(m--) {
+        int l,r,a,b,c; cin&gt;&gt;l&gt;&gt;r;
+        split(root,l-1,a,b);
+        split(b,r-l+1,b,c);
+        reversePart(b);
+        root=merge(merge(a,b),c);
+    }
+    bool first=true; output(root,first); cout&lt;&lt;'\n';
+}
+</code></pre></details>
+<aside><b>本章过关：</b>自己画出 x 恰等于某个节点时 &lt;x 与 ≤x 两种切法，能合回全部元素且不丢重复；看见「集体增减、按门槛批量删」能想到偏移量与分裂。若中序对但第 k 小不对，先回第 02 节查 pull。</aside>
+</section></div><details class="tree-original" id="K087-original"><summary>原课程讲解、参考代码与课末练习</summary><section class="v2" id="K087-v2" aria-labelledby="K087-v2-head">
 <p class="v2-badge">新版 · 一步一步学</p><h3 id="K087-v2-head">FHQ-Treap与分裂合并</h3><p class="v2-scene">书架按编号排好，要把编号小于 5 和不小于 5 的书暂时分开，改完再拼回去。</p>
 <p class="v2-pre">卡在前面的做法，可回看：<a href="K086.html">K086 二叉搜索树与平衡思想</a>。</p>
 <section id="K087-think"><h4>1. 先用纸笔试</h4><p>编号 2、5、5、8，以「小于 5」分，左右各是什么？</p><details><summary>写完再核对</summary><p>左边只有 2；右边是 5、5、8。</p></details></section>
@@ -97,4 +426,4 @@ int main() {
     cout&lt;&lt;total&lt;&lt;'\n';
 }</code></pre></div>
 <section class="v3-practice" id="K087-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：按门槛把有序集合拆两半</b></p><p>集合含 1、4、4、7。把小于等于 4 的键放到 A，其余放 B，各有哪些？</p><details><summary>做过再看：建模提示与核对</summary><p>分裂时把等号固定归一边；A 为 1、4、4，B 为 7。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：用两次分裂取出闭区间</b></p><p>集合 {1,2,3,4,6} 要删除 [2,4] 内的键，怎么切再合？</p><details><summary>做过再看：建模提示与核对</summary><p>依次以 &lt;2、≤4 为界分出三块，丢中间、合两头；余 {1,6}。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：合并后按大小取指定名次</b></p><p>左右两棵树键分别为 {1,2,2} 与 {5,9}。合并后第 4 小是多少？为什么不能把 {1,8} 和 {3} 照此直接合并？</p><details><summary>做过再看：建模提示与核对</summary><p>合并要求左侧所有键都不大于右侧；依子树大小数到第 4 小为 5；后一组键值交错不满足前提。</p></details></div></section><p class="jumps lesson-next"><a href="K086.html#K086">上一节：二叉搜索树与平衡思想</a> · <a href="#course-nav">回到课程目录</a></p>
-</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-99">返回目录</a><a rel="prev" href="K086.html">← 上一节</a><a rel="next" href="K088.html">下一节 →</a></nav></div><script src="../assets/js-c1e3f9435fed.js" defer></script></body></html>
+</details></article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-99">返回目录</a><a rel="prev" href="K086.html">← 上一节</a><a rel="next" href="K088.html">下一节 →</a></nav></div><script src="../assets/js-c1e3f9435fed.js" defer></script><script src="../assets/tree-self-study.js" defer></script></body></html>

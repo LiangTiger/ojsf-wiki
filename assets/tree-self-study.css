@@ -1,0 +1,19 @@
+/* Only K081–K089 load this stylesheet. */
+.tree-self-study{min-width:0;line-height:1.75;overflow-wrap:anywhere}
+.tree-self-study .tree-guide,.tree-self-study .practice{margin:1rem 0;padding:.7rem 1rem;border:1px solid #cbded3;border-left:4px solid #075d4c;border-radius:.55rem;background:#f3faf6}
+.tree-self-study .tree-guide p{margin:.3rem 0}
+.tree-self-study .practice h4{margin:.15rem 0 .55rem}
+.tree-self-study .chapter>.step,.tree-self-study .section-banner .step,.tree-self-study section>.step{color:#075d4c;font-size:.88rem;font-weight:700;margin-top:.8rem}
+.tree-self-study .chapter>h3,.tree-self-study section>h2{margin:1.6rem 0 .65rem}
+.tree-self-study .lead{color:#425b50}
+.tree-self-study .wide,.tree-self-study pre{max-width:100%;overflow:auto}
+.tree-self-study .wide table{width:100%;min-width:19rem}
+.tree-self-study .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
+.tree-self-study .pair>div{min-width:0}
+.tree-self-study pre{white-space:pre;overflow-wrap:normal}
+.tree-self-study figure{margin:1rem 0}
+.tree-self-study figure svg{display:block;width:100%;height:auto;max-height:24rem}
+.tree-self-study summary,.tree-original>summary{cursor:pointer;font-weight:650;color:#075d4c}
+.tree-original{border-top:2px solid #cbded3;margin-top:1.8rem;padding-top:.7rem}
+.tree-self-study :target{scroll-margin-top:.85rem}
+@media(max-width:600px){.tree-self-study .pair{grid-template-columns:1fr}.tree-self-study .tree-guide,.tree-self-study .practice{padding:.55rem .7rem}}

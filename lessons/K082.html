@@ -1,6 +1,143 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DFS序与子树区间 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K082">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 94 / 144 节 · K082</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-94">返回目录</a><a rel="prev" href="K081.html">← 上一节</a><a rel="next" href="K083.html">下一节 →</a></nav><main><article id="K082" aria-labelledby="K082-heading">
-<h2 id="K082-heading">94 · K082 DFS 序与子树区间</h2><section class="v2" id="K082-v2" aria-labelledby="K082-v2-head">
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DFS序与子树区间 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"><link rel="stylesheet" href="../assets/tree-self-study.css"></head><body class="wiki-lesson"><a class="skip" href="#K082">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 94 / 144 节 · K082</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-94">返回目录</a><a rel="prev" href="K081.html">← 上一节</a><a rel="next" href="K083.html">下一节 →</a></nav><main><article id="K082" aria-labelledby="K082-heading">
+<h2 id="K082-heading">94 · K082 DFS 序与子树区间</h2>
+<div id="K082-student-revised" class="tree-self-study"><div class="tree-guide"><p><strong>七年级自学修订版 · 自学主线</strong></p><p>先手算，再写代码；卡住时只展开当前那一步的提示。</p><p><a href="#subtree-lab">静态子树求和</a> · <a href="#K082-original">展开原课程与原课末题</a></p></div><section class="chapter"><p class="step">K082 · 主线</p><p class="lead">要给一个社团和所有下级社团发通知。表格能不能排成一段连续的行，这样一次就圈完？</p>
+<h3>01 · 纸上编号，别把节点号当位置</h3>
+<figure><svg viewbox="0 0 640 292" role="img" aria-label="七点树，以1为根；1连接2和3，2连接4和5，3连接6，6连接7。"><text class="depth" x="43" y="42">深度 0</text><text class="depth" x="43" y="116">深度 1</text><text class="depth" x="43" y="190">深度 2</text><text class="depth" x="43" y="264">深度 3</text><g class="edges"><line x1="320" y1="36" x2="175" y2="110"></line><line x1="320" y1="36" x2="465" y2="110"></line><line x1="175" y1="110" x2="100" y2="184"></line><line x1="175" y1="110" x2="238" y2="184"></line><line x1="465" y1="110" x2="465" y2="184"></line><line x1="465" y1="184" x2="465" y2="258"></line></g><g class="nodes"><circle cx="320" cy="36" r="19"></circle><text x="320" y="41">1</text><circle cx="175" cy="110" r="19"></circle><text x="175" y="115">2</text><circle cx="465" cy="110" r="19"></circle><text x="465" y="115">3</text><circle cx="100" cy="184" r="19"></circle><text x="100" y="189">4</text><circle cx="238" cy="184" r="19"></circle><text x="238" y="189">5</text><circle cx="465" cy="184" r="19"></circle><text x="465" y="189">6</text><circle cx="465" cy="258" r="19"></circle><text x="465" y="263">7</text></g></svg><figcaption>全册共用这棵树 · 根的深度记 0 · 无向边只在图中画一遍</figcaption></figure>
+<p>用 1 做根，先记当前点，再按小编号优先走孩子，一走下去就先把这棵小树走完。拿笔写访问单：1、2、__、__、3、__、__。在访问单上圈出 2、3 的整棵子树。若改成按层走，2 的子树还连续吗？</p>
+<details><summary>核对</summary><p>顺序是 1、2、4、5、3、6、7。2 在第 2 行，它和后代占第 2～4 行；3 和后代占第 5～7 行。按层从左到右是 1、2、3、4、5、6、7；2、4、5 不挨着。关键不是「先访问谁」，而是深搜<strong>走完一棵子树再换分支</strong>。</p></details>
+<div class="practice"><h4>把边的顺序打乱，再走一次</h4>
+<p>边依次读入：1–3、1–2、3–5、3–4、2–6。先按输入顺序走，再按小编号优先走。两次都圈出 3 的子树，位置会一样吗？</p>
+<details><summary>核对两张不同的访问单</summary><p>输入顺序：1、3、5、4、2、6，3 的区间是 [2,4]。小编号优先：1、2、6、3、4、5，3 的区间是 [4,6]。两次圈出的点都是 {3,4,5}。子树一定连续，但 tin、末位和前缀和必须来自同一张访问单。</p></details></div>
+<h3>02 · 从编号表推到区间</h3>
+<p>每个点刚进入时写一次位置，记为 tin[u]；子树点数记为 size[u]，含自己。子树占连续的 size[u] 个位置，所以最后位置是 tin[u]＋size[u]−1。包括两端，只有一个节点时起点就等于终点。另有一种写法记录退出时间；如果进出各给一次时间戳，就不是这章的一点一格。</p>
+<div class="wide"><table><tr><th>节点</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr><tr><td>tin</td><td>1</td><td>2</td><td>5</td><td>3</td><td>4</td><td>6</td><td>7</td></tr><tr><td>size</td><td>7</td><td>3</td><td>3</td><td>1</td><td>1</td><td>2</td><td>1</td></tr><tr><td>末位</td><td>7</td><td>4</td><td>7</td><td>3</td><td>4</td><td>7</td><td>7</td></tr></table></div>
+<p>判断 5 是否在 2 的子树，只看 tin[5]=4 是否落在 [2,4]。注意：固定一种 DFS 顺序后，子树连续；任意两点间的<strong>路径</strong>却不一定连续，例如 4→7 不经过 5，而位置 4 正好是 5。</p>
+<h3>03 · 例题：先输出区间，再查子树权值和</h3>
+<p>设点权等于编号，则摊平后的点权是 1、2、4、5、3、6、7。前缀和从 P[0]=0 开始：0、1、3、7、12、15、21、28。问 2 的子树权值和，查第 2～4 格，用 P[4]−P[1]=11。多问几次，每问 O(1)；若中途改点权，旧前缀会变，这时需能更新的结构。</p>
+<p>程序先用栈得到 tin，再把访问顺序倒过来累加子树大小。算 size[2] 时，4、5 必须先完成。栈后进先出，倒着压邻居才能维持输入顺序，这份程序并没有额外排序。</p>
+<div class="pair case"><div><b>自测输入</b><pre>7
+1 2
+1 3
+2 4
+2 5
+3 6
+6 7</pre></div><div><b>应输出</b><pre>1 7
+2 4
+5 7
+3 3
+4 4
+6 7
+7 7</pre></div></div>
+<details><summary>写过再展开：离线版：输出子树区间 · C++14</summary><pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+using namespace std;
+int main(){
+    int n;if(!(cin&gt;&gt;n))return 0;
+    vector&lt;vector&lt;int&gt;&gt;g(n+1);
+    for(int i=1,u,v;i&lt;n;++i){cin&gt;&gt;u&gt;&gt;v;g[u].push_back(v);g[v].push_back(u);}
+    vector&lt;int&gt;p(n+1),tin(n+1),sz(n+1,1),pre,st(1,1);
+    while(!st.empty()){
+        int u=st.back();st.pop_back();
+        pre.push_back(u);tin[u]=int(pre.size());
+        // 后入先出：倒着压栈，保持输入中的邻接顺序。
+        for(auto it=g[u].rbegin();it!=g[u].rend();++it)
+            if(*it!=p[u]){p[*it]=u;st.push_back(*it);}
+    }
+    for(auto it=pre.rbegin();it!=pre.rend();++it)
+        if(p[*it])sz[p[*it]]+=sz[*it];
+    for(int u=1;u&lt;=n;++u)cout&lt;&lt;tin[u]&lt;&lt;' '&lt;&lt;tin[u]+sz[u]-1&lt;&lt;'\n';
+}
+</code></pre></details>
+<div class="practice" id="subtree-lab"><h4>离线必做｜静态子树求和</h4>
+<p>以 1 为根，点权在查询期间不变。第一行是 n、q（1≤n,q≤200000）；第二行是按节点号给出的 n 个整数权值（绝对值≤10⁹）；之后 n−1 行是无向边，再读 q 个查询节点，每个占一行。对每个询问，单独输出一行子树权值和，含自己。</p>
+<p>先用刚才那组乱序边手填三栏：第 i 个访问点、它的权值、前 i 格总和。然后关掉例题代码独立写。要求查询不再重复遍历子树。</p>
+<details><summary>卡住时只看这一步</summary><p>访问到 u 时，把 value[u] 加进当前前缀，而不是把 value[i] 加进去。逆序求完 size 后，算 r=tin[u]+size[u]−1，用 P[r]−P[tin[u]−1]。点权可为负，不要假设 P 一直增加。输出大数用 long long。</p></details>
+<div class="pair case"><div><b>自测输入</b><pre>6 4
+2 4 7 -1 3 9
+1 3
+1 2
+3 5
+3 4
+2 6
+3
+2
+1
+4</pre></div><div><b>应输出</b><pre>9
+13
+24
+-1</pre></div></div>
+<details><summary>写过再展开：离线验收：静态子树求和 · C++14</summary><pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+using namespace std;
+int main() {
+    ios::sync_with_stdio(false); cin.tie(nullptr);
+    int n,q; if (!(cin&gt;&gt;n&gt;&gt;q)) return 0;
+    vector&lt;long long&gt; value(n+1), pre(n+1);
+    for (int i=1;i&lt;=n;++i) cin&gt;&gt;value[i];
+    vector&lt;vector&lt;int&gt;&gt; g(n+1);
+    for (int i=1,u,v;i&lt;n;++i) {
+        cin&gt;&gt;u&gt;&gt;v; g[u].push_back(v); g[v].push_back(u);
+    }
+    vector&lt;int&gt; parent(n+1), tin(n+1), sz(n+1,1), order, st(1,1);
+    while (!st.empty()) {
+        int u=st.back(); st.pop_back();
+        order.push_back(u);
+        int i=int(order.size()); tin[u]=i;
+        // 前缀和按访问位置累加，不是按节点编号累加。
+        pre[i]=pre[i-1]+value[u];
+        for (auto it=g[u].rbegin();it!=g[u].rend();++it) {
+            int v=*it;
+            if (v!=parent[u]) {parent[v]=u; st.push_back(v);}
+        }
+    }
+    for (auto it=order.rbegin();it!=order.rend();++it)
+        if (parent[*it]) sz[parent[*it]]+=sz[*it];
+    while (q--) {
+        int u; cin&gt;&gt;u;
+        int l=tin[u], r=l+sz[u]-1;
+        cout&lt;&lt;pre[r]-pre[l-1]&lt;&lt;'\n';
+    }
+}
+</code></pre></details>
+<p>再测 n=1，权值 −8，查询 1 应输出 −8。小数据想自己出题，就用「从询问节点出发，只往孩子走」算标准答案。若总和对、某个子树错，先查访问顺序和前缀下标有没有混用。</p></div>
+<h3>04 · 真题演练：如果允许换孩子顺序呢？</h3>
+<p><a href="https://www.luogu.com.cn/problem/P9872">P9872 [EC Final 2021] DFS Order</a>。先在共用图上试：如果孩子顺序任你选，4 最早与最晚各在第几位？试写两种真实顺序，不要把最晚出现位置误认成刚才的子树右端点。</p>
+<details><summary>提示：换的是哪几个分支？</summary><p>从根走到 4 路上，要先经过 1 和 2。要尽早到 4，每次把目标所在孩子排最前。要尽晚，每次把目标所在孩子排最后。</p></details>
+<details><summary>推公式并检查原题的输入</summary><p>4 最早第 3，顺序可为 1、2、4、5、3、6、7；最晚第 7，顺序可为 1、3、6、7、2、5、4。根的最早与最晚都是 1。对于父 u、子 v，最早是 lo[u]+1，最晚是 hi[u]+size[u]−size[v]（u 之外，先走完 v 的所有兄弟的子树）。两种安排都能沿整条祖先链同时实现。题面给有向父子对，多组输入。先逆序求 size 再顺向求位置，全程 O(n)。</p></details>
+<details><summary>写过再展开：P9872 最早与最晚访问位置 · C++14</summary><pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+using namespace std;
+int main() {
+    ios::sync_with_stdio(false); cin.tie(nullptr);
+    int T; if (!(cin &gt;&gt; T)) return 0;
+    while (T--) {
+        int n; cin &gt;&gt; n;
+        vector&lt;vector&lt;int&gt;&gt; children(n + 1);
+        for (int i = 1, u, v; i &lt; n; ++i) {
+            cin &gt;&gt; u &gt;&gt; v;
+            children[u].push_back(v); // 题面给的是父 -&gt; 子
+        }
+        vector&lt;int&gt; order{1}, sizeOf(n + 1, 1), lo(n + 1), hi(n + 1);
+        for (size_t i = 0; i &lt; order.size(); ++i)
+            for (int v : children[order[i]]) order.push_back(v);
+        for (auto i = order.rbegin(); i != order.rend(); ++i)
+            for (int v : children[*i]) sizeOf[*i] += sizeOf[v];
+        lo[1] = hi[1] = 1;
+        for (int u : order) for (int v : children[u]) {
+            lo[v] = lo[u] + 1; // 让 v 当第一个孩子
+            hi[v] = hi[u] + sizeOf[u] - sizeOf[v]; // 让 v 当最后一个孩子
+        }
+        for (int u = 1; u &lt;= n; ++u) cout &lt;&lt; lo[u] &lt;&lt; ' ' &lt;&lt; hi[u] &lt;&lt; '\n';
+    }
+}
+</code></pre></details>
+<h3>05 · 进阶选做：换成「值比我大」的后代</h3>
+<p><a href="https://www.luogu.com.cn/problem/P3605">P3605 [USACO17JAN] Promotion Counting</a>。先用共用图，把点 1～7 的能力设为 6、3、7、2、5、4、1。手算每位上司有多少个能力更高的下属。然后自己想办法把所有询问变快。</p>
+<details><summary>提示 1：分开「谁是下属」和「谁更强」</summary><p>下属要在 [tin[u]+1, tin[u]+size[u]−1]。如果按能力从大到小处理，在轮到自己前，已经处理的点正好都比自己强。只需记它们在访问单上的位置。</p></details>
+<details><summary>提示 2：现场补齐树状数组需要的最小知识</summary><p>每轮先在子树区间查询 1 的个数，再把自己的 tin 标 1。可先写 O(n²) 小数据版求对拍。正式版用 bit 数组维护一组小区间的和：bit[i] 管以 i 结尾、长度为 lowbit(i) 的块，lowbit(i)=i &amp; -i。当 i=6 时管 [5,6]，i=4 管 [1,4]。查前 i 格，从 i 反复减 lowbit，块不重不漏；在第 i 格加一，从 i 反复加 lowbit，把覆盖它的块都加一。区间个数 = sum(r)−sum(l−1)。两个循环分别是 <code>for (;i&gt;0;i-=i&amp;-i)</code> 与 <code>for (;i&lt;=n;i+=i&amp;-i)</code>，更新下标从 1 开始。总 O(n log n)。手算答案为 1、1、0、0、0、0、0。</p></details>
+<aside><b>本章过关：</b>先通过静态子树求和的离线检查，再不看答案求一棵新树的 tin、size，分辨「固定访问单上的区间」和「允许调整顺序后的最早/最晚」。若 5 被判到 3 的子树里，回第 02 节检查自己比较的是节点号还是 tin。迁移题卡住，先通过小数据枚举做一个检查器。</aside>
+</section></div><details class="tree-original" id="K082-original"><summary>原课程讲解、参考代码与课末练习</summary><section class="v2" id="K082-v2" aria-labelledby="K082-v2-head">
 <p class="v2-badge">新版 · 一步一步学</p><h3 id="K082-v2-head">DFS序与子树区间</h3><p class="v2-scene">给图书分类贴连续的号码。希望同一类下的所有书架号码挨在一起。</p>
 <p class="v2-pre">卡在前面的做法，可回看：<a href="K081.html">K081 树与二叉树的存储遍历</a>、<a href="K077.html">K077 线段树基础</a>。</p>
 <section id="K082-think"><h4>1. 先用纸笔试</h4><p>怎样安排编号能让某类编号不被别的类插进来？</p><details><summary>写完再核对</summary><p>沿着某类先把整个分支编号完，再进兄弟分支。</p></details></section>
@@ -75,4 +212,4 @@ int main() {
     for (int u=1;u&lt;=n;++u) cout&lt;&lt;ans[u]&lt;&lt;'\n';
 }</code></pre></div>
 <section class="v3-practice" id="K082-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：把一个部门变成一段</b></p><p>根 A 有孩子 B、C；B 有孩子 D、E。按字母先后进入，第一次访问从 1 编号。B 管的人（含自己）在哪一段？</p><details><summary>做过再看：建模提示与核对</summary><p>先彻底走完一棵子树才返回；编号 A B D E C，B 对应 [2,4]。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：多次查区域人数</b></p><p>沿用上图，A/B/C/D/E 各有 1/2/3/4/5 人。只查询不修改，B 区多少人？</p><details><summary>做过再看：建模提示与核对</summary><p>把人数按进入顺序摆成 1、2、4、5、3，用前缀和查 [2,4]，得 11。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：员工调动只改一点</b></p><p>沿用上图，D 点人数由 4 改成 7，然后反复问 B 区人数。用什么维护，第一次问多少？</p><details><summary>做过再看：建模提示与核对</summary><p>入序号只建一次，D 是下标 3；树状数组让一个下标加 3，区间和为 14。</p></details></div></section><p class="jumps lesson-next"><a href="K081.html#K081">上一节：树与二叉树的存储遍历</a> · <a href="#course-nav">回到课程目录</a> · <a href="K083.html#K083">下一节：树的直径与重心</a></p>
-</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-94">返回目录</a><a rel="prev" href="K081.html">← 上一节</a><a rel="next" href="K083.html">下一节 →</a></nav></div><script src="../assets/js-c1e3f9435fed.js" defer></script></body></html>
+</details></article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-94">返回目录</a><a rel="prev" href="K081.html">← 上一节</a><a rel="next" href="K083.html">下一节 →</a></nav></div><script src="../assets/js-c1e3f9435fed.js" defer></script><script src="../assets/tree-self-study.js" defer></script></body></html>

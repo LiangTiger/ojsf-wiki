@@ -1,5 +1,149 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>树的直径与重心 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"></head><body class="wiki-lesson"><a class="skip" href="#K083">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 95 / 144 节 · K083</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-95">返回目录</a><a rel="prev" href="K082.html">← 上一节</a><a rel="next" href="K084.html">下一节 →</a></nav><main><article id="K083" aria-labelledby="K083-heading">
-<h2 id="K083-heading">95 · K083 树的直径与重心</h2><section class="v2" id="K083-v2" aria-labelledby="K083-v2-head">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>树的直径与重心 · OJSF 信息学 Wiki</title><link rel="stylesheet" href="../assets/css-ed42571d72e4.css"><link rel="stylesheet" href="../assets/wiki.css"><link rel="stylesheet" href="../assets/rewrite.css"><link rel="stylesheet" href="../assets/v3.css"><link rel="stylesheet" href="../assets/v5.css"><link rel="stylesheet" href="../assets/tree-self-study.css"></head><body class="wiki-lesson"><a class="skip" href="#K083">跳转正文</a><div class="wiki-strip">OJSF 信息学 Wiki · 第 95 / 144 节 · K083</div><nav class="wiki-nav" aria-label="课程导航" id="course-nav"><a href="../index.html#lesson-95">返回目录</a><a rel="prev" href="K082.html">← 上一节</a><a rel="next" href="K084.html">下一节 →</a></nav><main><article id="K083" aria-labelledby="K083-heading">
+<h2 id="K083-heading">95 · K083 树的直径与重心</h2>
+<div id="K083-student-revised" class="tree-self-study"><div class="tree-guide"><p><strong>七年级自学修订版 · 自学主线</strong></p><p>先手算，再写代码；卡住时只展开当前那一步的提示。</p><p><a href="#K083-original">展开原课程与原课末题</a></p></div><section class="chapter"><p class="step">K083 · 主线</p><p class="lead">学校要解决两个问题：最远的两间教室隔几条走廊？在哪儿把学校分开，最大那一片教室最少？这两个问题不能混用。</p>
+<h3>01 · 直径：找最远的两点，不是离根最远的一个点</h3>
+<figure><svg viewbox="0 0 640 292" role="img" aria-label="七点树，以1为根；1连接2和3，2连接4和5，3连接6，6连接7。"><text class="depth" x="43" y="42">深度 0</text><text class="depth" x="43" y="116">深度 1</text><text class="depth" x="43" y="190">深度 2</text><text class="depth" x="43" y="264">深度 3</text><g class="edges"><line x1="320" y1="36" x2="175" y2="110"></line><line x1="320" y1="36" x2="465" y2="110"></line><line x1="175" y1="110" x2="100" y2="184"></line><line x1="175" y1="110" x2="238" y2="184"></line><line x1="465" y1="110" x2="465" y2="184"></line><line x1="465" y1="184" x2="465" y2="258"></line></g><g class="nodes"><circle cx="320" cy="36" r="19"></circle><text x="320" y="41">1</text><circle cx="175" cy="110" r="19"></circle><text x="175" y="115">2</text><circle cx="465" cy="110" r="19"></circle><text x="465" y="115">3</text><circle cx="100" cy="184" r="19"></circle><text x="100" y="189">4</text><circle cx="238" cy="184" r="19"></circle><text x="238" y="189">5</text><circle cx="465" cy="184" r="19"></circle><text x="465" y="189">6</text><circle cx="465" cy="258" r="19"></circle><text x="465" y="263">7</text></g></svg><figcaption>全册共用这棵树 · 根的深度记 0 · 无向边只在图中画一遍</figcaption></figure>
+<p>离 1 最远的是 7，走 3 条边。可从 4 到 7 要走几条？先写路线，再自己给这条路找一个同样长的替代。</p>
+<details><summary>核对：根的位置并不决定答案</summary><p>4→2→1→3→6→7，长 5。把 4 换成 5 仍是 5。树上最长简单路径的长度叫直径。问长度时如果按边数只有 5，按点数才是 6。</p></details>
+<div class="wide"><table><tr><th>词</th><th>纸上要做什么</th><th>共用图上的答案</th></tr><tr><td>直径</td><td>找最长的一条简单路</td><td>4→2→1→3→6→7，长 5</td></tr><tr><td>中心</td><td>选一间教室，让最远的人走得最少</td><td>1 和 3，最远都是 3 步</td></tr><tr><td>重心</td><td>封掉一间教室，让剩下最大的连通块最小</td><td>只有 1，最大块 3 间</td></tr></table></div>
+<p>试在 1–2–3–4–5–6 的 3 号旁再接三间只和 3 相连的教室。先找中心，再找重心。<em>不要拿中心的答案直接填重心。</em></p>
+<details><summary>核对一棵中心、重心不完全相同的树</summary><p>直径仍是 1→6，中心为 3、4；3、4 的最远距离都是 3。删 3 后最大块是 {4,5,6}，有 3 点；删 4 后最大块有 6 点。重心只有 3。</p></details>
+<h3>02 · 为什么两次找最远点就够？</h3>
+<p>最直接是每个点都做一次 BFS，取所有距离的最大值，O(n²)。改成任取 s，第一次找离 s 最远的 x；第二次找离 x 最远的 y。共用图从 1 出发先得 7，从 7 出发再得 4 或 5。BFS 把起点距离记 0，第一次到达邻点的距离是当前加 1。</p>
+<details><summary>想知道这不是碰巧？用纸笔补上证明（选读）</summary><pre>             s（临时当根）
+             |
+             z（a、b 向上第一次碰头）
+           /   \
+      …→ a     …→ b   ← 同侧可能还有更深的 x
+</pre><p>图只示意方向。也可能 x 在 z 的子树外，下面分开讨论，不用提前学倍增。</p><p>把 s 当根。设 a→b 是任一条直径，z 是它们向根走的最近碰头点，d 是深度。x 最深，所以 d[x] 不比 d[a] 或 d[b] 小。若 x 在 z 的子树里，从 a、b 挑一个端点 q，使 x 与 q 的路径经过 z（选另一侧；若有端点就是 z，可选 z）。把直径另一端换成 x，z→q 不变，z→x 不比被替换那一段短。若 x 在 z 的子树外，x 到任一端点的路都会经过 z，且 x→z 至少有 d[x]−d[z] 条边，同样不会缩短。这样从 x 出发也能得到一条直径；第二次只需找它最远的另一端。本节代码用于无权树，不能直接搬到含负边的树上。</p></details>
+<p>配套经典 <a href="https://www.luogu.com.cn/problem/B4016">B4016 树的直径</a>。试单点输出 0；若树是 1–2–3–4，输出 3。若无向边只存了一次，从某些点出发就会走不到全树。</p>
+<div class="pair case"><div><b>自测输入</b><pre>7
+1 2
+1 3
+2 4
+2 5
+3 6
+6 7</pre></div><div><b>应输出</b><pre>5</pre></div></div>
+<details><summary>写过再展开：B4016 两遍 BFS · C++14</summary><pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;queue&gt;
+#include &lt;utility&gt;
+using namespace std;
+pair&lt;int,int&gt; farthest(const vector&lt;vector&lt;int&gt;&gt;&amp;g,int src){
+    vector&lt;int&gt;d(g.size(),-1);queue&lt;int&gt;q;q.push(src);d[src]=0;
+    int best=src;
+    while(!q.empty()){
+        int u=q.front();q.pop();
+        if(d[u]&gt;d[best])best=u;
+        for(int v:g[u])if(d[v]&lt;0){d[v]=d[u]+1;q.push(v);}
+    }
+    return {best,d[best]};
+}
+int main(){
+    int n;if(!(cin&gt;&gt;n))return 0;
+    vector&lt;vector&lt;int&gt;&gt;g(n+1);
+    for(int i=1,u,v;i&lt;n;++i){cin&gt;&gt;u&gt;&gt;v;g[u].push_back(v);g[v].push_back(u);}
+    // 先找直径的一个端点，再从那个端点走到最远处。
+    cout&lt;&lt;farthest(g,farthest(g,1).first).second&lt;&lt;'\n';
+}
+</code></pre></details>
+<h3>03 · 重心：删一个点，让最大的那块尽量小</h3>
+<p>删 1，剩下 {2,4,5} 和 {3,6,7}，最大块为 3。删 2，剩三块 {4}、{5}、{1,3,6,7}，最大块为 4。删 6：{7}、{1,2,3,4,5}，最大块为 5。删点不是只数孩子。还有一块在「父亲一侧」。</p>
+<div class="wide"><table><tr><th>候选点</th><th>孩子那侧的块</th><th>父亲那侧</th><th>最大块</th></tr><tr><td>1</td><td>3、3</td><td>0</td><td>3</td></tr><tr><td>2</td><td>1、1</td><td>7−3=4</td><td>4</td></tr><tr><td>6</td><td>1</td><td>7−2=5</td><td>5</td></tr></table></div>
+<p>先自底向上算 size，再把所有孩子的 size 与 n−size[u] 取最大。重心就是让这个最大值最小的点，等价于最大块不超过 n/2。为什么？如果最大块超过一半，向那一块的邻点走，反方向留下不到一半，其他块也比刚才那块严格小；一直走会停。若当前没有超过一半的块，往任何一侧走，身后的那一块至少一半，且从该侧继续往里走时身后的一块只会变大，所以不会比当前更优。偶数点的树可能有两个相邻重心：1–2–3–4 的 2 和 3 都是。</p>
+<p><b>别和中心混：</b>中心让「到最远点的距离」最小；在共用图上中心是边 1–3 的两端，重心只有 1。直径中点用来找中心，不用来数最大剩余块。</p>
+<div class="pair case"><div><b>自测输入</b><pre>4
+1 2
+2 3
+3 4</pre></div><div><b>应输出</b><pre>2 3</pre></div></div>
+<details><summary>写过再展开：离线版：输出所有重心 · C++14</summary><pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+int main() {
+    ios::sync_with_stdio(false); cin.tie(nullptr);
+    int n;
+    if (!(cin &gt;&gt; n)) return 0;
+    vector&lt;vector&lt;int&gt;&gt; g(n + 1);
+    for (int i = 1, u, v; i &lt; n; ++i) {
+        cin &gt;&gt; u &gt;&gt; v;
+        g[u].push_back(v); g[v].push_back(u);
+    }
+    vector&lt;int&gt; parent(n + 1), order{1};
+    for (size_t i = 0; i &lt; order.size(); ++i) {
+        int u = order[i];
+        for (int v : g[u]) if (v != parent[u]) {
+            parent[v] = u;
+            order.push_back(v);
+        }
+    }
+    vector&lt;int&gt; sizeOf(n + 1, 1), largest(n + 1);
+    for (auto it = order.rbegin(); it != order.rend(); ++it) {
+        int u = *it;
+        // 所有孩子的大小已加入；现在补算父亲一侧。
+        largest[u] = max(largest[u], n - sizeOf[u]);
+        int p = parent[u];
+        if (p) {
+            sizeOf[p] += sizeOf[u];
+            largest[p] = max(largest[p], sizeOf[u]);
+        }
+    }
+    bool first = true;
+    for (int u = 1; u &lt;= n; ++u) if (largest[u] &lt;= n / 2) {
+        if (!first) cout &lt;&lt; ' ';
+        cout &lt;&lt; u;
+        first = false;
+    }
+    cout &lt;&lt; '\n';
+}
+</code></pre></details>
+<h3>04 · 真题演练：有宝的点能不能一趟走完？</h3>
+<p><a href="https://www.luogu.com.cn/problem/P11249">P11249 [GESP 2024 年 9 月七级] 小杨寻宝</a>。每条走廊最多走一次。在树上绕出去再回到同一个点，必然把出去时的某条边走第二遍（树上没有另一条回路），所以这一趟只能沿一条简单路径走。先在共用图分别给 {4,5,7} 和 {4,6,7} 画路线。再独立写下哪些边「非走不可」，不要先去跑整棵树的直径。</p>
+<details><summary>提示：想象剪断一条边</summary><p>只要剪断后两边都有宝物，这条边就是必须走的。没宝的岔路可以不走。试数剪完后点 2 还连着几条必经的边。</p></details>
+<details><summary>核对：从宝物个数推到路径</summary><p>{4,5,7} 令 2 同时连 1、4、5，度为 3，不能一趟走完；{4,6,7} 可走 4→2→1→3→6→7。必经边连成包含所有宝物的最小子树；所有点度数至多 2 时，这棵树是链（一个宝物就只需站在原地）。用子树宝物数 cnt 判断 0&lt;cnt&lt;总数，再给边两端各加一度。多测每次重建状态，O(n)。</p></details>
+<details><summary>写过再展开：P11249 判断必经边 · C++14</summary><pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+using namespace std;
+int main() {
+    ios::sync_with_stdio(false); cin.tie(nullptr);
+    int T; if (!(cin &gt;&gt; T)) return 0;
+    while (T--) {
+        int n; cin &gt;&gt; n;
+        vector&lt;int&gt; has(n + 1), sub(n + 1), p(n + 1), degree(n + 1);
+        int root = 1, total = 0;
+        for (int u = 1; u &lt;= n; ++u) {
+            cin &gt;&gt; has[u]; total += has[u];
+            if (has[u]) root = u;
+        }
+        vector&lt;vector&lt;int&gt;&gt; g(n + 1);
+        for (int i = 1, u, v; i &lt; n; ++i) {
+            cin &gt;&gt; u &gt;&gt; v; g[u].push_back(v); g[v].push_back(u);
+        }
+        vector&lt;int&gt; order{root};
+        for (size_t i = 0; i &lt; order.size(); ++i)
+            for (int v : g[order[i]]) if (v != p[order[i]]) {
+                p[v] = order[i]; order.push_back(v);
+            }
+        sub = has;
+        bool ok = true;
+        for (auto i = order.rbegin(); i != order.rend(); ++i) {
+            int u = *i, f = p[u];
+            if (f &amp;&amp; sub[u] &amp;&amp; sub[u] &lt; total) {
+                ++degree[u]; ++degree[f]; // 边两边都有宝，必须走这条边
+                if (degree[u] &gt; 2 || degree[f] &gt; 2) ok = false;
+            }
+            if (f) sub[f] += sub[u];
+        }
+        cout &lt;&lt; (ok ? "Yes" : "No") &lt;&lt; '\n';
+    }
+}
+</code></pre></details>
+<h3>05 · 独立迁移：把一个服务点改成连在一起的 k 个</h3>
+<p><a href="https://www.luogu.com.cn/problem/P5536">P5536 [XR-3] 核心城市</a>为进阶选做。先做 k=1，再举一例反驳「选任意 k 个重心」。换成共用图 k=2，先手算能否让每所非核心城市离核心至多一条边。</p>
+<details><summary>核对与可编程分解</summary><p>不能做到 1：要覆盖 4、5，两个连通核心必须选 2；覆盖 7 则必须选 6 或 7，但它们都不与 2 相邻。选 {1,2} 能做到 3，选 {1,3} 能做到 2，故最优 2。对一般情形，可先写「给定 R 能不能做到」：树外壳每轮剥掉当前所有度数不超过 1 的点，最多剥 R 轮。剥完留下的点必须在任何半径 R 的连通核心里：剩余点的两侧各能沿树走到至少 R 条边之外，漏掉该点时某侧的远点会距核心大于 R。反过来，取剩余的树时，逐轮被剥的点离核心不超过 R；若剥空，取直径中心一个点已够。核心不够 k 时，总能相邻加点直到 k。用队列记录每点被剥的轮次；找第一个「剩余点数不超过 k」的 R。先画链和星形验证再写程序。</p></details>
+<details><summary>再练一个旧课重点：所有人走的总路程最短</summary><p><a href="https://www.luogu.com.cn/problem/P1395">P1395 会议</a>问的是总距离，不是最长单程。共用图把会场设在 1，路程总和 0+1+1+2+2+2+3=11。把会场沿一条边挪到 2：2 那一侧的 3 点每人少走一步，另外 4 点各多走一步，变成 12。一般地，走向有 s 个点的一侧，总和改变 n−2s。只有该侧超过一半才会降低，这正说明重心使总路程最小。编号并列取最小，再从该点 BFS 加总路程；用 long long，时间 O(n)。想验对照，可以拿走廊链 1–2–3–4 自测，应输出 2 4。</p></details>
+<aside><b>本章过关：</b>能解释什么是最远路径、什么是最大剩余块；单点、长链、星形三组边界能预测输出。若把中心当重心，回第 03 节，重新列「每一点删掉后的块」。</aside>
+</section></div><details class="tree-original" id="K083-original"><summary>原课程讲解、参考代码与课末练习</summary><section class="v2" id="K083-v2" aria-labelledby="K083-v2-head">
 <p class="v2-badge">新版 · 一步一步学</p><h3 id="K083-v2-head">树的直径与重心</h3><p class="v2-scene">一片只有唯一小路的园区，想知道哪两处离得最远，以及哪里适合分成几片管理。</p>
 <p class="v2-pre">卡在前面的做法，可回看：<a href="K081.html">K081 树与二叉树的存储遍历</a>、<a href="K028.html">K028 贪心与交换论证</a>。</p>
 <section id="K083-think"><h4>1. 先用纸笔试</h4><p>5 个点排成一条链，每段长 1，最长路多长？</p><details><summary>写完再核对</summary><p>4，从链的一头走到另一头。</p></details></section>
@@ -57,4 +201,4 @@ int main() {
     cout&lt;&lt;info.second&lt;&lt;&#x27; &#x27;&lt;&lt;ans&lt;&lt;&#x27;\n&#x27;;
 }</code></pre></div>
 <section class="v3-practice" id="K083-models"><h2>课末建模小例（手算自查，不用提交）</h2><p>先做入门，再做迁移。挑战是选做。遇到新题，先写清要记什么、要算什么。</p><div class="v3-model"><h3>① 入门：先用小例子找规则</h3><p><b>方向：找最远一对</b></p><p>公园步道 1—2—3—4，另有 2—5；每条长 1。最远长度是多少？</p><details><summary>做过再看：建模提示与核对</summary><p>从 1 找到一个最远点 4，再从 4 找最远点，可取 1 或 5，长度 3。</p></details></div><div class="v3-model"><h3>② 迁移：换一类问题，自己建模</h3><p><b>方向：拆分时让最大组最小</b></p><p>学校联络边 1—2—3—4—5，撤掉哪位联系人能让剩下最大组最小？</p><details><summary>做过再看：建模提示与核对</summary><p>检查删点后各连通块；删 3 剩两个大小 2 的组，最优。</p></details></div><div class="v3-model"><h3>③ 挑战：多一个条件，再选做法</h3><p><b>方向：区分人数重心和距离中心</b></p><p>路 1—2—3—4—5，各边依次长 1、1、1、9。只在顶点设站，按最大路程选哪站？按拆分人数找重心又在哪？</p><details><summary>做过再看：建模提示与核对</summary><p>按人数看两侧规模，删 3 后两边各 2 点；按距离看最远站，顶点 4 的最大路程 9 最小。两个答案不同。</p></details></div><h3>真实赛题：按这门课的切入难度选做</h3><p>先做一题就好。挑战题可能要用后续知识；本页的原创小例不联网也能做。</p><h4>挑战 · 跨知识点，建议先做小数据</h4><ol class="v3-reals"><li><a href="https://www.luogu.com.cn/problem/P11363">《树的遍历》</a> <span class="v3-source">2024 NOIP 第 3 题</span><p>将边遍历建模成计数，树上重复贡献统计；换根为一种路线</p><details><summary>卡住时看一条提示</summary><p>先用链、星形和小树核对，不以会写 DFS 当达标。</p></details></li><li><a href="https://www.luogu.com.cn/problem/P17834">《研发基地》</a> <span class="v3-source">2026 CSP-S 第二轮 第 4 题</span><p>树形结构、二分判定和路径覆盖类信息维护</p><details><summary>卡住时看一条提示</summary><p>先练判定的单调性及树上覆盖；独立题解不当普通基础达标项。</p></details></li></ol></section><p class="jumps lesson-next"><a href="K082.html#K082">上一节：DFS序与子树区间</a> · <a href="#course-nav">回到课程目录</a> · <a href="K084.html#K084">下一节：倍增祖先与LCA</a></p>
-</article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-95">返回目录</a><a rel="prev" href="K082.html">← 上一节</a><a rel="next" href="K084.html">下一节 →</a></nav></div><script src="../assets/js-c1e3f9435fed.js" defer></script></body></html>
+</details></article></main><div class="wiki-end"><nav class="wiki-nav" aria-label="课程导航" id="end-nav"><a href="../index.html#lesson-95">返回目录</a><a rel="prev" href="K082.html">← 上一节</a><a rel="next" href="K084.html">下一节 →</a></nav></div><script src="../assets/js-c1e3f9435fed.js" defer></script><script src="../assets/tree-self-study.js" defer></script></body></html>
